@@ -1,0 +1,53 @@
+{
+  "paper_id": "TC-WP-2026-02",
+  "series": "Transfinite Capital Working Paper Series",
+  "version": "2.1.0",
+  "date": "2026-12",
+  "title": "Confounded Lead-Lag Identification under Latent Markov Regime Switching: Minimax Risk Bounds and Regime-Invariant Projections",
+  "authors": [
+    {
+      "name": "Transfinite Capital Research",
+      "affiliation": "Transfinite Capital",
+      "email": "contact@transfinitecapital.com",
+      "url": "https://transfinitecapital.com"
+    }
+  ],
+  "abstract": "Pooled predictive regressions, linear Granger-causality screens, and multi-horizon local projections conflate direct structural lag transmission with indirect regime-filtering predictability whenever candidate predictors and target outcomes load on an unobserved persistent Markov chain with contemporaneous or asymmetric lagged state intercepts. For K-state reversible Markov-switching predictive systems, we derive exact spectral representations for the asymptotic confounding bias of pooled ordinary least squares (OLS), first-differenced regressions, and h-step local projections, showing that multi-horizon local-projection bias is governed by the active non-unit spectral envelope rho_* = max_{m >= 2} |lambda_m(P)| and that heteroskedasticity and autocorrelation consistent (HAC) variance estimators fail to prevent asymptotic false-discovery rates from converging to unity whenever non-canceling regime loadings shift the pseudo-true projection slope away from zero. Along fixed-contrast confounded nuisance subfamilies, we combine complete-data Kullback-Leibler divergence bounds with Le Cam two-point testing, alongside the exact diffuse-prior unconfounded Gaussian regression submodel risk bound, to quantify how persistence and lagged state responses erode cross-regime identifying information relative to within-regime innovation excitation. Under strict conditional exogeneity of outcome shocks with respect to the predictor path, we construct a single-window signed moving-sum Regressor-Conditioned Regime-Invariant Projection (RIP-MOSUM) estimator, its segment-weighted feasible generalized least-squares counterpart (RIP-WLS), and a conditional split-environment Wald invariance diagnostic that achieve exact finite-sample innovation orthogonality at h = 1 and unconditionally pivotal studentized normal limits across ergodic (kappa in (1/2, 1)) and non-ergodic (kappa >= 1) triangular-array switching rates q_T ~ T^{-kappa}. Crucially, we then characterize what breaks when the persistent predictor is merely predetermined rather than strictly exogenous: any symmetric centered within-segment projection pairs contemporaneous outcome shocks with subsequent predictor values inside the same spell, generating an exact finite-sample within-segment Stambaugh/Nickell distortion gamma * (rho_hat_P - rho) alongside a sharp date-indexed shared-drift sensitivity polytope across candidate segmentations. Applying this forensic framework to 25 years of daily CBOE VIX and Kenneth French 49-industry returns (2000-2024) demonstrates that the large positive within-segment next-day slopes of cyclical-minus-defensive spreads on lagged log VIX (t > 7) are predominantly a finite-sample within-segment Stambaugh bias artifact, accounting for over 98% of uncentered cross-industry squared-slope magnitude across all 49 industries, rather than an unmasked tradable cyclical rebound.",
+  "jel_classification": [
+    "C14",
+    "C32",
+    "C58"
+  ],
+  "msc_2020_classification": [
+    "62M10",
+    "62C20",
+    "60J10",
+    "62P20"
+  ],
+  "keywords": [
+    "lead-lag identification",
+    "Granger causality",
+    "Markov regime switching",
+    "two-point risk bounds",
+    "MOSUM segmentation",
+    "regime-invariant projection",
+    "predetermined regressors",
+    "Stambaugh bias",
+    "sensitivity polytopes"
+  ],
+  "license": "CC-BY-4.0",
+  "files": {
+    "manuscript_tex": "TC-WP-2026-02.tex",
+    "manuscript_pdf": "TC-WP-2026-02.pdf",
+    "tables_tex": "tables_wp02.tex",
+    "empirical_tex": "empirical_wp02.tex",
+    "figures_tex": "figures_wp02.tex",
+    "macros_tex": "macros_wp02.tex",
+    "bibliography_bib": "references_wp02.bib",
+    "results_json": "results_wp02.json",
+    "simulation_script": "simulate_wp02.py",
+    "data_fetch_script": "fetch_public_data_wp02.py",
+    "data_manifest_json": "data/manifest_wp02.json",
+    "symbolic_verification_script": "verify_proofs_wp02.py"
+  }
+}

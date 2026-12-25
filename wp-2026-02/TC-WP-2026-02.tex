@@ -1,0 +1,826 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.85in,top=0.88in,bottom=0.88in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,caption,fancyhdr,placeins,graphicx}
+\usepackage[round,authoryear]{natbib}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hypertexnames=false]{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={Confounded Lead-Lag Identification under Latent Markov Regime Switching: Minimax Risk Bounds and Regime-Invariant Projections},
+  pdfauthor={Transfinite Capital Research},
+  pdfsubject={Transfinite Capital Working Paper Series TC-WP-2026-02 (v2.1)},
+  pdfkeywords={Lead-lag identification, Granger causality, Markov regime switching, two-point risk bounds, regime-invariant projection, MOSUM segmentation, predetermined regressors, Stambaugh bias, sensitivity polytopes}
+}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt}
+\emergencystretch=1.6em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Transfinite Capital Research $\cdot$ TC-WP-2026-02}}
+\fancyhead[R]{\footnotesize\textsc{Confounded Lead-Lag Identification}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\plim}{plim}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\argmin}{arg\,min}
+
+\input{macros_wp02.tex}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\footnotesize\textsc{Transfinite Capital Research $\cdot$ Working Paper Series $\cdot$ TC-WP-2026-02}}\\[0.8em]
+  {\LARGE\bfseries Confounded Lead-Lag Identification under Latent Markov Regime Switching: Minimax Risk Bounds and Regime-Invariant Projections\par}
+  \vspace{0.75em}
+  {\large Transfinite Capital Research\par}
+  \vspace{0.25em}
+  {\small \texttt{contact@transfinitecapital.com} $\cdot$ \url{https://transfinitecapital.com}\par}
+  \vspace{0.25em}
+  {\small December 2026 (Version 2.1)\par}
+\end{center}
+
+\vspace{0.45em}
+\begin{abstract}
+\noindent Pooled predictive regressions, linear Granger-causality screens, and multi-horizon local projections conflate direct structural lag transmission with indirect regime-filtering predictability whenever candidate predictors and target outcomes load on an unobserved persistent Markov chain with contemporaneous or asymmetric lagged state intercepts. For $K$-state reversible Markov-switching predictive systems, we derive exact spectral representations for the asymptotic confounding bias of pooled ordinary least squares (OLS), first-differenced regressions, and $h$-step local projections, showing that multi-horizon local-projection bias is governed by the active non-unit spectral envelope $\rho_\star = \max_{m \ge 2}|\lambda_m(P)|$ and that heteroskedasticity and autocorrelation consistent (HAC) variance estimators fail to prevent asymptotic false-discovery rates from converging to unity whenever non-canceling regime loadings shift the pseudo-true projection slope away from zero. Along fixed-contrast confounded nuisance subfamilies, we combine complete-data Kullback--Leibler divergence bounds with Le Cam two-point testing---alongside the exact diffuse-prior unconfounded Gaussian regression submodel risk bound---to quantify how persistence and lagged state responses erode cross-regime identifying information relative to within-regime innovation excitation. Under strict conditional exogeneity of outcome shocks with respect to the predictor path, we construct a single-window signed moving-sum Regressor-Conditioned Regime-Invariant Projection (\texttt{RIP-MOSUM}) estimator, its segment-weighted feasible generalized least-squares counterpart (\texttt{RIP-WLS}), and a conditional split-environment Wald invariance diagnostic that achieve exact finite-sample innovation orthogonality at $h = 1$ and unconditionally pivotal studentized normal limits across ergodic ($\kappa \in (1/2, 1)$) and non-ergodic ($\kappa \ge 1$) triangular-array switching rates $q_T \asymp T^{-\kappa}$. Crucially, we then characterize what breaks when the persistent predictor is merely \emph{predetermined} rather than strictly exogenous: any symmetric centered within-segment projection pairs contemporaneous outcome shocks with subsequent predictor values inside the same spell, generating an exact finite-sample within-segment Stambaugh/Nickell distortion $\gamma(\hat{\rho}_P - \rho)$ alongside a sharp date-indexed shared-drift sensitivity polytope across candidate segmentations. Applying this forensic framework to 25 years of daily CBOE VIX and Kenneth French 49-industry returns (2000--2024) demonstrates that the large positive within-segment next-day slopes of cyclical-minus-defensive spreads on lagged $\log\mathrm{VIX}$ ($t > 7$) are predominantly a finite-sample within-segment Stambaugh bias artifact---accounting for over $98\%$ of uncentered cross-industry squared-slope magnitude across all 49 industries---rather than an unmasked tradable cyclical rebound.
+
+\vspace{0.55em}
+\noindent\textbf{JEL Classification:} C14, C32, C58.\\
+\textbf{MSC 2020 Classification:} 62M10, 62C20, 60J10, 62P20.\\
+\textbf{Keywords:} Lead-lag identification; Granger causality; Markov regime switching; two-point risk bounds; MOSUM segmentation; regime-invariant projection; predetermined regressors; Stambaugh bias; sensitivity polytopes.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Evaluating whether lagged innovations in a candidate predictor $X_{t-1}$ exert a direct structural effect on an outcome $Y_t$ is a foundational problem in time-series econometrics, empirical macroeconomics, and financial economics \citep{granger1969,sims1980,geweke1982}. Standard empirical workflows screen candidate lead-lag links via pooled predictive regressions
+\begin{equation}
+  Y_t = \alpha + \beta X_{t-1} + \varepsilon_t, \qquad t = 1, \dots, T,
+  \label{eq:pooled_regression}
+\end{equation}
+or multi-horizon local projections $Y_{t+h-1} = \alpha_h + \beta_h X_{t-1} + \varepsilon_{t+h-1}$ \citep{jorda2005}, pairing ordinary least squares (OLS) slopes with heteroskedasticity-consistent \citep{white1980} or heteroskedasticity and autocorrelation consistent (HAC) standard errors \citep{newey1987,andrews1991}, or differencing $\Delta Y_t$ against $\Delta X_{t-1}$ to remove low-frequency level drift \citep{yatchew1997}.
+
+Macroeconomic and financial series, however, routinely evolve across latent discrete regimes---including business-cycle phases \citep{hamilton1989,hamilton1994,krolzig1997}, interest-rate policy states \citep{ang2002}, equity-return volatility states \citep{guidolin2007}, shifting valuation steady states \citep{lettau2008}, and discrete structural breaks \citep{perron1989,andrews1993,bai1997,bai1998,bai2003}. Persistent regime switching induces autocovariance structures closely resembling long memory \citep{diebold2001,timmermann2000,kole2024}, extending classical spurious-regression and predictive-bias distortions \citep{granger1974,phillips1986,stambaugh1999,campbell2006,elliott2006,hjalmarsson2006,mikusheva2025,liao2026,mei2026} into stationary switching environments.
+
+When an unobserved persistent Markov chain $\{S_t\}_{t=0}^T$ shifts the conditional means of both $X_t$ and $Y_t$, potentially with an asymmetric lagged loading $\gamma_Y(S_{t-1})$ on $Y_t$, three distinct null hypotheses diverge sharply \citep{warne2000,droumaguet2017}: (i)~the \emph{structural intervention null} $\beta^\star = 0$ (exogenous perturbations to $X_{t-1}$ do not alter $Y_t$ given $S_{0:T}$); (ii)~the \emph{population linear projection null} $\Cov(X_{t-1}, Y_t) = 0$; and (iii)~the \emph{observed-information Granger noncausality null} $\mathbb{E}[Y_t \mid \mathcal{F}_{t-1}^{X,Y}] = \mathbb{E}[Y_t \mid \mathcal{F}_{t-1}^Y]$. Even when $\beta^\star = 0$, $X_{t-1}$ carries filtering information about $S_{t-1}$, which forecasts $S_t$ and thereby genuinely predicts $Y_t$ relative to the incomplete observed filtration $\mathcal{F}_{t-1}^{X,Y}$. Unless special loading cancellations occur, the pseudo-true OLS projection parameter $\beta_{\mathrm{pseudo}} = \beta^\star + \mathcal{B}_{\mathrm{OLS}}$ differs from $\beta^\star$. Because HAC variance estimators \citep{newey1987,andrews1991} estimate score dispersion around $\beta_{\mathrm{pseudo}}$ with variance shrinking to zero as $T \to \infty$, Slutsky's theorem forces $|t_{\mathrm{HAC}}| \xrightarrow{p} +\infty$ under $\beta^\star = 0$ whenever $\mathcal{B}_{\mathrm{OLS}} \neq 0$.
+
+\subsection{Contributions and Positioning in the Literature}
+
+This study addresses feasible structural lead-lag inference under sparse latent Markov transitions while sharply delineating the boundary between \emph{strictly exogenous} regime-switching predictors and \emph{predetermined} persistent predictors whose innovations covary contemporaneously with target return shocks. Our analysis connects analytical Markov-switching moment theory \citep{timmermann2000,kole2024,warne2000,droumaguet2017}, two-point minimax testing and missing-information bounds \citep{lecam1973,bretagnolle1979,louis1982,tsybakov2009}, moving-sum (MOSUM), wild binary, and penalized change-point segmentation \citep{killick2012,fryzlewicz2014,eichinger2018,wang2020,cho2022}, invariant causal prediction \citep{peters2016,heinzedeml2018,pfister2019}, predetermined-regressor Nickell--Stambaugh distortion theory \citep{stambaugh1999,hjalmarsson2006,mikusheva2025,liao2026,mei2026}, and polyhedral sensitivity analysis \citep{armstrong2020,cox2023,rambachan2023}:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Spectral Confounding Formulas and Multi-Horizon Decay Qualifications (Section~\ref{sec:model}).} Under a factorized conditional emission law (Assumption~\ref{ass:markov}), Propositions~\ref{prop:bias} and \ref{prop:multihorizon} derive closed-form spectral expressions for the asymptotic bias of pooled OLS, first-differenced OLS, and $h$-step local projections. We characterize exact zero-bias cancellation surfaces, show why multi-state local-projection decay is governed by $\rho_\star = \max_{m \ge 2}|\lambda_m(P)|$ (which can exceed $\lambda_2(P)$ and alternate in sign when negative eigenvalues dominate), and show that asymmetric lagged state loadings $\gamma_Y(S_{t-1})$ inflict an $\mathcal{O}(1 - \lambda_2(P))$ inconsistency on first-differenced regressions.
+  \item \textbf{Submodel Minimax Benchmarks vs.\ Fixed-Contrast Complete-Data Two-Point Bounds (Section~\ref{sec:minimax}).} We separate two complementary lower-bound perspectives. Proposition~\ref{prop:submodel_minimax} establishes the exact diffuse-prior minimax risk $\sigma_v^2 / [\sigma_u^2(T - 3)]$ ($T > 3$) over the unconfounded Gaussian linear regression submodel. Theorem~\ref{thm:minimax} then fixes a non-zero regressor regime contrast $\mu_X$ and applies complete-data KL bounds with optimized Pinsker constant $2/27$ to prove that at least a $\lambda_2(P)^2$ fraction of cross-regime regressor variation is unidentifiable under contemporaneous shifts---and $100\%$ under unrestricted lagged state loadings---clarifying the missing-information gap \citep{louis1982} without overclaiming observed-data minimax sharpness.
+  \item \textbf{Strict-Exogeneity Single-Window \texttt{RIP-MOSUM}, \texttt{RIP-WLS}, and Conditional Score Asymptotics (Section~\ref{sec:rip} and Appendix~\ref{app:proofs}).} Under strict conditional exogeneity ($\mathbb{E}[v_t \mid X_{0:T}, S_{0:T}] = 0$), we formulate a single-window signed-MOSUM regressor localization procedure \citep{eichinger2018} normalized by a distribution-free block-median first-difference variance estimator $\hat{\sigma}_u$, paired with same-sign radius-$w_T$ peak suppression and half-open radius-$h_T$ transition excision. Theorem~\ref{thm:rip}(a) states the exact finite-sample conditional expectation identity across horizons $h \ge 1$. Under triangular-array switching rates $P_T = I_K + q_T Q_0$ with $q_T = c_q T^{-\kappa}$ ($\kappa > 1/2$), Lemma~\ref{lem:cusum_loc} proves simultaneous break-count recovery, and Theorem~\ref{thm:rip}(b)--(d) establishes conditional Lindeberg--Feller weighted-score normality, HC1 sandwich consistency, unconditionally pivotal full-sample studentization $t_{\mathrm{RIP}} \xrightarrow{d} \mathcal{N}(0, 1)$ across ergodic ($\kappa \in (1/2, 1)$) and non-ergodic ($\kappa \ge 1$) regimes, feasible heteroskedastic efficiency via \texttt{RIP-WLS}, and conditional $\chi_1^2$ validity of the split-environment Wald test.
+  \item \textbf{Predetermined Persistent Regressors, Within-Segment Stambaugh Distortion, and Shared-Drift Sensitivity Polytopes (Section~\ref{sec:predetermined}).} When $X_{t-1}$ is only predetermined---as in equity-return regressions on lagged implied volatility where return shocks $e_t$ and volatility innovations $\eta_t$ share contemporaneous leverage covariance $\gamma < 0$---Theorem~\ref{thm:rip}'s strict-exogeneity conditioning fails. Proposition~\ref{prop:score_timing} characterizes the exact score moment $\mathbb{E}[e^\top W x]$ for arbitrary deterministic weight matrices $W$, proving that zero score bias across covariance sequences requires lower-triangular $W$ whereas any nonzero symmetric centered PSD operator converges to $-c^e \tr(W)/2$ as $\rho \to 1$. Proposition~\ref{prop:within_stambaugh} establishes the exact finite-sample decomposition $\hat{\beta}_P - \beta = \gamma(\hat{\rho}_P - \rho) + D^{-1}x^\top P(a - \gamma c) + D^{-1}x^\top P\varepsilon$ together with explicit finite-sample witnesses showing that zero contemporaneous covariance does not imply zero conditional bias and that finer segmentation does not worsen bias monotonically. Proposition~\ref{prop:polytope} derives the sharp date-indexed shared-drift sensitivity polytope $\{A\delta : \|\delta\|_1 \le \Gamma\}$ across multiple segmentations of the same outcome series---showing that joint shared-drift identification can strictly reject slope values admitted by every marginal sensitivity box, comparing conservative range-restricted Gaussian confidence ellipsoids against \citet{cox2023} active-rank calibration---and reviews \citet{hjalmarsson2006}'s retrospective one-sided backward/forward score.
+  \item \textbf{Competitor Monte Carlo Benchmarks and 25-Year Financial Forensic Audit (Sections~\ref{sec:mc}--\ref{sec:empirical}).} Across $M = 1500$ paired Monte Carlo replications under strict exogeneity, we benchmark \texttt{RIP-MOSUM}, \texttt{RIP-WLS}, and \texttt{RIP-PELT} against HAC, differencing, deterministic block demeaning, Hamilton EM, joint segmentation, and true-state oracles. In Section~\ref{sec:empirical}, a forensic audit of \valEmpDays{} daily observations (2000--2024) of CBOE VIX and Kenneth French 49-industry portfolios \citep{french2026,fama2015,hou2007,lo1990} proves that although demeaning within VIX regimes removes negative cross-regime level confounding \citep{lettau2008}, the resulting positive next-day within-segment slopes ($\hat{\beta} = \valEmpRipBetaHOne{}$ to $\valEmpPeltBetaHOne{}$, $t > 7$) are predominantly a finite-sample within-segment Stambaugh distortion $\hat{\gamma}(\hat{\rho}_P - \hat{\rho})$ \citep{stambaugh1999,liao2026,mei2026} rather than a tradable cyclical rebound, while volatility-conditioned regime excision continues to discipline cross-industry return lead-lag screening across all $49 \times 48 = 2352$ directed pairs.
+\end{enumerate}
+
+\section{Markov-Switching Predictive System and Spectral Confounding}
+\label{sec:model}
+
+\subsection{Structural Model, Emission Factorization, and Null Concepts}
+
+Let $(\Omega, \mathcal{F}, \mathbb{P})$ carry a latent discrete-time Markov chain $\{S_t\}_{t \in \mathbb{Z}}$ on $\mathcal{S} = \{1, \dots, K\}$ ($K \ge 2$) with transition matrix $P = [p_{ij}]_{i,j=1}^K$ and unique strictly positive stationary distribution $\pi = (\pi_1, \dots, \pi_K)^\top$ ($\pi^\top P = \pi^\top$, $\pi_{\min} := \min_k \pi_k > 0$). Let $\Pi := \diag(\pi_1, \dots, \pi_K)$. Observed sample data $Z_{0:T} = \{(X_t)_{t=0}^T, (Y_t)_{t=1}^T\}$ satisfy the two-equation Markov-switching predictive system
+\begin{subequations}
+\label{eq:dgp}
+\begin{align}
+  X_t &= \mu_X(S_t) + u_t, \qquad t = 0, 1, \dots, T, \label{eq:dgp_x}\\
+  Y_t &= \alpha_0 + \beta^\star X_{t-1} + \mu_Y(S_t) + \gamma_Y(S_{t-1}) + v_t, \qquad t = 1, \dots, T, \label{eq:dgp_y}
+\end{align}
+\end{subequations}
+where $\beta^\star \in \mathbb{R}$ is the direct structural slope, $\mu_X, \mu_Y : \mathcal{S} \to \mathbb{R}$ are contemporaneous state intercepts, and $\gamma_Y : \mathcal{S} \to \mathbb{R}$ is a one-period lagged state intercept. Unlike a general vector autoregression with autoregressive feedback in $Y_t$, \eqref{eq:dgp} isolates latent-state confounding of the lead-lag link $X_{t-1} \to Y_t$; Section~\ref{sec:empirical} incorporates lagged outcome controls $Y_{t-1}$ and common factor returns in empirical specifications.
+
+\begin{assumption}[Reversible Regime Chain and Factorized Conditional Emissions]
+\label{ass:markov}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1.5pt]
+  \item $\{S_t\}_{t \in \mathbb{Z}}$ is strictly stationary ($S_0 \sim \pi$), irreducible, and aperiodic, and satisfies detailed balance $\Pi P = P^\top \Pi$. Thus $P$ is self-adjoint on $L^2(\pi)$ with real eigenvalues $1 = \lambda_1(P) > \lambda_2(P) \ge \dots \ge \lambda_K(P) > -1$ and $\Pi$-orthonormal right eigenvectors $\psi_1 = \mathbf{1}_K, \psi_2, \dots, \psi_K \in \mathbb{R}^K$ ($P\psi_m = \lambda_m(P)\psi_m$, $\psi_m^\top \Pi \psi_\ell = \delta_{m\ell}$).
+  \item For each state $k \in \mathcal{S}$, there exist centered probability distributions $F_{u,k}$ and $F_{v,k}$ on $\mathbb{R}$ such that, conditional on $S_{0:T}$, the joint innovation law factors explicitly across time and equations:
+  \begin{equation}
+    \mathcal{L}\!\left(\big\{(u_t)_{t=0}^T, (v_t)_{t=1}^T\big\} \,\Big|\, S_{0:T}\right)
+    = \left(\bigotimes_{t=0}^T F_{u, S_t}\right) \otimes \left(\bigotimes_{t=1}^T F_{v, S_t}\right).
+    \label{eq:factorized_emissions}
+  \end{equation}
+  Furthermore, there exist constants $0 < \underline{\sigma}_u^2 \le \bar{\sigma}_{\max,u}^2 < \infty$, $0 < \underline{\sigma}_v^2 \le \bar{\sigma}_{\max,v}^2 < \infty$, $\delta_0 > 0$, and $C_{4+\delta_0} < \infty$ such that $\sigma_u^2(k) := \int z^2\,dF_{u,k}(z) \in [\underline{\sigma}_u^2, \bar{\sigma}_{\max,u}^2]$, $\sigma_v^2(k) := \int z^2\,dF_{v,k}(z) \in [\underline{\sigma}_v^2, \bar{\sigma}_{\max,v}^2]$, and $\max_{1 \le k \le K} \big(\int |z|^{4+\delta_0}\,dF_{u,k}(z) + \int |z|^{4+\delta_0}\,dF_{v,k}(z)\big) \le C_{4+\delta_0}$.
+\end{enumerate}
+\end{assumption}
+
+Detailed balance in Assumption~\ref{ass:markov}(i) holds automatically for every irreducible two-state chain ($K = 2$, $p_{11}, p_{22} \in (0, 1)$, stationary weights $\pi_1 = (1 - p_{22})/(2 - p_{11} - p_{22})$, $\pi_2 = (1 - p_{11})/(2 - p_{11} - p_{22})$, and $\lambda_2(P) = p_{11} + p_{22} - 1$), as well as for birth--death and Metropolis-type reversible multi-state chains. Explicit product factorization \eqref{eq:factorized_emissions} rules out path-global scale mixtures depending on future transitions and ensures joint stationarity and geometric $\beta$-mixing of $\{(S_t, X_t, Y_t)\}$. Define $\bar{\sigma}_u^2 := \sum_{k=1}^K \pi_k \sigma_u^2(k)$, $\bar{\sigma}_v^2 := \sum_{k=1}^K \pi_k \sigma_v^2(k)$, and $\pi$-centered loading vectors $\tilde{\mu}_X := \mu_X - (\pi^\top \mu_X)\mathbf{1}_K$, $\tilde{\mu}_Y := \mu_Y - (\pi^\top \mu_Y)\mathbf{1}_K$, and $\tilde{\gamma}_Y := \gamma_Y - (\pi^\top \gamma_Y)\mathbf{1}_K$.
+
+\subsection{Exact Spectral Confounding Bias of Pooled and First-Differenced OLS}
+
+Define the pooled OLS and first-differenced OLS estimators (on events where denominators are strictly positive):
+\begin{equation}
+  \hat{\beta}_{\mathrm{OLS}} := \frac{\sum_{t=1}^T (X_{t-1} - \bar{X}_{-1})(Y_t - \bar{Y})}{\sum_{t=1}^T (X_{t-1} - \bar{X}_{-1})^2},
+  \qquad
+  \hat{\beta}_{\mathrm{FD}} := \frac{\sum_{t=2}^T (\Delta X_{t-1} - \overline{\Delta X}_{-1})(\Delta Y_t - \overline{\Delta Y})}{\sum_{t=2}^T (\Delta X_{t-1} - \overline{\Delta X}_{-1})^2}.
+  \label{eq:ols_fd_defs}
+\end{equation}
+
+\begin{proposition}[Spectral Confounding Bias Decomposition]
+\label{prop:bias}
+Suppose Assumption~\ref{ass:markov} holds for \eqref{eq:dgp}. Set $a_m := \psi_m^\top \Pi \tilde{\mu}_X$, $b_m := \psi_m^\top \Pi \tilde{\mu}_Y$, and $c_m := \psi_m^\top \Pi \tilde{\gamma}_Y$ for $m = 2, \dots, K$, and $D_X := \tilde{\mu}_X^\top \Pi \tilde{\mu}_X + \bar{\sigma}_u^2 = \sum_{m=2}^K a_m^2 + \bar{\sigma}_u^2 > 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{General $K$-State Pooled OLS Bias:} As $T \to \infty$,
+  \begin{equation}
+    \mathcal{B}_{\mathrm{OLS}} := \plim_{T \to \infty} \hat{\beta}_{\mathrm{OLS}} - \beta^\star
+    = \frac{\tilde{\mu}_X^\top \Pi (P \tilde{\mu}_Y + \tilde{\gamma}_Y)}{D_X}
+    = \frac{\sum_{m=2}^K a_m \big(\lambda_m(P) b_m + c_m\big)}{\sum_{m=2}^K a_m^2 + \bar{\sigma}_u^2}.
+    \label{eq:bias_kstate}
+  \end{equation}
+  \item \textbf{Two-State Closed Form and Cancellation Surface:} For $K = 2$ with $\Delta\mu_X := \mu_X(2) - \mu_X(1)$, $\Delta\mu_Y := \mu_Y(2) - \mu_Y(1)$, $\Delta\gamma_Y := \gamma_Y(2) - \gamma_Y(1)$, and $\lambda_2(P) = p_{11} + p_{22} - 1$, $\mathcal{B}_{\mathrm{OLS}} = \pi_1 \pi_2 \Delta\mu_X (\lambda_2(P)\Delta\mu_Y + \Delta\gamma_Y) / [\pi_1 \pi_2 (\Delta\mu_X)^2 + \bar{\sigma}_u^2]$, which vanishes when $\Delta\gamma_Y = -\lambda_2(P)\Delta\mu_Y$. When $\gamma_Y \equiv 0$ and $\Delta\mu_X \neq 0$, writing $\theta_X := \pi_1 \pi_2 (\Delta\mu_X)^2 / \bar{\sigma}_u^2$ yields
+  \begin{equation}
+    \mathcal{B}_{\mathrm{OLS}}
+    = \frac{\lambda_2(P)\, \pi_1 \pi_2\, \Delta\mu_X \Delta\mu_Y}{\pi_1 \pi_2 (\Delta\mu_X)^2 + \bar{\sigma}_u^2}
+    = \lambda_2(P)\, \frac{\Delta\mu_Y}{\Delta\mu_X}\, \frac{\theta_X}{1 + \theta_X}.
+    \label{eq:bias_2state}
+  \end{equation}
+  \item \textbf{First-Differenced OLS Bias:} For general $K \ge 2$,
+  \begin{equation}
+    \mathcal{B}_{\mathrm{FD}} := \plim_{T \to \infty} \hat{\beta}_{\mathrm{FD}} - \beta^\star
+    = \frac{\sum_{m=2}^K a_m \big[2(1 - \lambda_m(P)) c_m - (1 - \lambda_m(P))^2 b_m\big]}{2\sum_{m=2}^K (1 - \lambda_m(P)) a_m^2 + 2\bar{\sigma}_u^2},
+    \label{eq:bias_fd_k}
+  \end{equation}
+  which specializes for $K = 2$ to
+  \[
+    \mathcal{B}_{\mathrm{FD}}
+    = \frac{\pi_1\pi_2\Delta\mu_X \big[2(1 - \lambda_2(P))\Delta\gamma_Y - (1 - \lambda_2(P))^2\Delta\mu_Y\big]}{2(1 - \lambda_2(P))\pi_1\pi_2(\Delta\mu_X)^2 + 2\bar{\sigma}_u^2},
+  \]
+  vanishing when $\Delta\gamma_Y = \frac{1}{2}(1 - \lambda_2(P))\Delta\mu_Y$, and carrying opposite sign to $\mathcal{B}_{\mathrm{OLS}}$ when $\gamma_Y \equiv 0$, $\lambda_2(P) \in (0, 1)$, and $\Delta\mu_X\Delta\mu_Y \neq 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Assumption~\ref{ass:markov}(i)--(ii), $\{(S_t, u_t, v_t)\}_{t \in \mathbb{Z}}$ is strictly stationary and geometrically ergodic with finite fourth moments \citep{timmermann2000}. By Birkhoff's ergodic theorem, sample variances and covariances in \eqref{eq:ols_fd_defs} converge almost surely to population moments. Using $X_{t-1} - \mathbb{E}[X_{t-1}] = \tilde{\mu}_X(S_{t-1}) + u_{t-1}$, $Y_t - \mathbb{E}[Y_t] = \beta^\star(X_{t-1} - \mathbb{E}[X_{t-1}]) + \tilde{\mu}_Y(S_t) + \tilde{\gamma}_Y(S_{t-1}) + v_t$, and product factorization \eqref{eq:factorized_emissions}, we have $\Var(X_{t-1}) = D_X > 0$ and $\Cov(X_{t-1}, Y_t) - \beta^\star D_X = \tilde{\mu}_X^\top \Pi P \tilde{\mu}_Y + \tilde{\mu}_X^\top \Pi \tilde{\gamma}_Y$. Expanding $\tilde{\mu}_X, \tilde{\mu}_Y, \tilde{\gamma}_Y$ in $\{\psi_m\}_{m=2}^K$ gives \eqref{eq:bias_kstate} and \eqref{eq:bias_2state} via $\psi_2 = (-\sqrt{\pi_2/\pi_1}, \sqrt{\pi_1/\pi_2})^\top$. For first differences on the stationary process $\{S_t\}_{t \in \mathbb{Z}}$, let $\Delta\tilde{\mu}_{X,t-1} := \tilde{\mu}_X(S_{t-1}) - \tilde{\mu}_X(S_{t-2})$, $\Delta\tilde{\mu}_{Y,t} := \tilde{\mu}_Y(S_t) - \tilde{\mu}_Y(S_{t-1})$, and $\Delta\tilde{\gamma}_{Y,t-1} := \tilde{\gamma}_Y(S_{t-1}) - \tilde{\gamma}_Y(S_{t-2})$. Reversibility yields $\mathbb{E}[f(S_s)g(S_{s+r})] = \sum_{m=2}^K \lambda_m(P)^{|r|}(\psi_m^\top\Pi f)(\psi_m^\top\Pi g)$ for all $r \in \mathbb{Z}$, whence
+\begin{align*}
+  \mathbb{E}\big[\Delta\tilde{\mu}_{X,t-1}\,\Delta\tilde{\mu}_{Y,t}\big]
+  &= \sum_{m=2}^K \big(2\lambda_m(P) - 1 - \lambda_m(P)^2\big) a_m b_m
+  = -\sum_{m=2}^K \big(1 - \lambda_m(P)\big)^2 a_m b_m, \\
+  \mathbb{E}\big[\Delta\tilde{\mu}_{X,t-1}\,\Delta\tilde{\gamma}_{Y,t-1}\big]
+  &= \sum_{m=2}^K 2\big(1 - \lambda_m(P)\big) a_m c_m,
+\end{align*}
+and $\Var(\Delta X_{t-1}) = 2\sum_{m=2}^K (1 - \lambda_m(P))a_m^2 + 2\bar{\sigma}_u^2 > 0$. Dividing proves \eqref{eq:bias_fd_k}.
+\end{proof}
+
+\begin{remark}[Asymptotic Divergence of HAC Tests and Limits of Differencing]
+\label{rem:hac_failure}
+For a fixed transition matrix $P$ under $H_0^{\mathrm{struct}} : \beta^\star = 0$ with $\mathcal{B}_{\mathrm{OLS}} \neq 0$, let $\hat{V}_{\mathrm{HAC}}$ denote a Bartlett or Quadratic Spectral HAC variance estimator \citep{newey1987,andrews1991} with bandwidth $b_T \to \infty$ satisfying $b_T = o(T^{1/2})$. Geometric mixing of the pseudo-residual score $g_t = (X_{t-1} - \bar{X}_{-1})(Y_t - \bar{Y} - \hat{\beta}_{\mathrm{OLS}}(X_{t-1} - \bar{X}_{-1}))$ implies $T \hat{V}_{\mathrm{HAC}} \xrightarrow{p} \Omega_{\mathrm{LR}} \in (0, \infty)$, so Slutsky's theorem gives $T^{-1/2}|t_{\mathrm{HAC}}| = |\hat{\beta}_{\mathrm{OLS}}| / \sqrt{T\hat{V}_{\mathrm{HAC}}} \xrightarrow{p} |\mathcal{B}_{\mathrm{OLS}}| / \sqrt{\Omega_{\mathrm{LR}}} > 0$ (and for general $b_T / T \to 0$, $\hat{V}_{\mathrm{HAC}} = \mathcal{O}_p(b_T / T) \xrightarrow{p} 0$ ensures $|t_{\mathrm{HAC}}| \xrightarrow{p} +\infty$). Thus $\mathbb{P}(|t_{\mathrm{HAC}}| > z_{1-\alpha/2}) \to 1$. Meanwhile, under symmetric moderate persistence ($p_{11} = p_{22} = 0.90$, $\lambda_2 = 0.80$) with $\gamma_Y \equiv 0$, $\mathcal{B}_{\mathrm{FD}}$ remains non-zero, and whenever $\Delta\gamma_Y \neq 0$ (except on the cancellation line $\Delta\gamma_Y = \frac{1}{2}(1-\lambda_2)\Delta\mu_Y$), $\mathcal{B}_{\mathrm{FD}}$ is $\mathcal{O}(1 - \lambda_2)$. Under triangular-array rare-jump asymptotics $1 - \lambda_2(P_T) \asymp T^{-\kappa}$ ($\kappa > 1/2$), $\sqrt{T}\mathcal{B}_{\mathrm{FD}} = \mathcal{O}(T^{1/2-\kappa}) \to 0$, so first-differencing recovers $\sqrt{T}$-consistency in the ultra-persistent limit, but suffers a factor-of-two innovation variance penalty ($\Var(\Delta u_{t-1} \Delta v_t) = 4\bar{\sigma}_u^2\bar{\sigma}_v^2$ with MA(1) score autocorrelation) and severe finite-sample bias at moderate persistence.
+\end{remark}
+
+\subsection{Multi-Horizon Local-Projection Confounding Envelope}
+
+Consider \citet{jorda2005} $h$-step local projections ($1 \le h \le T - 2$) regressing $Y_{t+h-1}$ on $X_{t-1}$:
+\begin{equation}
+  \hat{\beta}_{\mathrm{OLS}}(h)
+  := \frac{\sum_{t=1}^{T-h+1} (X_{t-1} - \bar{X}_{-1,h})(Y_{t+h-1} - \bar{Y}_h)}{\sum_{t=1}^{T-h+1} (X_{t-1} - \bar{X}_{-1,h})^2}.
+  \label{eq:lp_def}
+\end{equation}
+
+\begin{proposition}[Multi-Horizon Local-Projection Spectral Confounding]
+\label{prop:multihorizon}
+Under Assumption~\ref{ass:markov} and \eqref{eq:dgp}, for every fixed integer $h \ge 1$,
+\begin{equation}
+  \plim_{T \to \infty} \hat{\beta}_{\mathrm{OLS}}(h) - \beta^\star\mathbf{1}_{\{h=1\}}
+  = \mathcal{B}_{\mathrm{OLS}}(h) + \beta^\star\mathbf{1}_{\{h \ge 2\}}\frac{\sum_{m=2}^K \lambda_m(P)^{h-1} a_m^2}{D_X},
+  \label{eq:lp_bias_general}
+\end{equation}
+where the structural-null local-projection bias ($\beta^\star = 0$) equals
+\begin{equation}
+  \mathcal{B}_{\mathrm{OLS}}(h)
+  := \frac{\tilde{\mu}_X^\top \Pi \big(P^h \tilde{\mu}_Y + P^{h-1}\tilde{\gamma}_Y\big)}{D_X}
+  = \frac{\sum_{m=2}^K a_m \big(\lambda_m(P)^h b_m + \lambda_m(P)^{h-1} c_m\big)}{\sum_{m=2}^K a_m^2 + \bar{\sigma}_u^2}.
+  \label{eq:lp_bias_h}
+\end{equation}
+Define the active spectral radius $\rho_\star := \max\{\,|\lambda_m(P)| : 2 \le m \le K,\; a_m(\lambda_m(P)b_m + c_m) \neq 0\,\}$ (with $\rho_\star = 0$ if the set is empty). Then $|\mathcal{B}_{\mathrm{OLS}}(h)| = \mathcal{O}(\rho_\star^{h-1})$ as $h \to \infty$, where $\rho_\star \le \max_{2 \le m \le K}|\lambda_m(P)|$. For $K = 2$ with $\lambda_2(P) \in (-1, 1) \setminus \{0\}$ and $a_2(\lambda_2(P)b_2 + c_2) \neq 0$, $|\mathcal{B}_{\mathrm{OLS}}(h)|$ decays geometrically at rate $|\lambda_2(P)|$ with magnitude half-life $\log(2) / |\log|\lambda_2(P)||$.
+\end{proposition}
+
+\begin{proof}
+For $h \ge 2$, $t + h - 2 \ge t > t - 1$, so \eqref{eq:factorized_emissions} gives $\mathbb{E}[u_{t-1} u_{t+h-2}] = \mathbb{E}[u_{t-1} v_{t+h-1}] = 0$. By the Chapman--Kolmogorov identity $\mathbb{P}(S_{t+r-1} = j \mid S_{t-1} = i) = (P^r)_{ij}$ and spectral diagonalization $P^r \psi_m = \lambda_m(P)^r \psi_m$, $\Cov(X_{t-1}, Y_{t+h-1}) = \sum_{m=2}^K a_m(\lambda_m(P)^h b_m + \lambda_m(P)^{h-1} c_m) + \beta^\star \sum_{m=2}^K \lambda_m(P)^{h-1} a_m^2$ for $h \ge 2$ (and adding $\beta^\star \bar{\sigma}_u^2$ for $h = 1$). Dividing by $D_X$ yields \eqref{eq:lp_bias_general}--\eqref{eq:lp_bias_h}. Note that when $K \ge 3$, negative eigenvalues can dominate positive ones: for instance, the symmetric reversible matrix $P$ with rows $(0.01, 0.94, 0.05)$, $(0.94, 0.01, 0.05)$, $(0.05, 0.05, 0.90)$ has spectrum $\{1, 0.85, -0.93\}$, so loadings supported on the $-0.93$ eigenspace produce sign-alternating local-projection bias proportional to $(-0.93)^h$ with $\rho_\star = 0.93 > \lambda_2(P) = 0.85$.
+\end{proof}
+
+\section{Submodel Minimax Benchmarks and Fixed-Contrast Two-Point Bounds}
+\label{sec:minimax}
+
+To assess fundamental estimation difficulty without conflating parameter-class size with regime-contrast identifiability, we establish two distinct lower bounds: (i)~the exact finite-sample minimax risk over the unconfounded Gaussian linear regression submodel (which lower-bounds any encompassing switching class), and (ii)~explicit complete-data Le Cam two-point bounds along \emph{fixed-contrast} regime slices showing why large cross-regime shifts $\mu_X$ fail to reduce estimation risk when $\mu_Y$ or $\gamma_Y$ is unknown.
+
+\begin{proposition}[Unconfounded Gaussian Regression Submodel Minimax Benchmark]
+\label{prop:submodel_minimax}
+Let $\mathcal{P}_{\mathrm{iid}}(\sigma_u^2, \sigma_v^2)$ denote the zero-shift Gaussian submodel of \eqref{eq:dgp} with $\mu_X \equiv 0$, $\mu_Y \equiv 0$, $\gamma_Y \equiv 0$, $u_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_u^2)$, $v_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_v^2)$, and unrestricted $(\alpha_0, \beta^\star) \in \mathbb{R}^2$. For any model class $\mathcal{P} \supseteq \mathcal{P}_{\mathrm{iid}}(\sigma_u^2, \sigma_v^2)$,
+\begin{equation}
+  \inf_{\hat{\beta}_T} \sup_{\mathbb{P} \in \mathcal{P}} \mathbb{E}_{\mathbb{P}}\!\left[\big(\hat{\beta}_T(Z_{0:T}) - \beta(\mathbb{P})\big)^2\right]
+  \ge \inf_{\hat{\beta}_T} \sup_{\mathbb{P} \in \mathcal{P}_{\mathrm{iid}}(\sigma_u^2, \sigma_v^2)} \mathbb{E}_{\mathbb{P}}\!\left[\big(\hat{\beta}_T(Z_{0:T}) - \beta(\mathbb{P})\big)^2\right]
+  = \begin{cases}
+      \dfrac{\sigma_v^2}{\sigma_u^2 (T - 3)}, & T > 3, \\[0.8em]
+      +\infty, & 1 \le T \le 3.
+    \end{cases}
+  \label{eq:submodel_minimax}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Place independent Gaussian priors $\alpha_0 \sim \mathcal{N}(0, \tau^2)$ and $\beta^\star \sim \mathcal{N}(0, \tau^2)$ ($\tau > 0$). Conditioned on $X_{0:T-1}$, $Y = \alpha_0 \mathbf{1}_T + \beta^\star X_{-1} + v$ is a conjugate Gaussian linear model with design matrix $W = [\mathbf{1}_T, X_{-1}]$. For every $\tau > 0$, the minimax risk over $\mathcal{P}_{\mathrm{iid}}$ is lower-bounded by the Bayes risk $\mathbb{E}[\Var(\beta^\star \mid X_{0:T-1}, Y_{1:T})] = \mathbb{E}[((\tau^{-2} I_2 + \sigma_v^{-2} W^\top W)^{-1})_{22}]$. As $\tau \to \infty$, $(\tau^{-2} I_2 + \sigma_v^{-2} W^\top W)^{-1}_{22}$ increases monotonically almost surely to $\sigma_v^2 / S_{xx}$, where $S_{xx} := \sum_{t=1}^T (X_{t-1} - \bar{X}_{-1})^2 \sim \sigma_u^2 \chi_{T-1}^2$. By the monotone convergence theorem, the supremum risk is at least $\frac{\sigma_v^2}{\sigma_u^2}\mathbb{E}[(\chi_{T-1}^2)^{-1}]$, which equals $(T - 3)^{-1} \sigma_v^2 / \sigma_u^2$ for $T > 3$ and $+\infty$ for $T \le 3$, and is attained at $T > 3$ by $\hat{\beta}_{\mathrm{OLS}}$.
+\end{proof}
+
+Proposition~\ref{prop:submodel_minimax} reflects zero-contrast regressor variance $\Var(X_{t-1}) = \sigma_u^2$. What if the researcher knows that $X_t$ undergoes large regime shifts with fixed contrast $\mu_X \neq 0$, inflating total regressor variance to $D_X = \tilde{\mu}_X^\top \Pi \tilde{\mu}_X + \sigma_u^2 \gg \sigma_u^2$? Define the fixed-contrast Gaussian slices:
+\begin{itemize}[leftmargin=2em,itemsep=1.5pt]
+  \item $\mathcal{P}_{\mathrm{contemp}}^{\mathrm{fix}}(P, \Delta\mu_X, \sigma_u^2, \sigma_v^2)$: $K = 2$ in \eqref{eq:dgp} with fixed transition matrix $P$, \emph{fixed exact contrast} $|\mu_X(2) - \mu_X(1)| = \Delta\mu_X > 0$, homoskedastic Gaussian shocks $(\sigma_u^2, \sigma_v^2)$, $\gamma_Y \equiv 0$, and unrestricted $(\alpha_0, \beta^\star, \mu_Y) \in \mathbb{R} \times \mathbb{R} \times \mathbb{R}^2$.
+  \item $\mathcal{P}_{\mathrm{asym}}^{\mathrm{fix}}(P, \mu_X, \{\sigma_u^2(k), \sigma_v^2(k)\}_{k=1}^K)$: general $K \ge 2$ in \eqref{eq:dgp} with fixed $P$, \emph{fixed state vector} $\mu_X \in \mathbb{R}^K$, state-dependent Gaussian shocks, and unrestricted $(\alpha_0, \beta^\star, \mu_Y, \gamma_Y) \in \mathbb{R} \times \mathbb{R} \times \mathbb{R}^K \times \mathbb{R}^K$ (note that at $K = 2$ with homoskedastic variances, $\mathcal{P}_{\mathrm{contemp}}^{\mathrm{fix}} \subset \mathcal{P}_{\mathrm{asym}}^{\mathrm{fix}}$).
+\end{itemize}
+
+\begin{theorem}[Fixed-Contrast Complete-Data Two-Point Risk and Separation Lower Bounds]
+\label{thm:minimax}
+Let $Z_{0:T} = (X_{0:T}, Y_{1:T})$ be observed over horizon $T \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Contemporaneous Fixed-Contrast Slice:} Define the complete-data nuisance-orthogonal information contrast
+  \begin{equation}
+    \mathcal{I}_{\mathrm{eff}} := \frac{\big(1 - \lambda_2(P)^2\big)\pi_1 \pi_2 (\Delta\mu_X)^2 + \sigma_u^2}{\sigma_v^2}.
+    \label{eq:i_eff}
+  \end{equation}
+  Then across $\mathcal{P}_{\mathrm{contemp}}^{\mathrm{fix}}(P, \Delta\mu_X, \sigma_u^2, \sigma_v^2)$, every measurable estimator $\hat{\beta}_T$ satisfies
+  \begin{equation}
+    \inf_{\hat{\beta}_T} \sup_{\mathbb{P} \in \mathcal{P}_{\mathrm{contemp}}^{\mathrm{fix}}} \mathbb{E}_{\mathbb{P}}\!\left[\big(\hat{\beta}_T(Z_{0:T}) - \beta(\mathbb{P})\big)^2\right]
+    \ge \frac{2}{27\, T\, \mathcal{I}_{\mathrm{eff}}}
+    = \frac{2\,\sigma_v^2}{27\, T \big[(1 - \lambda_2(P)^2)\pi_1\pi_2(\Delta\mu_X)^2 + \sigma_u^2\big]}.
+    \label{eq:minimax_contemp}
+  \end{equation}
+  Moreover, a necessary condition for any measurable test $\phi_T \in \{0, 1\}$ of $H_0 : \beta^\star = 0$ against $H_1(\delta) : |\beta^\star| \ge \delta$ to achieve combined Type-I plus worst-case Type-II error $\le \eta \in (0, 1)$ is
+  \begin{equation}
+    \delta \ge \max\!\left\{ \frac{2(1 - \eta)}{\sqrt{T\,\mathcal{I}_{\mathrm{eff}}}},\; \mathbf{1}_{\{\eta < 1/2\}}\sqrt{\frac{2\log(1/(2\eta))}{T\,\mathcal{I}_{\mathrm{eff}}}} \right\}.
+    \label{eq:sep_contemp}
+  \end{equation}
+  \item \textbf{Asymmetric-Lag Fixed-Contrast Slice:} Define the within-regime excitation contrast
+  \begin{equation}
+    \mathcal{I}_{\mathrm{lag}} := \sum_{i=1}^K \sum_{j=1}^K \pi_i p_{ij} \frac{\sigma_u^2(i)}{\sigma_v^2(j)}.
+    \label{eq:i_lag}
+  \end{equation}
+  Then for \emph{every} fixed regime vector $\mu_X \in \mathbb{R}^K$ (however large $\|\mu_X\|_2$ may be),
+  \begin{equation}
+    \inf_{\hat{\beta}_T} \sup_{\mathbb{P} \in \mathcal{P}_{\mathrm{asym}}^{\mathrm{fix}}} \mathbb{E}_{\mathbb{P}}\!\left[\big(\hat{\beta}_T(Z_{0:T}) - \beta(\mathbb{P})\big)^2\right]
+    \ge \frac{2}{27\, T\, \mathcal{I}_{\mathrm{lag}}},
+    \label{eq:minimax_asym}
+  \end{equation}
+  and combined testing error $\le \eta$ requires $\delta \ge \max\{2(1-\eta)/\sqrt{T\,\mathcal{I}_{\mathrm{lag}}},\; \mathbf{1}_{\{\eta < 1/2\}}\sqrt{2\log(1/(2\eta))/(T\,\mathcal{I}_{\mathrm{lag}})}\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Consider two candidate laws $\mathbb{P}_0, \mathbb{P}_\delta$ sharing the identical marginal law for $(S_{0:T}, X_{0:T})$ with fixed centered $\mu_X$ ($\pi^\top \mu_X = 0$). By the KL chain rule,
+\begin{equation}
+\begin{aligned}
+  \KL\big(\mathbb{P}_\delta^{Z_{0:T}} \,\big\|\, \mathbb{P}_0^{Z_{0:T}}\big)
+  &= \KL\big(\mathbb{P}_\delta^{(S_{0:T}, Z_{0:T})} \,\big\|\, \mathbb{P}_0^{(S_{0:T}, Z_{0:T})}\big)
+  - \mathbb{E}_{\mathbb{P}_\delta^{Z_{0:T}}}\!\left[\KL\big(\mathbb{P}_\delta^{S_{0:T} \mid Z_{0:T}} \,\big\|\, \mathbb{P}_0^{S_{0:T} \mid Z_{0:T}}\big)\right] \\
+  &\le \KL\big(\mathbb{P}_\delta^{(S_{0:T}, Z_{0:T})} \,\big\|\, \mathbb{P}_0^{(S_{0:T}, Z_{0:T})}\big)
+  = \sum_{t=1}^T \mathbb{E}_{\mathbb{P}_\delta}\!\left[\frac{(m_{\delta,t} - m_{0,t})^2}{2\sigma_v^2(S_t)}\right],
+\end{aligned}
+  \label{eq:dpi_kl}
+\end{equation}
+where $m_{\delta,t}$ and $m_{0,t}$ denote the conditional means of $Y_t$ given $(S_{0:T}, X_{0:T})$.
+
+In Part~(a), set $\mu_X = (-\pi_2 \Delta\mu_X, \pi_1 \Delta\mu_X)^\top$ ($|\mu_X(2) - \mu_X(1)| = \Delta\mu_X$). Under $\mathbb{P}_\delta$ ($\beta = \delta > 0$), set $\alpha_0 = 0, \mu_{Y,\delta} \equiv 0$, so $m_{\delta,t} = \delta\mu_X(S_{t-1}) + \delta u_{t-1}$; under $\mathbb{P}_0$ ($\beta = 0$), set $\alpha_0 = 0, \mu_{Y,0} := \delta\lambda_2(P)\mu_X$, so $m_{0,t} = \delta\lambda_2(P)\mu_X(S_t)$. Reversibility gives $\mathbb{E}[\mu_X(S_{t-1}) \mid S_t] = \lambda_2(P)\mu_X(S_t)$, whence $\mathbb{E}[(m_{\delta,t} - m_{0,t})^2] = \delta^2[(1 - \lambda_2(P)^2)\pi_1\pi_2(\Delta\mu_X)^2 + \sigma_u^2]$ and $\KL(\mathbb{P}_\delta^{Z_{0:T}} \,\|\, \mathbb{P}_0^{Z_{0:T}}) \le \frac{1}{2}T\delta^2 \mathcal{I}_{\mathrm{eff}}$. In Part~(b), set $\mu_{Y,\delta} = \mu_{Y,0} \equiv 0$, $\gamma_{Y,\delta} \equiv 0$, and $\gamma_{Y,0}(k) := \delta\mu_X(k)$ under $\mathbb{P}_0$; then $m_{\delta,t} - m_{0,t} = \delta u_{t-1}$ cancels $\mu_X(S_{t-1})$ identically, giving $\KL(\mathbb{P}_\delta^{Z_{0:T}} \,\|\, \mathbb{P}_0^{Z_{0:T}}) \le \frac{1}{2}T\delta^2 \mathcal{I}_{\mathrm{lag}}$.
+
+Now apply Le Cam's two-point reduction \citep{lecam1973,tsybakov2009} with $\mathcal{I} \in \{\mathcal{I}_{\mathrm{eff}}, \mathcal{I}_{\mathrm{lag}}\}$. Using $\psi = \mathbf{1}\{\hat{\beta}_T \ge \delta/2\}$, $\sup_{\mathbb{P} \in \{\mathbb{P}_0, \mathbb{P}_\delta\}} \mathbb{E}_{\mathbb{P}}[(\hat{\beta}_T - \beta(\mathbb{P}))^2] \ge \frac{\delta^2}{8}[\mathbb{P}_0(\psi = 1) + \mathbb{P}_\delta(\psi = 0)]$. By Pinsker's inequality, for every test $\phi_T$,
+\begin{equation}
+  \mathbb{P}_0(\phi_T = 1) + \mathbb{P}_\delta(\phi_T = 0)
+  \ge 1 - \TV\big(\mathbb{P}_\delta^{Z_{0:T}}, \mathbb{P}_0^{Z_{0:T}}\big)
+  \ge 1 - \frac{\delta}{2}\sqrt{T\,\mathcal{I}}.
+  \label{eq:pinsker_test}
+\end{equation}
+Let $x := T\delta^2 \mathcal{I} \ge 0$ (so $\delta^2 = x / (T\mathcal{I})$). Optimizing $\frac{x}{8}(1 - \frac{1}{2}\sqrt{x})$ over $x \in [0, 4]$ yields unique maximum $\frac{2}{27}$ at $\sqrt{x} = \frac{4}{3}$ ($x = \frac{16}{9}$), proving \eqref{eq:minimax_contemp} and \eqref{eq:minimax_asym}. For testing, combining \eqref{eq:pinsker_test} with the \citet{bretagnolle1979} bound $\mathbb{P}_0(\phi_T = 1) + \mathbb{P}_\delta(\phi_T = 0) \ge \frac{1}{2}\exp(-\frac{1}{2}T\delta^2\mathcal{I})$ yields \eqref{eq:sep_contemp}.
+\end{proof}
+
+\begin{remark}[Two-Point Constants and Missing Information]
+\label{rem:bh_constant}
+In the two-point quadratic risk step above, optimizing the Bretagnolle--Huber bound $\max_{x \ge 0}\frac{x}{16}e^{-x/2}$ attains $(8e)^{-1} \approx 0.04598$ at $x = 2$, the unoptimized Pinsker evaluation at $x = 1$ gives $1/16 = 0.0625$, and the optimized Pinsker evaluation at $x = 16/9$ achieves $2/27 \approx 0.07407$: $(8e)^{-1} < 1/16 < 2/27$. Crucially, Theorem~\ref{thm:minimax} uses complete-data KL divergence; when latent states $S_{0:T}$ are imperfectly filtered from $Z_{0:T}$, the conditional posterior KL term subtracted in \eqref{eq:dpi_kl} is strictly positive, corresponding to \citet{louis1982}'s missing-information reduction from complete-data information to observed-data Fisher information. Thus Theorem~\ref{thm:minimax} provides explicit two-point lower bounds along fixed-contrast slices rather than a sharp observed-data local asymptotic minimax constant: when $\Delta\mu_X$ is small, the unconfounded submodel bound $\sigma_v^2 / [\sigma_u^2(T - 3)]$ in Proposition~\ref{prop:submodel_minimax} is tighter, whereas when $\Delta\mu_X \to \infty$ and $\sigma_u^2 \to 0$, Theorem~\ref{thm:minimax}(b) proves that risk explodes as $(T \mathcal{I}_{\mathrm{lag}})^{-1} \to \infty$ despite arbitrarily large total regressor variance.
+\end{remark}
+
+\section{Regressor-Conditioned Regime-Invariant Projection}
+\label{sec:rip}
+
+\subsection{Unified Single-Window MOSUM Regressor Localization Rule}
+
+To eliminate persistent and lagged regime shifts without observing $S_{0:T}$, we construct a single-window moving-sum (MOSUM) localization and projection rule \citep{eichinger2018} strictly measurable with respect to $\sigma(X_{0:T})$. Unlike difference-median (MAD) scale rules---which collapse to zero under discrete innovations with an atom at zero and miscalibrate under non-Gaussian continuous laws---we normalize by a nonparametric block-median first-difference variance estimator.
+
+\begin{definition}[Single-Window \texttt{RIP-MOSUM}, \texttt{RIP-WLS}, and Conditional Split-Environment Test]
+\label{def:rip}
+Let $1 \le h \le T - 2$, window half-width $w_T \in \{2, \dots, \lfloor (T+1)/2 \rfloor\}$, threshold $\tau_T > 0$, boundary excision radius $h_T \in \mathbb{N}_0$, and split fraction $\underline{\eta} \in (0, 1/2)$ be given:
+\begin{enumerate}[label=\textbf{Step~\arabic*.},leftmargin=4.2em,itemsep=2pt]
+  \item \emph{Block-Median Difference-Variance Scale $\hat{\sigma}_u$:} Set block length $m_T := \max(6, \lfloor T^{2/5} \rfloor)$ and block count $B_T := \max(1, \lfloor T / m_T \rfloor)$. Partition the first $B_T m_T$ differences $\Delta X_s := X_s - X_{s-1}$ ($s = 1, \dots, B_T m_T$) into contiguous blocks $\mathcal{J}_b = \{(b-1)m_T + 1, \dots, b m_T\}$ ($b = 1, \dots, B_T$), compute $s_b^2 := (2 m_T)^{-1}\sum_{s \in \mathcal{J}_b} (\Delta X_s)^2$, and set
+  \begin{equation}
+    \hat{\sigma}_u := \sqrt{\mathrm{median}\{s_1^2, \dots, s_{B_T}^2\}},
+    \label{eq:block_median_scale}
+  \end{equation}
+  using the standard average-of-two-middle order statistics when $B_T$ is even. If $\hat{\sigma}_u \le 0$, return $\hat{\beta}_{\mathrm{RIP}}(h) = \mathrm{NA}$.
+  \item \emph{Signed Single-Window MOSUM Contrast and Same-Sign Radius-$w_T$ Local-Maximum Selection:} For each admissible candidate index $s \in \mathcal{C}_T(w_T) := \{w_T, \dots, T + 1 - w_T\}$, define
+  \begin{equation}
+    G_s(w_T) := \sqrt{\frac{w_T}{2}}\,\frac{\bar{X}_{[s, s+w_T)} - \bar{X}_{[s-w_T, s)}}{\hat{\sigma}_u},
+    \qquad D_s(w_T) := |G_s(w_T)|,
+    \qquad \bar{X}_{[a, b)} := \frac{1}{b - a}\sum_{r=a}^{b-1} X_r,
+    \label{eq:mosum_stat}
+  \end{equation}
+  and sign indicator $\sigma_s(w_T) := +1$ if $G_s(w_T) \ge 0$ and $-1$ if $G_s(w_T) < 0$. Select $\hat{\tau} \in \mathcal{C}_T(w_T)$ as an interior boundary if and only if $D_{\hat{\tau}}(w_T) > \tau_T$ and, for every $s \in \mathcal{C}_T(w_T) \cap [\hat{\tau} - w_T, \hat{\tau} + w_T] \setminus \{\hat{\tau}\}$ with $\sigma_s(w_T) = \sigma_{\hat{\tau}}(w_T)$, either $D_s(w_T) < D_{\hat{\tau}}(w_T)$ or ($D_s(w_T) = D_{\hat{\tau}}(w_T)$ and $\hat{\tau} < s$). Order the selected peaks as $0 = \hat{\tau}_0 < \hat{\tau}_1 < \dots < \hat{\tau}_{\hat{M}-1} < \hat{\tau}_{\hat{M}} = T + 1$ ($\hat{M} \ge 1$).
+  \item \emph{Half-Open Transition-Boundary Excision (Uniform Across All $h_T \ge 0$):} For $N_h := T - h + 1$ regression pairs $(X_{t-1}, Y_{t+h-1})$ ($t \in \{1, \dots, N_h\}$), define for each $m \in \{1, \dots, \hat{M}\}$
+  \begin{equation}
+    \hat{\mathcal{I}}_m := \big\{ t \in \{1, \dots, N_h\} : \hat{\tau}_{m-1} + h_T\mathbf{1}_{\{m > 1\}} + 1 \le t \le \hat{\tau}_m - h - h_T\mathbf{1}_{\{m < \hat{M}\}} \big\}.
+    \label{eq:trimmed_interior}
+  \end{equation}
+  (Note that at $h = 1, h_T = 0$, $t = \hat{\tau}_m$ is strictly excluded for $m < \hat{M}$.) Retain active segments $\mathcal{M}_+ := \{m \in \{1, \dots, \hat{M}\} : |\hat{\mathcal{I}}_m| \ge 3\}$, retained observation set $\hat{\mathcal{R}} := \bigcup_{m \in \mathcal{M}_+} \hat{\mathcal{I}}_m$, and $N_{\mathrm{ret}} := |\hat{\mathcal{R}}|$.
+  \item \emph{Within-Segment Orthogonal Projection (\texttt{RIP-MOSUM}) and Feasible GLS (\texttt{RIP-WLS}):} Let $M_X : \mathbb{R}^{N_h} \to \mathbb{R}^{N_h}$ set $(M_X z)_t = z_t - |\hat{\mathcal{I}}_m|^{-1}\sum_{s \in \hat{\mathcal{I}}_m} z_s$ for $t \in \hat{\mathcal{I}}_m$ ($m \in \mathcal{M}_+$) and $0$ for $t \notin \hat{\mathcal{R}}$. Let $x := X_{-1,h} = (X_0, \dots, X_{N_h - 1})^\top$, $y := Y_{(h)} = (Y_h, \dots, Y_T)^\top$, $\tilde{x}_t := (M_X x)_t$, $\tilde{y}_t := (M_X y)_t$, and $Q_T := \sum_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2 = x^\top M_X x$. If $|\mathcal{M}_+| = 0$, $\mathrm{dof}_T := N_{\mathrm{ret}} - |\mathcal{M}_+| - 1 \le 1$, or $Q_T \le 0$, return $\mathrm{NA}$; otherwise define
+  \begin{equation}
+    \hat{\beta}_{\mathrm{RIP}}(h) := \frac{x^\top M_X y}{Q_T},
+    \qquad
+    \widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}})^2 := \frac{N_{\mathrm{ret}}}{\mathrm{dof}_T}\frac{\sum_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2 \hat{e}_t^2}{Q_T^2},
+    \qquad
+    t_{\mathrm{RIP}} := \frac{\hat{\beta}_{\mathrm{RIP}}(1)}{\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}})},
+    \label{eq:rip_est}
+  \end{equation}
+  where $\hat{e}_t := \tilde{y}_t - \hat{\beta}_{\mathrm{RIP}}(1)\tilde{x}_t$ at $h = 1$ (returning $t_{\mathrm{RIP}} = \mathrm{NA}$ if $\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}}) \le 0$). For $h = 1$, letting $\mathcal{M}_{\mathrm{wls}} := \{m \in \mathcal{M}_+ : |\hat{\mathcal{I}}_m| \ge 6\}$ and $\hat{\sigma}_{v,m}^2 := (|\hat{\mathcal{I}}_m| - 2)^{-1}\sum_{t \in \hat{\mathcal{I}}_m} \hat{e}_t^2$, define \texttt{RIP-WLS} whenever $\mathcal{M}_{\mathrm{wls}} \neq \emptyset$ and $\min_{m \in \mathcal{M}_{\mathrm{wls}}}\hat{\sigma}_{v,m}^2 > 0$ by $\hat{\beta}_{\mathrm{RIP\text{-}WLS}} := (\sum_{m \in \mathcal{M}_{\mathrm{wls}}} \hat{\sigma}_{v,m}^{-2}\sum_{t \in \hat{\mathcal{I}}_m}\tilde{x}_t^2)^{-1}(\sum_{m \in \mathcal{M}_{\mathrm{wls}}} \hat{\sigma}_{v,m}^{-2}\sum_{t \in \hat{\mathcal{I}}_m}\tilde{x}_t \tilde{y}_t)$ with weighted HC1 standard error.
+  \item \emph{Conditional Split-Environment Wald Test:} At $h = 1$, let $\bar{X}_m := |\hat{\mathcal{I}}_m|^{-1}\sum_{t \in \hat{\mathcal{I}}_m} X_{t-1}$ for $m \in \mathcal{M}_+$ and $m_{\mathrm{med}} := \mathrm{median}\{\bar{X}_m : m \in \mathcal{M}_+\}$. Set $\mathcal{E}_1 := \{m \in \mathcal{M}_+ : \bar{X}_m \le m_{\mathrm{med}}\}$ and $\mathcal{E}_2 := \mathcal{M}_+ \setminus \mathcal{E}_1$ (if $\mathcal{E}_2 = \emptyset$ and $|\mathcal{M}_+| \ge 2$, split $\mathcal{M}_+$ sorted by $(\bar{X}_m, m)$ into $\lfloor|\mathcal{M}_+|/2\rfloor$ and $|\mathcal{M}_+| - \lfloor|\mathcal{M}_+|/2\rfloor$ segments). Define the observation index sets $R_e := \bigcup_{m \in \mathcal{E}_e} \hat{\mathcal{I}}_m$, $Q_e := \sum_{t \in R_e} \tilde{x}_t^2$, and $\mathrm{dof}_e := |R_e| - |\mathcal{E}_e| - 1$ for $e \in \{1, 2\}$. On the explicit valid-split event
+  \begin{equation}
+    \mathcal{S}_{\mathrm{split},T}(\underline{\eta})
+    := \big\{ |\mathcal{E}_1| \ge 1,\; |\mathcal{E}_2| \ge 1,\; |R_1| \ge \underline{\eta} T,\; |R_2| \ge \underline{\eta} T,\; \mathrm{dof}_1 \ge 2,\; \mathrm{dof}_2 \ge 2,\; Q_1 > 0,\; Q_2 > 0 \big\},
+    \label{eq:valid_split_event}
+  \end{equation}
+  with $\hat{V}_e := \frac{|R_e|}{\mathrm{dof}_e}\frac{\sum_{t \in R_e}\tilde{x}_t^2(\tilde{y}_t - \hat{\beta}_e \tilde{x}_t)^2}{Q_e^2} > 0$ and $\hat{\beta}_e := Q_e^{-1}\sum_{t \in R_e}\tilde{x}_t \tilde{y}_t$, define
+  \begin{equation}
+    W_{\mathrm{inv}} := \frac{(\hat{\beta}_1 - \hat{\beta}_2)^2}{\hat{V}_1 + \hat{V}_2},
+    \label{eq:w_inv}
+  \end{equation}
+  and set $W_{\mathrm{inv}} := \mathrm{NA}$ on $\mathcal{S}_{\mathrm{split},T}(\underline{\eta})^c$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Finite-Sample Identity and Triangular-Array Persistent Asymptotics}
+
+For the asymptotic analysis, let $\{P_T\}_{T \ge 4}$ be a triangular array of reversible transition matrices generated by a standard $\pi$-reversible continuous-time Markov generator $Q_0 = [q_{ij,0}]_{i,j=1}^K$ ($q_{ij,0} \ge 0$ for $i \neq j$, $q_{ii,0} = -\sum_{j \neq i} q_{ij,0} < 0$, $\Pi Q_0 = Q_0^\top \Pi$, spectral gap $\gamma_0 > 0$):
+\begin{equation}
+  P_T = I_K + q_T Q_0, \qquad q_T = c_q T^{-\kappa}, \quad c_q > 0,\; \kappa > 1/2,
+  \label{eq:ctmc_array}
+\end{equation}
+for all $T$ large enough that $q_T \max_i |q_{ii,0}| < 1$, so $P_T$ has non-negative entries, stationary law $\pi$, and $1 - \lambda_2(P_T) = \gamma_0 q_T$. Define the variance-heterogeneity ratio $\varrho_\sigma := \bar{\sigma}_{\max,u} / \underline{\sigma}_u \ge 1$.
+
+\begin{theorem}[Finite-Sample Identity and Conditional Weighted-Score Asymptotics]
+\label{thm:rip}
+Suppose $\{Z_{0:T}\}$ follows \eqref{eq:dgp} under Assumption~\ref{ass:markov}.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact Finite-Sample General-Horizon Conditional Expectation:} For every finite $T \ge 4$, $1 \le h \le T - 2$, and $h_T \ge 0$, on the $\sigma(X_{0:T})$-measurable event $\{\hat{\beta}_{\mathrm{RIP}}(h) \neq \mathrm{NA}\}$, writing $x = X_{-1,h}$, $u_t^{(h)} := u_{t+h-2}$, and $g_t^{(h)}(S) := \mu_Y(S_{t+h-1}) + \gamma_Y(S_{t+h-2}) + \beta^\star\mathbf{1}_{\{h \ge 2\}}\mu_X(S_{t+h-2})$,
+  \begin{equation}
+    \mathbb{E}\!\left[\hat{\beta}_{\mathrm{RIP}}(h) - \beta^\star\mathbf{1}_{\{h=1\}} \,\Big|\, S_{0:T}, X_{0:T}\right]
+    = \frac{x^\top M_X g^{(h)}(S)}{x^\top M_X x}
+    + \beta^\star\mathbf{1}_{\{h \ge 2\}}\frac{x^\top M_X u^{(h)}}{x^\top M_X x}.
+    \label{eq:exact_cond_bias}
+  \end{equation}
+  In particular, at horizon $h = 1$ for \emph{all} $\beta^\star \in \mathbb{R}$---and at horizons $h \ge 2$ under the structural null $\beta^\star = 0$---the innovation error has zero conditional mean given $(S_{0:T}, X_{0:T})$, and vanishes identically ($\mathbb{E}[\hat{\beta}_{\mathrm{RIP}}(h) \mid S_{0:T}, X_{0:T}] = \beta^\star\mathbf{1}_{\{h=1\}}$) on the localization event
+  \begin{equation}
+    \mathcal{A}_T := \big\{ \hat{M} - 1 = N_{\mathrm{jump},T} \;\text{ and }\; \max_{1 \le j \le N_{\mathrm{jump},T}} |\hat{\tau}_j - \tau_j^\star| \le h_T \big\},
+    \label{eq:event_at}
+  \end{equation}
+  where $1 \le \tau_1^\star < \dots < \tau_{N_{\mathrm{jump},T}}^\star \le T$ denote the true transition times $\{s \in \{1, \dots, T\} : S_s \neq S_{s-1}\}$.
+  \item \textbf{Ergodic Persistent Regime ($\kappa \in (1/2, 1)$, $T q_T \to \infty$):} Assume \eqref{eq:ctmc_array} with $\kappa \in (1/2, 1)$, conditional sub-Gaussianity $\int e^{\theta z}\,dF_{u,k}(z) \le e^{\theta^2 \bar{\sigma}_{\max,u}^2 / 2}$ ($\forall \theta \in \mathbb{R}, k \in \mathcal{S}$), state-mean separation $\Delta_{\min,X} := \min_{i \neq j}|\mu_X(i) - \mu_X(j)| > 0$, tolerance $\varepsilon_0 \in (0, 1/4)$, penalty $c_{\mathrm{pen}} > 2$, threshold $\tau_T = \varrho_\sigma (1 - \varepsilon_0)^{-1}\sqrt{2 c_{\mathrm{pen}}\log T}$, window $w_T = \lceil C_w \bar{\sigma}_{\max,u}^2 \Delta_{\min,X}^{-2}\log T \rceil$ with $C_w > 64 \varrho_\sigma^4 (1 + \varepsilon_0)^2 (1 - \varepsilon_0)^{-2} c_{\mathrm{pen}}$, and excision radius $h_T = w_T$. Then $\mathbb{P}(\mathcal{A}_T) = 1 - \mathcal{O}((T^{1-2\kappa} + T^{-\kappa})\log T + T^{1-c_{\mathrm{pen}}} + T^{-2}) \to 1$, $\hat{\pi}_{k,T} := T^{-1}\sum_{t=1}^T \mathbf{1}\{S_t = k\} \xrightarrow{L^2} \pi_k$, and at $h = 1$,
+  \begin{equation}
+    \sqrt{T}\big(\hat{\beta}_{\mathrm{RIP}} - \beta^\star\big) \xrightarrow{d} \mathcal{N}\big(0, V_{\mathrm{RIP}}\big),
+    \qquad
+    V_{\mathrm{RIP}} := \frac{\sum_{k=1}^K \pi_k \sigma_u^2(k)\sigma_v^2(k)}{\big(\sum_{k=1}^K \pi_k \sigma_u^2(k)\big)^2}.
+    \label{eq:rip_clt_ergodic}
+  \end{equation}
+  Furthermore, $(\hat{\beta}_{\mathrm{RIP}} - \beta^\star)/\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}}) \xrightarrow{d} \mathcal{N}(0, 1)$, and for any $0 < \underline{\eta} < \min\{\sum_{k : \mu_X(k) < m_\pi}\pi_k, \sum_{k : \mu_X(k) > m_\pi}\pi_k\}$ (when $K \ge 2$ states are non-tied around median $m_\pi$, or $\underline{\eta} < \frac{1}{2}\min_k \pi_k$ under index tie-breaking), $\mathbb{P}(\mathcal{S}_{\mathrm{split},T}(\underline{\eta})) \to 1$ and $W_{\mathrm{inv}} \xrightarrow{d} \chi_1^2$.
+  \item \textbf{Non-Ergodic Rare-Jump Regime ($\kappa \ge 1$, $T q_T \to \lambda_0 \in [0, \infty)$):} Under the tuning and distributional hypotheses of Part~(b) with $\kappa \ge 1$, $\mathbb{P}(\mathcal{A}_T) = 1 - \mathcal{O}((T^{1-2\kappa} + T^{-\kappa})\log T + T^{1-c_{\mathrm{pen}}} + T^{-2}) \to 1$, and $\hat{\pi}_T = (\hat{\pi}_{1,T}, \dots, \hat{\pi}_{K,T})^\top \xrightarrow{d} \Pi^\infty$ (occupation vector of the CTMC on $[0, 1]$ with generator $c_q Q_0$ and initial law $\pi$ if $\kappa = 1$, and point-mass simplex vertex $e_{S_0}$ with $S_0 \sim \pi$ if $\kappa > 1$). Unconditionally,
+  \begin{equation}
+    \sqrt{T}\big(\hat{\beta}_{\mathrm{RIP}} - \beta^\star\big)
+    \xrightarrow{d} \frac{\sqrt{\sum_{k=1}^K \Pi_k^\infty \sigma_u^2(k)\sigma_v^2(k)}}{\sum_{k=1}^K \Pi_k^\infty \sigma_u^2(k)}\, Z,
+    \qquad Z \sim \mathcal{N}(0, 1) \;\perp\; \Pi^\infty,
+    \label{eq:rip_clt_mixture}
+  \end{equation}
+  while the self-normalized studentized statistic remains \emph{unconditionally pivotal} across all $\kappa \ge 1$ (including zero-jump paths):
+  \begin{equation}
+    \frac{\hat{\beta}_{\mathrm{RIP}} - \beta^\star}{\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}})} \xrightarrow{d} \mathcal{N}(0, 1).
+    \label{eq:rip_pivotal}
+  \end{equation}
+  For the split-environment diagnostic, at $\kappa = 1$ with $\underline{\eta}$ small enough that $p_{\mathrm{split}}(\underline{\eta}) := \lim_{T\to\infty}\mathbb{P}(\mathcal{S}_{\mathrm{split},T}(\underline{\eta})) > 0$, $\mathbb{P}(W_{\mathrm{inv}} \le z \mid \mathcal{S}_{\mathrm{split},T}(\underline{\eta})) \to F_{\chi_1^2}(z)$ for all $z > 0$; at $\kappa > 1$, $\mathbb{P}(N_{\mathrm{jump},T} = 0) \to 1$ implies $\mathbb{P}(\hat{M} = 1) \to 1$ and $\mathbb{P}(\mathcal{S}_{\mathrm{split},T}(\underline{\eta})) \to 0$.
+  \item \textbf{Heteroskedastic Efficiency Comparison and \texttt{RIP-WLS}:} By Cauchy--Schwarz, $V_{\mathrm{RIP}} \ge V_{\mathrm{GLS}} := (\sum_{k=1}^K \pi_k \sigma_u^2(k)/\sigma_v^2(k))^{-1} = \lim_{q_T \to 0}\mathcal{I}_{\mathrm{lag}}^{-1}$, with strict inequality whenever $\sigma_v^2(k)$ is non-constant across $\mathcal{S}$. Under the hypotheses of Part~(b), $\sqrt{T}(\hat{\beta}_{\mathrm{RIP\text{-}WLS}} - \beta^\star) \xrightarrow{d} \mathcal{N}(0, V_{\mathrm{GLS}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} By Definition~\ref{def:rip}, $M_X$ is $\sigma(X_{0:T})$-measurable with $M_X \mathbf{1}_{N_h} = 0$. Substituting $Y_{t+h-1} = \alpha_0 + \beta^\star\mathbf{1}_{\{h=1\}} X_{t-1} + g_t^{(h)}(S) + \beta^\star\mathbf{1}_{\{h \ge 2\}} u_{t+h-2} + v_{t+h-1}$ into $\hat{\beta}_{\mathrm{RIP}}(h)$ gives
+\[
+  \hat{\beta}_{\mathrm{RIP}}(h) - \beta^\star\mathbf{1}_{\{h=1\}}
+  = \frac{x^\top M_X g^{(h)}(S)}{x^\top M_X x}
+  + \beta^\star\mathbf{1}_{\{h \ge 2\}}\frac{x^\top M_X u^{(h)}}{x^\top M_X x}
+  + \frac{x^\top M_X v^{(h)}}{x^\top M_X x},
+\]
+where $v_t^{(h)} := v_{t+h-1}$. By \eqref{eq:factorized_emissions}, $\mathbb{E}[v^{(h)} \mid S_{0:T}, X_{0:T}] = 0$, whereas $u_t^{(h)} = X_{t+h-2} - \mu_X(S_{t+h-2})$ is $\sigma(S_{0:T}, X_{0:T})$-measurable for $h \ge 2$ (for instance, at $T = 4, h = 2, \beta^\star = 1, \mu_X = \mu_Y = \gamma_Y = 0$ on a single untrimmed segment with alternating path $X_{0:3} = (1, -1, 1, -1)^\top$, $x = (1, -1, 1)^\top$ and $u^{(2)} = (-1, 1, -1)^\top = -x$, yielding conditional mean $-1$). Taking conditional expectations proves \eqref{eq:exact_cond_bias}. Next, on $\mathcal{A}_T$, let $t \in \hat{\mathcal{I}}_m$. By \eqref{eq:trimmed_interior}, for $m > 1$ we have $t - 1 \ge \hat{\tau}_{m-1} + h_T \ge \tau_{m-1}^\star$, so every transition index $s \in \{t, \dots, t + h - 1\}$ satisfies $s \ge \tau_{m-1}^\star + 1$; for $m < \hat{M}$ we have $t + h - 1 \le \hat{\tau}_m - 1 - h_T \le \tau_m^\star - 1$. Hence $\{t, \dots, t + h - 1\}$ contains zero true transition times, so $S_{t-1} = S_t = \dots = S_{t+h-1} \equiv k_m$ is constant across $t \in \hat{\mathcal{I}}_m$. Thus $g^{(h)}(S)$ is constant on each $\hat{\mathcal{I}}_m$ and $M_X g^{(h)}(S) = 0$.
+
+\emph{Parts~(b) and (c).} Appendix Lemma~\ref{lem:cusum_loc} proves $\mathbb{P}(\mathcal{A}_T) = 1 - \mathcal{O}((T^{1-2\kappa} + T^{-\kappa})\log T + T^{1-c_{\mathrm{pen}}} + T^{-2}) \to 1$. Work at $h = 1$ and condition on $\mathcal{H}_T := \sigma(S_{0:T}, X_{0:T})$. First bound adaptive within-segment demeaning and lost observations uniformly across data-selected segments:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item \emph{Total excised and short-segment observations:} Each interior boundary excises at most $2 h_T + 1$ pairs, and each segment discarded for $|\hat{\mathcal{I}}_m| < 3$ removes at most $2$ interior pairs, so $T - N_{\mathrm{ret}} \le \hat{M}(2 h_T + 3)$. On $\mathcal{A}_T$, $\hat{M} = N_{\mathrm{jump},T} + 1 = \mathcal{O}_p(1 + T^{1-\kappa})$, giving $T - N_{\mathrm{ret}} = \mathcal{O}_p((1 + T^{1-\kappa})\log T) = o_p(T^{1/2})$ since $\kappa > 1/2$.
+  \item \emph{Uniform sub-Gaussian interval demeaning bound:} For any deterministic interval $[a, b] \subseteq \{0, \dots, T-1\}$, $(b - a + 1)^{1/2}\bar{u}_{[a,b]}$ is sub-Gaussian with proxy $\bar{\sigma}_{\max,u}^2$. Union-bounding over all $\binom{T+1}{2} \le T^2$ intervals gives $\mathbb{P}(\max_{0 \le a \le b < T} (b - a + 1)\bar{u}_{[a,b]}^2 > 6\bar{\sigma}_{\max,u}^2 \log T \mid S_{0:T}) \le 2 T^2 e^{-3\log T} = 2 T^{-1}$. Hence on an event of probability $1 - 2 T^{-1}$, $\sum_{m \in \mathcal{M}_+} |\hat{\mathcal{I}}_m|\bar{u}_{\hat{\mathcal{I}}_m,-1}^2 \le 6\bar{\sigma}_{\max,u}^2 |\mathcal{M}_+|\log T = \mathcal{O}_p((1 + T^{1-\kappa})\log T) = o_p(T^{1/2})$.
+\end{enumerate}
+Define pathwise variances $U_T := T^{-1}\sum_{t=1}^T \sigma_u^2(S_{t-1}) \ge \underline{\sigma}_u^2 > 0$ and $V_T := T^{-1}\sum_{t=1}^T \sigma_u^2(S_{t-1})\sigma_v^2(S_t) \ge \underline{\sigma}_u^2 \underline{\sigma}_v^2 > 0$. On $\mathcal{A}_T$, $\tilde{x}_t = u_{t-1} - \bar{u}_{\hat{\mathcal{I}}_m,-1}$ for $t \in \hat{\mathcal{R}}$. By Chebyshev's inequality conditional on $S_{0:T}$ using bounded $(4 + \delta_0)$ moments and $\max_{0 \le s < T} u_s^2 = \mathcal{O}_p(\log T)$, both $T^{-1} Q_T - U_T = o_p(1)$ and $T^{-1} A_T - V_T = o_p(1)$, where $A_T := \sum_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2 \sigma_v^2(S_t)$.
+
+Conditioned on $\mathcal{H}_T$, $\{\tilde{x}_t v_t\}_{t \in \hat{\mathcal{R}}}$ is a sum of independent centered random variables with conditional variance $A_T$ and $(2 + \delta_0/2)$-Lyapunov ratio bounded on $\{A_T \ge \frac{1}{2}\underline{\sigma}_u^2\underline{\sigma}_v^2 T\}$ by
+\[
+  L_T(\mathcal{H}_T)
+  := \frac{\sum_{t \in \hat{\mathcal{R}}} |\tilde{x}_t|^{2+\delta_0/2}\mathbb{E}[|v_t|^{2+\delta_0/2} \mid \mathcal{H}_T]}{A_T^{1+\delta_0/4}}
+  \le C \frac{(\max_{t \in \hat{\mathcal{R}}} |\tilde{x}_t|^{\delta_0/2}) Q_T}{A_T^{1+\delta_0/4}}
+  = \mathcal{O}_p\!\left(\frac{(\log T)^{\delta_0/4}}{T^{\delta_0/4}}\right) \xrightarrow{p} 0.
+\]
+By Esseen's Lyapunov bound, $\sup_{z \in \mathbb{R}} |\mathbb{P}(A_T^{-1/2}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t v_t \le z \mid \mathcal{H}_T) - \Phi(z)| \xrightarrow{p} 0$ on $\mathcal{A}_T$. Writing $Z_T := A_T^{-1/2}\sum_{t \in \hat{\mathcal{R}}} \tilde{x}_t v_t$, on $\mathcal{A}_T$ we have $\sqrt{T}(\hat{\beta}_{\mathrm{RIP}} - \beta^\star) = \frac{\sqrt{A_T/T}}{Q_T/T} Z_T = \frac{\sqrt{V_T}}{U_T} Z_T + o_p(1)$.
+
+Next establish HC1 sandwich consistency $T\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}})^2 - V_T / U_T^2 \xrightarrow{p} 0$. On $\mathcal{A}_T$, $\hat{e}_t = (v_t - \bar{v}_{\hat{\mathcal{I}}_m}) - (\hat{\beta}_{\mathrm{RIP}} - \beta^\star)\tilde{x}_t$. Expanding $\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2 \hat{e}_t^2$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item $T^{-1}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2(v_t^2 - \sigma_v^2(S_t)) \xrightarrow{p} 0$ because, given $\mathcal{H}_T$, its conditional mean is $0$ and its conditional variance is $\le C_{4} T^{-2}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^4 \le C_4 T^{-1}(\max_t \tilde{x}_t^2)(Q_T/T) = \mathcal{O}_p(T^{-1}\log T) \to 0$;
+  \item $T^{-1}\sum_{m \in \mathcal{M}_+} \bar{v}_{\hat{\mathcal{I}}_m}^2 \sum_{t \in \hat{\mathcal{I}}_m}\tilde{x}_t^2 \xrightarrow{p} 0$ by Markov's inequality, because
+  \[
+  \begin{aligned}
+    \mathbb{E}\!\left[\frac{1}{T}\sum_{m \in \mathcal{M}_+} \bar{v}_{\hat{\mathcal{I}}_m}^2 \sum_{t \in \hat{\mathcal{I}}_m}\tilde{x}_t^2 \,\Big|\, \mathcal{H}_T\right]
+    &\le \frac{\bar{\sigma}_{\max,v}^2}{T}\sum_{m \in \mathcal{M}_+} \frac{1}{|\hat{\mathcal{I}}_m|}\sum_{t \in \hat{\mathcal{I}}_m}\tilde{x}_t^2 \\
+    &\le \frac{\bar{\sigma}_{\max,v}^2 |\mathcal{M}_+|}{T}\max_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2
+    = \mathcal{O}_p\!\big((T^{-\kappa} + T^{-1})\log T\big) \to 0;
+  \end{aligned}
+  \]
+  \item $(\hat{\beta}_{\mathrm{RIP}} - \beta^\star)^2 T^{-1}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^4 = \mathcal{O}_p(T^{-1}\log T) \to 0$, and cross terms vanish by Cauchy--Schwarz.
+\end{itemize}
+Since $N_{\mathrm{ret}} / \mathrm{dof}_T = 1 + o_p(1)$, $\frac{Q_T^2}{A_T}\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}})^2 \xrightarrow{p} 1$, so $t_{\mathrm{RIP}} = Z_T (1 + o_p(1)) + o_p(1) \xrightarrow{d} \mathcal{N}(0, 1)$ unconditionally for \emph{every} $\kappa > 1/2$, proving \eqref{eq:rip_pivotal}.
+
+For the unconditional slope limits: in Part~(b) ($\kappa \in (1/2, 1)$), Lemma~\ref{lem:occ_var} gives $\Var(\hat{\pi}_{k,T}) \le \frac{2}{\gamma_0 q_T T}\pi_k(1-\pi_k) = \mathcal{O}(T^{\kappa - 1}) \to 0$, while $T^{-1}\sum_{t=1}^T \mathbf{1}\{S_t \neq S_{t-1}\} = \mathcal{O}_p(T^{-\kappa}) \to 0$, so $U_T \xrightarrow{p} \bar{\sigma}_u^2$ and $V_T \xrightarrow{p} \sum_k \pi_k \sigma_u^2(k)\sigma_v^2(k)$, yielding \eqref{eq:rip_clt_ergodic}. In Part~(c) ($\kappa \ge 1$), $S_{\lfloor r T \rfloor} \Rightarrow S^\infty(r)$ in $D([0, 1])$ implies $(U_T, V_T) \xrightarrow{d} (\sum_k \Pi_k^\infty \sigma_u^2(k), \sum_k \Pi_k^\infty \sigma_u^2(k)\sigma_v^2(k))$; because $\sup_z |\mathbb{P}(Z_T \le z \mid \mathcal{H}_T) - \Phi(z)| \xrightarrow{p} 0$, for every $t_1, t_2 \in \mathbb{R}$, $\mathbb{E}[e^{i t_1 (\sqrt{V_T}/U_T) + i t_2 Z_T}] - \mathbb{E}[e^{i t_1 (\sqrt{V_T}/U_T)} e^{-t_2^2/2}] \to 0$, establishing joint convergence with independent $Z \sim \mathcal{N}(0, 1)$ and proving \eqref{eq:rip_clt_mixture}.
+
+For $W_{\mathrm{inv}}$ on $\mathcal{S}_{\mathrm{split},T}(\underline{\eta})$ (note $\mathcal{S}_{\mathrm{split},T}(\underline{\eta}) \in \mathcal{H}_T$), conditioned on $\mathcal{H}_T$ on the event $\mathcal{A}_T \cap \mathcal{S}_{\mathrm{split},T}(\underline{\eta})$, $R_1$ and $R_2$ are disjoint deterministic index sets with $|R_e| \ge \underline{\eta} T$, $Q_e / |R_e| \ge \frac{1}{2}\underline{\sigma}_u^2$ w.p. $\to 1$, and $\{v_t\}_{t \in R_1} \perp \{v_t\}_{t \in R_2} \mid \mathcal{H}_T$. Applying the same conditional Lyapunov CLT and HC1 consistency separately on $R_1$ and $R_2$ yields $\sup_z |\mathbb{P}(W_{\mathrm{inv}} \le z \mid \mathcal{H}_T) - F_{\chi_1^2}(z)|\mathbf{1}_{\mathcal{A}_T \cap \mathcal{S}_{\mathrm{split},T}(\underline{\eta})} \xrightarrow{p} 0$. Whenever $\liminf_T \mathbb{P}(\mathcal{S}_{\mathrm{split},T}(\underline{\eta})) > 0$ (which holds with limit $1$ for $\kappa \in (1/2, 1)$ and limit $p_{\mathrm{split}}(\underline{\eta}) > 0$ for $\kappa = 1$), $\mathbb{P}(\mathcal{A}_T^c) / \mathbb{P}(\mathcal{S}_{\mathrm{split},T}(\underline{\eta})) \to 0$, giving conditional $\chi_1^2$ convergence. For Part~(d), Cauchy--Schwarz on $(\sum_k \pi_k a_k)^2 = (\sum_k (\sqrt{\pi_k a_k b_k})(\sqrt{\pi_k a_k / b_k}))^2 \le (\sum_k \pi_k a_k b_k)(\sum_k \pi_k a_k / b_k)$ proves $V_{\mathrm{RIP}} \ge V_{\mathrm{GLS}}$; under $\kappa \in (1/2, 1)$, active segments satisfy $\sum_{m \notin \mathcal{M}_{\mathrm{wls}}} |\hat{\mathcal{I}}_m| \le 5\hat{M} = o_p(T^{1/2})$ and uniform sub-exponential concentration on $|\hat{\mathcal{I}}_m| \to \infty$ gives consistency of inverse variance weights toward $\sigma_v^{-2}(k_m)$, yielding $\mathcal{N}(0, V_{\mathrm{GLS}})$.
+\end{proof}
+
+\section{Predetermined Persistent Regressors, Within-Segment Stambaugh Distortion, and Shared-Drift Sensitivity Polytopes}
+\label{sec:predetermined}
+
+Sections~\ref{sec:model}--\ref{sec:rip} maintain strict conditional exogeneity of outcome shocks with respect to the full regressor trajectory ($\mathbb{E}[v_t \mid X_{0:T}, S_{0:T}] = 0$ under Assumption~\ref{ass:markov}(ii)). In many financial and macroeconomic predictive regressions, however, $X_{t-1}$ is only \emph{predetermined} (\emph{weakly exogenous}; \citealp{stambaugh1999,mikusheva2025}): outcome shocks $e_t$ satisfy $\mathbb{E}[e_t \mid \mathcal{F}_{t-1}] = 0$ relative to past history, yet covary contemporaneously with date-$t$ predictor innovations $\eta_t := X_t - \mathbb{E}[X_t \mid \mathcal{F}_{t-1}]$. When $X_t$ is highly persistent within regimes and segmented into shorter regime spells, symmetric within-segment demeaning projects $Y_t$ against future predictor realizations $X_{t+k-1}$ ($k \ge 1$) inside the same spell, coupling Nickell within-group autoregressive attenuation with Stambaugh predictive-regression bias \citep{liao2026,mei2026}. This section derives exact finite-sample characterizations of this distortion, constructs sharp polyhedral sensitivity bounds for omitted within-spell shifts across multiple segmentations, and summarizes retrospective one-sided score orthogonalization.
+
+\subsection{Score-Timing Characterization for Linear Weight Operators}
+
+Consider a sample of $n$ predictive pairs $(X_{t-1}, Y_t)$ ($t = 1, \dots, n$) stacked as $x := (X_0, \dots, X_{n-1})^\top \in \mathbb{R}^n$ and zero-mean outcome innovations $e := (e_1, \dots, e_n)^\top \in \mathbb{R}^n$. Any linear projection or differencing estimator forms a weighted linear score $e^\top W x = \sum_{t=1}^n \sum_{r=1}^n W_{t,r} e_t X_{r-1}$ with an $n \times n$ operator $W = [W_{t,r}]_{t,r=1}^n$.
+
+\begin{proposition}[Score-Timing Characterization under Predetermined Persistence]
+\label{prop:score_timing}
+Suppose $X_t = \rho X_{t-1} + \eta_t$ for $t = 1, \dots, n - 1$ ($\rho \in \mathbb{R}$), where $\{(\eta_t, e_t)\}_{t=1}^n$ is a square-integrable vector martingale difference sequence adapted to $\{\mathcal{F}_t\}_{t=0}^n$ ($\mathbb{E}[\eta_t \mid \mathcal{F}_{t-1}] = \mathbb{E}[e_t \mid \mathcal{F}_{t-1}] = 0$), $\mathbb{E}[X_0 e_t] = 0$ for all $t \in \{1, \dots, n\}$, and $c_s^e := \mathbb{E}[e_s \eta_s]$ ($s = 1, \dots, n - 1$). Then for every deterministic matrix $W \in \mathbb{R}^{n \times n}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact Upper-Triangular Score Moment:}
+  \begin{equation}
+    \mathbb{E}\big[e^\top W x\big]
+    = \sum_{s=1}^{n-1} c_s^e \sum_{k=1}^{n-s} W_{s,\, s+k}\, \rho^{k-1}.
+    \label{eq:score_timing}
+  \end{equation}
+  \item \textbf{Triangularity Characterization and Universal-Covariance Necessity:} If $W$ is lower-triangular ($W_{s,r} = 0$ for all $r > s$), then $\mathbb{E}[e^\top W x] = 0$ for all covariance sequences $\{c_s^e\}_{s=1}^{n-1}$ and all $\rho \in \mathbb{R}$. Conversely, if $\mathbb{E}[e^\top W x] = 0$ for all $(c_1^e, \dots, c_{n-1}^e) \in \mathbb{R}^{n-1}$ and all $\rho$ in a non-empty open interval $(a, b) \subset \mathbb{R}$, then $W$ is necessarily lower-triangular. Variation across $\{c_s^e\}_{s=1}^{n-1}$ is essential: under constant homoskedastic covariance $c_1^e = \dots = c_{n-1}^e = c^e$, the strictly upper-triangular $3 \times 3$ matrix $W$ with $W_{1,2} = 1$, $W_{2,3} = -1$, and zeros elsewhere yields $\mathbb{E}[e^\top W x] = c_1^e - c_2^e = 0$ for every $\rho \in \mathbb{R}$ despite $W \neq 0$.
+  \item \textbf{Fixed-$n$ Near-Unit-Root Limit for Symmetric Centered Projections:} If $W \in \mathbb{R}^{n \times n}$ is symmetric ($W^\top = W$), positive semidefinite ($W \succeq 0$, $W \neq 0$), and annihilates constants ($W\mathbf{1}_n = 0$), and if $c_s^e \equiv c^e \neq 0$ for $s = 1, \dots, n - 1$, then for fixed $n$,
+  \begin{equation}
+    \lim_{\rho \to 1} \mathbb{E}\big[e^\top W x\big]
+    = -\frac{c^e}{2}\,\tr(W) \neq 0.
+    \label{eq:score_unit_limit}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Unrolling the autoregression gives $X_{r-1} = \rho^{r-1} X_0 + \sum_{u=1}^{r-1} \rho^{r-1-u}\eta_u$ for $r \in \{1, \dots, n\}$. Because $\mathbb{E}[X_0 e_s] = 0$ and the vector MDS property implies $\mathbb{E}[e_s \eta_u] = 0$ whenever $u \neq s$ (conditioning on $\mathcal{F}_{s-1}$ if $u < s$ and on $\mathcal{F}_{u-1}$ if $u > s$), $\mathbb{E}[e_s X_{r-1}]$ vanishes for $r \le s$ and equals $c_s^e \rho^{r-1-s}$ for $r = s + k$ ($1 \le k \le n - s$), proving \eqref{eq:score_timing}. In Part~(b), lower-triangularity sets $W_{s,s+k} = 0$ for all $k \ge 1$; conversely, evaluating \eqref{eq:score_timing} at standard basis vectors $c_s^e = \delta_{s,s_0}$ forces the polynomial $\sum_{k=1}^{n-s_0} W_{s_0, s_0+k}\rho^{k-1}$ to vanish on $(a, b)$, whence $W_{s_0, s_0+k} = 0$ for all $1 \le s_0 < s_0 + k \le n$. The $3 \times 3$ counterexample has $\mathbb{E}[e^\top W x] = c_1^e(1) + c_2^e(-1) = c_1^e - c_2^e$. In Part~(c), taking $\rho \to 1$ in \eqref{eq:score_timing} with $c_s^e \equiv c^e$ gives $c^e \sum_{1 \le s < r \le n} W_{s,r}$. Symmetry and $W\mathbf{1}_n = 0$ imply $0 = \mathbf{1}_n^\top W \mathbf{1}_n = \tr(W) + 2\sum_{1 \le s < r \le n} W_{s,r}$, while $W \succeq 0$ and $W \neq 0$ ensure $\tr(W) > 0$, yielding \eqref{eq:score_unit_limit}.
+\end{proof}
+
+\begin{remark}[Why Recursive Demeaning Followed by Pooled OLS Still Induces Upper-Triangular Coupling]
+\label{rem:rt_rip_coupling}
+Proposition~\ref{prop:score_timing} also explains why demeaned two-step procedures that form causally demeaned variables $\tilde{X}_{t-1}^{\mathrm{rt}} = (L_X x)_t$ and $\tilde{Y}_t^{\mathrm{rt}} = (L_Y y)_t$ with lower-triangular $L_X, L_Y$ and then regress $\tilde{Y}^{\mathrm{rt}}$ on $\tilde{X}^{\mathrm{rt}}$ across the full sample still incur Stambaugh distortion: the resulting score $e^\top (L_Y^\top L_X) x$ uses the operator $W = L_Y^\top L_X$, whose transpose factor $L_Y^\top$ is \emph{upper-triangular} because future backward averages $\bar{Y}_{[s_{\mathrm{lo}}, t+k]}$ contain $e_t$.
+\end{remark}
+
+\subsection{Exact Within-Segment Bias Decomposition with Missed Shifts}
+
+To separate predetermined innovation feedback from unexcised regime-shift contamination on any regressor-selected partition, write $x = (X_0, \dots, X_{n-1})^\top$, $x^+ := (X_1, \dots, X_n)^\top$, and $y := (Y_1, \dots, Y_n)^\top$.
+
+\begin{proposition}[Exact Within-Segment Bias Decomposition and Finite-Sample Witnesses]
+\label{prop:within_stambaugh}
+Suppose $(x, x^+, y)$ satisfy the conditional linear innovation projection representation
+\begin{equation}
+  x^+ = \rho x + c + \eta,
+  \qquad
+  y = \beta x + a + \gamma \eta + \varepsilon,
+  \qquad
+  \mathbb{E}\big[\varepsilon \mid X_{0:n}, S\big] = 0,
+  \label{eq:predet_system}
+\end{equation}
+where $a, c \in \mathbb{R}^n$ are $\sigma(S)$-measurable state-intercept vectors and $(\beta, \rho, \gamma) \in \mathbb{R}^3$. Let $P \in \mathbb{R}^{n \times n}$ be any $\sigma(X_{0:n})$-measurable symmetric idempotent projection ($P^\top = P = P^2$). On the $\sigma(X_{0:n})$-measurable event $\{D > 0\}$ where $D := x^\top P x = \|Px\|_2^2$, define $\hat{\beta}_P := D^{-1} x^\top P y$ and the \emph{same-mask within-segment autoregressive estimator} $\hat{\rho}_P := D^{-1} x^\top P x^+$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Pathwise Identity and Conditional Shift Envelope:} Identically on $\{D > 0\}$,
+  \begin{equation}
+    \hat{\beta}_P - \beta
+    = \gamma\big(\hat{\rho}_P - \rho\big)
+    + D^{-1} x^\top P(a - \gamma c)
+    + D^{-1} x^\top P\varepsilon,
+    \label{eq:within_stambaugh_id}
+  \end{equation}
+  and consequently
+  \begin{equation}
+    \Big|\mathbb{E}\big[\hat{\beta}_P - \beta \mid X_{0:n}, S\big] - \gamma\big(\hat{\rho}_P - \rho\big)\Big|
+    = \frac{|x^\top P(a - \gamma c)|}{x^\top P x}
+    \le \frac{\|P(a - \gamma c)\|_2}{\|Px\|_2}.
+    \label{eq:within_stambaugh_bound}
+  \end{equation}
+  In particular, whenever $a - \gamma c$ is constant within every retained segment of $P$ ($P(a - \gamma c) = 0$), $\mathbb{E}[\hat{\beta}_P - \beta \mid X_{0:n}, S] = \gamma(\hat{\rho}_P - \rho)$ exactly.
+  \item \textbf{Nonlinear Witness (Zero Linear Covariance Does Not Eliminate Conditional Distortion):} Let $n = 2$, $\rho = 0$, $X_0 = 0$, i.i.d.\ $\eta_1, \eta_2 \sim \mathrm{Unif}\{-1, 0, 1\}$ ($X_t = \eta_t$), $\beta = 0$, and $Y_t = e_t := \eta_t^2 - \frac{2}{3}$. Then $\mathbb{E}[Y_t] = 0$ and $\Cov(Y_t, \eta_t) = \mathbb{E}[\eta_t^3 - \frac{2}{3}\eta_t] = 0$, yet single-spell demeaning $P = I_2 - \frac{1}{2}\mathbf{1}_2\mathbf{1}_2^\top$ on the realization $X_{0:2} = (0, 1, 0)^\top$ ($\eta_1 = 1, \eta_2 = 0$) has $D = \frac{1}{2} > 0$, $y = (\frac{1}{3}, -\frac{2}{3})^\top$, and exact conditional within-spell slope $\mathbb{E}[\hat{\beta}_P \mid X_{0:2} = (0, 1, 0)^\top] = -1 \neq 0$.
+  \item \textbf{Non-Monotonicity Witness (Finer Segmentation Need Not Inflate Stambaugh Bias):} Let $n = 6$, $\rho = \frac{1}{2}$, $\gamma = 1$, $a = c = 0$, and $X_{0:6} = (3, 2, 0, 0, 1, 0, 0)^\top$. Full-sample demeaning $P_1 = I_6 - \frac{1}{6}\mathbf{1}_6\mathbf{1}_6^\top$ yields $D_1 = 8$, $\hat{\rho}_{P_1} = \frac{3}{8}$, and $|\gamma(\hat{\rho}_{P_1} - \rho)| = \frac{1}{8}$. Splitting into two three-date spells $\{1, 2, 3\}$ and $\{4, 5, 6\}$ via $P_2 = \diag(I_3 - \frac{1}{3}\mathbf{1}_3\mathbf{1}_3^\top, I_3 - \frac{1}{3}\mathbf{1}_3\mathbf{1}_3^\top)$ reduces within-segment excitation to $D_2 = \frac{16}{3} < 8$ while \emph{raising} $\hat{\rho}_{P_2}$ from $\frac{3}{8}$ to $\frac{7}{16}$, shrinking absolute conditional bias from $\frac{1}{8}$ to $\frac{1}{16}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Substituting $\eta = x^+ - \rho x - c$ from the first equation of \eqref{eq:predet_system} into the second gives $y = \beta x + \gamma(x^+ - \rho x) + (a - \gamma c) + \varepsilon$. Premultiplying by $D^{-1} x^\top P$ on $\{D > 0\}$ and using $D^{-1}x^\top P x = 1$ and $D^{-1}x^\top P x^+ = \hat{\rho}_P$ yields \eqref{eq:within_stambaugh_id}. Conditioning on $(X_{0:n}, S)$ eliminates $D^{-1}x^\top P\varepsilon$ because $P$ and $D$ are $\sigma(X_{0:n})$-measurable and $\mathbb{E}[\varepsilon \mid X_{0:n}, S] = 0$; idempotence $P^\top P = P$ and Cauchy--Schwarz give $|x^\top P(a - \gamma c)| = |\langle Px, P(a - \gamma c)\rangle| \le \|Px\|_2 \|P(a - \gamma c)\|_2$, establishing \eqref{eq:within_stambaugh_bound}. Parts~(b) and (c) follow by direct rational arithmetic: in Part~(b), $Px = (-\frac{1}{2}, \frac{1}{2})^\top$ and $Py = (\frac{1}{2}, -\frac{1}{2})^\top = -Px$; in Part~(c), $P_1 x = (2, 1, -1, -1, 0, -1)^\top$ gives $(P_1 x)^\top x^+ = 4 - 1 = 3$ and $D_1 = 8$, whereas $P_2 x = (\frac{4}{3}, \frac{1}{3}, -\frac{5}{3}, -\frac{1}{3}, \frac{2}{3}, -\frac{1}{3})^\top$ gives $D_2 = \frac{14}{3} + \frac{2}{3} = \frac{16}{3}$ and $(P_2 x)^\top x^+ = \frac{8}{3} - \frac{1}{3} = \frac{7}{3}$, so $\hat{\rho}_{P_2} = \frac{7}{16}$.
+\end{proof}
+
+\subsection{Sharp Date-Indexed Jump Sensitivity and Shared-Drift Polytopes}
+
+When candidate regime detectors (such as \texttt{RIP-MOSUM}, \texttt{RIP-PELT}, and \texttt{Block-Within}) induce distinct partitions $P_1, \dots, P_J$ on the \emph{same} dated outcome vector $y \in \mathbb{R}^n$, any unexcised net state shift $d := a - \gamma c \in \mathbb{R}^n$ enters all $J$ estimators through a single shared date-indexed trajectory. Following the bounded-misspecification and polyhedral sensitivity paradigm \citep{armstrong2020,rambachan2023}, we characterize both single-estimator and joint multi-segmentation omitted-shift sets exactly.
+
+\begin{proposition}[Sharp Date-Indexed Jump Sensitivity and Shared-Drift Polytope]
+\label{prop:polytope}
+Embed any centered within-segment projection $P$ ($P\mathbf{1}_n = 0$, $D = x^\top P x > 0$) onto the raw date grid $\{1, \dots, n\}$ via weight vector $w := Px / D \in \mathbb{R}^n$ (with $w_t = 0$ on excised dates and $\sum_{t=1}^n w_t = 0$). For net shift vector $d = a - \gamma c \in \mathbb{R}^n$, define date-to-date jumps $\delta = (\delta_1, \dots, \delta_{n-1})^\top \in \mathbb{R}^{n-1}$ by $\delta_u := d_{u+1} - d_u$ ($u = 1, \dots, n - 1$) and cumulative weight profile $A(w) = (A_1(w), \dots, A_{n-1}(w))^\top \in \mathbb{R}^{n-1}$ by $A_u(w) := -\sum_{t=1}^u w_t$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Single-Estimator Sharp Attainable Bias Intervals:} Summation by parts yields $D^{-1}x^\top P d = w^\top d = A(w)^\top \delta$. Over the total-variation budget $\{d \in \mathbb{R}^n : \|\delta\|_1 \le \Gamma\}$ ($\Gamma \ge 0$), the attainable omitted-shift bias set is sharply
+  \begin{equation}
+    \big\{w^\top d : \|\delta\|_1 \le \Gamma\big\}
+    = \big[-\Gamma\|A(w)\|_\infty,\; \Gamma\|A(w)\|_\infty\big].
+    \label{eq:single_sharp_box}
+  \end{equation}
+  Over the alternative sparse-jump constraint $\{d \in \mathbb{R}^n : \|\delta\|_0 \le K_{\mathrm{jump}},\; \|\delta\|_\infty \le \Delta\}$ ($1 \le K_{\mathrm{jump}} \le n - 1$, $\Delta \ge 0$), letting $|A_{(1)}(w)| \ge \dots \ge |A_{(n-1)}(w)|$ denote sorted magnitudes, the sharp attainable bias set is $[-\Delta\sum_{r=1}^{K_{\mathrm{jump}}}|A_{(r)}(w)|,\; \Delta\sum_{r=1}^{K_{\mathrm{jump}}}|A_{(r)}(w)|]$.
+  \item \textbf{Joint Shared-Drift Polytope and Minimum-Drift Gauge:} Let $P_1, \dots, P_J$ be $J \ge 2$ projections on $\{1, \dots, n\}$ with weights $w_j = P_j x / D_j$, Stambaugh-adjusted slopes $B_j := \hat{\beta}_{P_j} - \gamma(\hat{\rho}_{P_j} - \rho)$ ($B = (B_1, \dots, B_J)^\top$), and sensitivity matrix $A \in \mathbb{R}^{J \times (n-1)}$ with row $j$ equal to $A(w_j)^\top$. Under \eqref{eq:predet_system}, $\mathbb{E}[B \mid X_{0:n}, S] = \beta\mathbf{1}_J + A\delta$, and the joint sharp omitted-shift bias set under $\|\delta\|_1 \le \Gamma$ is the symmetric convex polytope
+  \begin{equation}
+    \mathcal{M}(\Gamma)
+    := \big\{A\delta : \|\delta\|_1 \le \Gamma\big\}
+    = \Gamma\,\mathrm{conv}\big\{\pm A_{:,1}, \dots, \pm A_{:,n-1}\big\},
+    \label{eq:shared_polytope}
+  \end{equation}
+  characterized for any candidate mean vector $m \in \mathbb{R}^J$ and slope $b \in \mathbb{R}$ by the linear-programming minimum-drift gauge $G(b; m) := \min\{\|\delta\|_1 : A\delta = m - b\mathbf{1}_J\} = \max\{\lambda^\top(m - b\mathbf{1}_J) : \|A^\top\lambda\|_\infty \le 1\} \le \Gamma$.
+  \item \textbf{Strict Polytope Tightening Witness:} Set $n = 4$ and $x = (0, 2, 0, 2)^\top$. Full-sample demeaning on $\{1, 2, 3, 4\}$ gives $w_1 = (-1, 1, -1, 1)^\top / 4$ and $A_1 = (\frac{1}{4}, 0, \frac{1}{4})$; interior two-date demeaning on $\{2, 3\}$ gives $w_2 = (0, 1, -1, 0)^\top / 2$ and $A_2 = (0, -\frac{1}{2}, 0)$. At target mean $m = (\frac{1}{4}, \frac{1}{2})^\top$, candidate slope $b = 0$, and budget $\Gamma = 1$, both marginal intervals \eqref{eq:single_sharp_box} admit $b = 0$ ($|m_1| = \frac{1}{4} \le \frac{1}{4}$ and $|m_2| = \frac{1}{2} \le \frac{1}{2}$), yet primal witness $\delta^\star = (1, -1, 0)^\top$ and dual witness $\lambda^\star = (4, 2)^\top$ ($\|A^\top\lambda^\star\|_\infty = \|(1, -1, 1)^\top\|_\infty = 1$, $(\lambda^\star)^\top m = 2$) certify $G(0; m) = 2 > 1$, so $m \notin \mathcal{M}(1)$.
+  \item \textbf{Range-Restricted Gaussian Ellipsoid Check vs.\ Active-Rank Calibration:} Suppose conditional on $(X_{0:n}, S)$ that $(\gamma, \rho)$ and $V := \Cov(B \mid X_{0:n}, S)$ ($r := \mathrm{rank}(V) \ge 1$) are known with $\varepsilon \mid (X_{0:n}, S) \sim \mathcal{N}(0, \Sigma_\varepsilon)$ and $\|\delta\|_1 \le \Gamma$. Let $V^+$ denote the Moore--Penrose pseudoinverse of $V$ and define
+  \begin{equation}
+    \mathcal{E}_\alpha(B)
+    := \big\{m \in \mathbb{R}^J : B - m \in \mathrm{Range}(V),\; (B - m)^\top V^+ (B - m) \le \chi_{r, 1-\alpha}^2\big\}.
+    \label{eq:range_ellipsoid}
+  \end{equation}
+  Rejecting $H_0 : \beta = b$ whenever $\mathcal{E}_\alpha(B) \cap (b\mathbf{1}_J + \mathcal{M}(\Gamma)) = \emptyset$ controls conditional size at $\le \alpha$. In the four-date witness of Part~(c) under $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_4)$, $V = \sigma^2 \begin{psmallmatrix} 1/4 & 1/4 \\ 1/4 & 1/2 \end{psmallmatrix}$ ($r = 2$); at observed $B = (\frac{1}{4}, \frac{1}{2})^\top$, $b = 0$, and $\Gamma = 1$, the exact $V^{-1}$-metric projection of $B$ onto $\mathcal{M}(1) = \{\mu \in \mathbb{R}^2 : 4|\mu_1| + 2|\mu_2| \le 1\}$ is $\mu^\star = (\frac{1}{10}, \frac{3}{10})^\top$ with squared Mahalanobis distance $T_{\min}(\sigma^2) = (B - \mu^\star)^\top V^{-1}(B - \mu^\star) = \frac{1}{10\sigma^2}$. At $\sigma = 0.1$, $T_{\min} = 10 > \chi_{2, 0.95}^2 \approx 5.9915$ rejects under fixed rank $r = 2$; at $\sigma^2 = \frac{1}{45}$, the common statistic $T_{\min} = \frac{9}{2} = 4.5$ fails to reject under conservative fixed-rank cutoff $\chi_{2, 0.95}^2 \approx 5.9915$ because only one facet ($4\mu_1 + 2\mu_2 \le 1$) binds at $\mu^\star$, whereas \citet{cox2023}'s adaptive active-rank conditional calibration ($\hat{r} = 1$, cutoff $\chi_{1, 0.95}^2 \approx 3.8415$) rejects $b = 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Writing $d_t = d_1 + \sum_{u=1}^{t-1}\delta_u$ and invoking $\sum_{t=1}^n w_t = 0$ yields
+\[
+  w^\top d
+  = \sum_{u=1}^{n-1}\delta_u\sum_{t=u+1}^n w_t
+  = -\sum_{u=1}^{n-1}\delta_u\sum_{t=1}^u w_t
+  = A(w)^\top\delta;
+\]
+conversely, setting $d_1 = 0$ and $d_t = \sum_{u=1}^{t-1}\delta_u$ (with $c = 0, a = d$) realizes any $\delta \in \mathbb{R}^{n-1}$. Dual-norm attainment of $\sup_{\|\delta\|_1 \le \Gamma} A(w)^\top\delta = \Gamma\|A(w)\|_\infty$ and sparse top-$K_{\mathrm{jump}}$ sign alignment yield Part~(a). In Part~(b), $\{\delta : \|\delta\|_1 \le \Gamma\} = \Gamma\,\mathrm{conv}\{\pm e_1, \dots, \pm e_{n-1}\}$ maps linearly under $A$ to \eqref{eq:shared_polytope}, and strong LP duality gives $G(b; m)$. Part~(c) follows by direct rational evaluation. In Part~(d), under $H_0 : \beta = b$ with true mean $m^\star = b\mathbf{1}_J + A\delta^\star \in b\mathbf{1}_J + \mathcal{M}(\Gamma)$, $B - m^\star \in \mathrm{Range}(V)$ a.s.\ and $(B - m^\star)^\top V^+(B - m^\star) \sim \chi_r^2$, so $\mathbb{P}(\mathcal{E}_\alpha(B) \cap (b\mathbf{1}_J + \mathcal{M}(\Gamma)) = \emptyset \mid X_{0:n}, S) \le \mathbb{P}(m^\star \notin \mathcal{E}_\alpha(B) \mid X_{0:n}, S) = \alpha$. For the witness, $\Sigma_0^{-1} = \begin{psmallmatrix} 8 & -4 \\ -4 & 4 \end{psmallmatrix}$; at $\mu^\star = (\frac{1}{10}, \frac{3}{10})^\top$, $4\mu_1^\star + 2\mu_2^\star = 1$ and $\Sigma_0^{-1}(B - \mu^\star) = (\frac{2}{5}, \frac{1}{5})^\top = \frac{1}{10}(4, 2)^\top$ lies in the outward normal cone of $\mathcal{M}(1)$ at $\mu^\star$, certifying global optimality with $(B - \mu^\star)^\top \Sigma_0^{-1}(B - \mu^\star) = \frac{1}{10}$.
+\end{proof}
+
+\subsection{Retrospective One-Sided Backward/Forward Score Orthogonalization}
+
+Proposition~\ref{prop:score_timing}(b) establishes that eliminating predetermined innovation bias $\mathbb{E}[e^\top W x]$ without knowing $\gamma$ or $\rho$ requires a lower-triangular score operator $W$. Following \citet[\S 3.3]{hjalmarsson2006}, fix backward instrument window $\ell \ge 1$ and forward demeaning window $q \ge 1$. For each interior index $t \in \{\ell + 1, \dots, T - q\}$, define
+\begin{equation}
+  z_{t-1}^{(\ell)} := X_{t-1} - \frac{1}{\ell}\sum_{i=1}^\ell X_{t-1-i},
+  \qquad
+  y_t^{*(q)} := Y_t - \frac{1}{q}\sum_{j=1}^q Y_{t+j},
+  \qquad
+  x_t^{*(q)} := X_{t-1} - \frac{1}{q}\sum_{j=1}^q X_{t-1+j},
+  \label{eq:hjalmarsson_defs}
+\end{equation}
+and the one-sided estimating score $S_{\ell,q}(b) := \sum_{t=\ell+1}^{T-q} z_{t-1}^{(\ell)}(y_t^{*(q)} - b x_t^{*(q)})$, with instrumental-variables slope $\hat{\beta}_{\ell,q}^{\mathrm{OS}} := (\sum_t z_{t-1}^{(\ell)} y_t^{*(q)}) / (\sum_t z_{t-1}^{(\ell)} x_t^{*(q)})$ and null-evaluated score statistic $t_{\ell,q}^{\mathrm{OS}} := S_{\ell,q}(0) / \sqrt{\hat{\Omega}_{\ell,q}}$, where $\hat{\Omega}_{\ell,q}$ is the truncated flat-top lag-$q$ variance $\sum_t \hat{g}_t^2 + 2\sum_{m=1}^q \sum_t \hat{g}_t \hat{g}_{t-m}$ of $\hat{g}_t := z_{t-1}^{(\ell)} y_t^{*(q)}$ (replaced deterministically by positive-definite Bartlett lag-$2q$ variance $\sum_t \hat{g}_t^2 + 2\sum_{m=1}^{2q}(1 - \frac{m}{2q+1})\sum_t \hat{g}_t \hat{g}_{t-m}$ whenever the flat-top sum is nonpositive).
+
+Because $z_{t-1}^{(\ell)} \in \mathcal{F}_{t-1}$ while $y_t^{*(q)} - \beta^\star x_t^{*(q)}$ under constant intercept $a_t \equiv \alpha$ equals $e_t - q^{-1}\sum_{j=1}^q e_{t+j}$ (innovations dated $\ge t$), $\mathbb{E}[z_{t-1}^{(\ell)}(e_t - q^{-1}\sum_{j=1}^q e_{t+j})] = 0$ holds unconditionally for arbitrary contemporaneous covariance $\{c_s^e\}$. Three qualifications nevertheless govern its empirical use:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1.5pt]
+  \item \emph{Retrospective Timing:} Each summand at index $t$ uses forward outcomes $Y_{t+1}, \dots, Y_{t+q}$ and thus becomes observable only retrospectively at date $t + q$, not in real time at date $t$.
+  \item \emph{Nonzero Residual Switching Product:} Without transition-boundary excision, backward/forward differencing leaves a small nonzero regime-transition moment. In particular, for a symmetric two-state Markov chain $S_t \in \{-1, +1\}$ with flip probability $p = \mathbb{P}(S_t \neq S_{t-1}) \in (0, 1/2)$ and eigenvalue $\lambda = 1 - 2p$, at $\ell = q = 1$ we have
+  \begin{equation}
+    \mathbb{E}\big[(S_{t-1} - S_{t-2})(S_t - S_{t+1})\big]
+    = \lambda - 2\lambda^2 + \lambda^3
+    = \lambda(1 - \lambda)^2
+    = 4 p^2(1 - 2p) > 0.
+    \label{eq:flip_moment}
+  \end{equation}
+  \item \emph{Local-to-Unity Efficiency Loss:} As $\rho \to 1$ for fixed $(\ell, q)$, double differencing removes the persistent level signal in $\sum_t z_{t-1}^{(\ell)} x_t^{*(q)}$, incurring an $\mathcal{O}((1 - \rho)^3)$ asymptotic efficiency cost relative to known-intercept OLS \citep{hjalmarsson2006,mikusheva2025}; evaluating the null score $t_{\ell,q}^{\mathrm{OS}}$ at $b = 0$ avoids weak-denominator ratio instability.
+\end{enumerate}
+
+\section{Monte Carlo Experiments}
+\label{sec:mc}
+
+\subsection{Experimental Architecture and Competitor Suite}
+
+We conduct paired, deterministic seeded Monte Carlo experiments (\texttt{simulate\_wp02.py}, PCG64 master seed $202602$) designed to test both the theoretical predictions and the finite-sample boundaries of Definition~\ref{def:rip}. Every table stores full double-precision metrics in \texttt{results\_wp02.json} alongside paired Monte Carlo standard errors across $M = 1500$ replications in the principal two-state and three-state benchmarks (and $M = 600$ in ablation and triangular-array scaling panels), using Gaussian two-sided nominal size $\alpha = 0.05$ ($z_{0.975} = 1.95996$).
+
+Ten estimators are evaluated on identical simulated trajectories:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=1pt]
+  \item \textbf{\texttt{Pooled-NW}}: Pooled OLS $\hat{\beta}_{\mathrm{OLS}}$ with \citet{newey1987} Bartlett HAC standard error using exact bandwidth $L_{\mathrm{NW}} = \lfloor 4(T/100)^{2/9} \rfloor$ ($L_{\mathrm{NW}} = 5$ at $T = 600$).
+  \item \textbf{\texttt{Pooled-And}}: Pooled OLS $\hat{\beta}_{\mathrm{OLS}}$ with \citet{andrews1991} automatic AR(1) plug-in Bartlett HAC bandwidth $\hat{L}_{\mathrm{And}} = \min(\lfloor T/4 \rfloor, \max(1, \lfloor 1.1447(\hat{\alpha}_1 T)^{1/3} \rfloor))$.
+  \item \textbf{\texttt{FD-HAC}}: First-Differenced OLS $\hat{\beta}_{\mathrm{FD}}$ with Bartlett HAC bandwidth $L_{\mathrm{FD}} = \max(2, \lfloor L_{\mathrm{NW}}/2 \rfloor)$ ($L_{\mathrm{FD}} = 2$ at $T = 600$).
+  \item \textbf{\texttt{Block-Within}}: Deterministic growing-block within-group OLS partitioning $\{1, \dots, T\}$ into fixed blocks of length $L_T = \lceil 2.5\log T \rceil$ ($L_{600} = 16$) without change detection, with HC1 standard errors.
+  \item \textbf{\texttt{MS-EM}}: Parametric $K$-state Hamilton filter and expectation-maximization Markov-switching regression $Y_t = \alpha(S_t) + \beta X_{t-1} + \varepsilon_t$ \citep{hamilton1989,krolzig1997} initialized by $K$-quantile clustering (25 EM iterations, outer numerical Hessian/sandwich SE).
+  \item \textbf{\texttt{Joint-Seg}}: Penalized dynamic-programming segmentation estimated \emph{jointly} on standardized $(X_{t-1}, Y_t)$ (testing post-selection outcome coupling).
+  \item \textbf{\texttt{RIP-PELT}}: Regressor-only $L_2$-penalized dynamic programming \citep{bai2003,killick2012,wang2020} minimizing $\sum_m \sum_{s \in I_m}(X_s - \bar{X}_{I_m})^2 + 2.10\hat{\sigma}_u^2 \log(T + 1)(M - 1)$ on $X_{0:T}$ with half-open excision \eqref{eq:trimmed_interior} ($h_T = 2$).
+  \item \textbf{\texttt{RIP-MOSUM}}: Exact implementation of Definition~\ref{def:rip} (zero undocumented fallbacks; block length $m_T = \max(6, \lfloor T^{2/5} \rfloor) = 12$ at $T = 600$, single window $w_T = \max(4, \lceil 0.90\log T \rceil) = 6$ at $T = 600$, threshold $\tau_T = \sqrt{2.20\log T} \approx 3.75$, same-sign radius-$w_T$ peak suppression, half-open excision $h_T = 2$, and split fraction $\underline{\eta} = 0.10$).
+  \item \textbf{\texttt{RIP-WLS}}: Segment-weighted feasible GLS counterpart of Definition~\ref{def:rip} Step~4.
+  \item \textbf{\texttt{Oracle-Within} / \texttt{Oracle-GLS}}: Infeasible true-state benchmarks observing $S_{0:T}$, excising exact transitions $S_t \neq S_{t-1}$, and applying unweighted within-spell OLS or true $\sigma_v^{-2}(S_t)$-weighted GLS.
+\end{enumerate}
+
+\input{tables_wp02.tex}
+\input{figures_wp02.tex}
+
+\subsection{Discussion of Monte Carlo Findings}
+
+Tables~\ref{tab:wp02_twostate}--\ref{tab:wp02_ablation} and Figures~\ref{fig:wp02_bias_fdr}--\ref{fig:wp02_scaling_irf} reveal five principal findings:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Adaptive Localization vs.\ Deterministic Block Demeaning, Parametric EM, and the $\kappa = 1/2$ Persistence Boundary.} In the two-state contemporaneous design ($K = 2$, Table~\ref{tab:wp02_twostate}, $T = 600, M = 1500$, $\mu_X = (-2.2, 2.2)^\top, \mu_Y = (-1.6, 1.6)^\top, \gamma_Y = 0, \sigma_u = 0.75, \sigma_v = 1.0$), both \texttt{Pooled-NW} and \texttt{Pooled-And} reject the structural null $\beta^\star = 0$ at rates near unity, while correctly specified 2-state \texttt{MS-EM} attains near-oracle accuracy. Once asymmetric lagged state loadings enter ($K = 3$, Table~\ref{tab:wp02_threestate}, $\mu_X = (-3.0, 0, 3.0)^\top, \mu_Y = (-1.5, 0, 1.5)^\top, \gamma_Y = (-1.0, 0, 1.0)^\top, \sigma_u = (0.70, 0.75, 0.80)^\top, \sigma_v = (0.90, 1.00, 1.15)^\top$), however, contemporaneous 3-state \texttt{MS-EM} is structurally misspecified because $Y_t$ depends on the $K^2$-state pair $(S_{t-1}, S_t)$, yielding severe null over-rejection (\valThreeStateMsEmRejNinetySix{} at $p_{11} = 0.96$). Deterministic \texttt{Block-Within} ($L_{600} = 16$) also suffers substantial positive bias and Type-I distortion (\valThreeStateBlockRejNinetySix{} at $p_{11} = 0.96$) because every fixed 16-period block straddling a jump retains all 16 contaminated observations, while joint $(X, Y)$ segmentation (\texttt{Joint-Seg}) exhibits post-selection size distortion (\valThreeStateJointRejNinetySix{} at $p_{11} = 0.96$). Comparing regressor-conditioned methods across $p_{11} \in \{0.90, 0.96, 0.99\}$ directly illustrates Theorem~\ref{thm:rip}'s $\kappa > 1/2$ spacing threshold ($T^{-1/2} \approx 0.041$ at $T = 600$): inside the $\kappa > 1/2$ persistent domain ($p_{11} = 0.99$, effective $\kappa \approx 0.72$), single-window \texttt{RIP-MOSUM} achieves nominal calibration (\valTwoStateRipRejNinetyNine{} for $K = 2$ and \valThreeStateRipRejNinetyNine{} for $K = 3$); right on the $\kappa \approx 1/2$ boundary ($p_{11} = 0.96$, $1 - p_{11} = 0.040$), global dynamic programming (\texttt{RIP-PELT}) already reaches nominal calibration (\valTwoStatePeltRejNinetySix{} for $K = 2$, \valThreeStatePeltRejNinetySix{} for $K = 3$) while fixed-window \texttt{RIP-MOSUM} ($w_{600} = 6$) transitions toward nominal (\valTwoStateRipRejNinetySix{} for $K = 2$, \valThreeStateRipRejNinetySix{} for $K = 3$); and below the critical boundary ($p_{11} = 0.90$, effective $\kappa \approx 0.36 < 1/2$, averaging $\approx 60$--$65$ jumps per path with frequent $1$--$3$ period excursions shorter than $w_{600}$), undetected transient excursions leave positive bias in consistent $\sqrt{\log T}$-thresholded detectors, with \texttt{RIP-WLS} consistently improving heteroskedastic precision over unweighted \texttt{RIP-MOSUM} in persistent regimes.
+  \item \textbf{Localization Diagnostics, Finite-Sample OLS Ratio Effects, and Submodel vs.\ Two-Point Bounds.} Table~\ref{tab:wp02_theory} reports explicit detector diagnostics---jump recall, false detections per path, retained sample fraction $N_{\mathrm{ret}}/T$, retained transition-straddling share, valid-split probability $\mathbb{P}(\mathcal{S}_{\mathrm{split},T}(0.10))$, and conditional invariance size---alongside both the Proposition~\ref{prop:submodel_minimax} unconfounded Gaussian submodel RMSE lower bound (\valSubmodelLB{} at $T = 600$) and Theorem~\ref{thm:minimax}'s complete-data two-point bound. Notice also that at $p_{11} = 0.99$, empirical pooled OLS bias falls modestly below $\mathcal{B}_{\mathrm{OLS}}$ by multiple Monte Carlo standard errors due to finite-$T$ random occupation dispersion and sample-mean centering (Stambaugh-type finite-sample ratio attenuation).
+  \item \textbf{Triangular-Array Persistence Phase Transition ($\kappa \in \{0.65, 1.0, 1.5\}$) and Conditional Split Testing.} Table~\ref{tab:wp02_ablation} Panel~A tests the genuine triangular-array law $q_T = T^{-\kappa}$ ($T = 1000$): as $\kappa$ crosses $1$ to $1.5$, zero-jump realizations dominate, driving the valid-split rate $\mathbb{P}(\mathcal{S}_{\mathrm{split},T}(0.10))$ sharply toward zero exactly as predicted by Theorem~\ref{thm:rip}(c) (confirming that single-window \texttt{RIP-MOSUM} avoids artificial over-segmentation of constant paths), while full-sample studentized $t_{\mathrm{RIP}}$ remains close to nominal $0.05$ across all $\kappa \in \{0.65, 1.0, 1.5\}$ and $W_{\mathrm{inv}}$ remains calibrated conditional on valid splits at $\kappa \in \{0.65, 1.0\}$.
+  \item \textbf{Exact Definition~\ref{def:rip} Trimming Ablation and In-Assumption $t_6$-GARCH vs.\ $t_4$-GARCH Stress Test.} Evaluating the literal half-open excision rule \eqref{eq:trimmed_interior} on paired draws ($K = 3, p_{11} = 0.98, T = 600$) in Table~\ref{tab:wp02_ablation} Panel~B shows that even though $h_T = 0$ already excludes $t = \hat{\tau}_m$, $\pm 1$--$2$ step localization jitter leaves positive bias (\valTrimZeroBias{}) and elevated null rejection (\valTrimZeroRej{}), whereas $h_T = 2$ reduces bias to \valTrimTwoBias{} with null rejection \valTrimTwoRej{}. Panel~C separately validates Proposition~\ref{prop:heavy_tail}(b) in-assumption using finite-$(4+\delta)$ Student-$t_6$ $\mathrm{GARCH}(1,1)$ shocks ($\alpha_g = 0.06, \beta_g = 0.88$, null rejection \valGarchSixRipRej{}) and out-of-assumption using infinite-fourth-moment Student-$t_4$ $\mathrm{GARCH}(1,1)$ shocks (null rejection \valGarchFourRipRej{}), and evaluates triangular-array sample-size scaling $P_T = I_3 + 1.20 T^{-0.65} Q_0$ across $T \in \{200, 600, 1500, 3000\}$.
+  \item \textbf{Transparent Weak-Persistence Boundary ($\lambda_2 \in [0.50, 0.99]$) and Multi-Horizon Cleansing.} Figure~\ref{fig:wp02_bias_fdr} ($M = 500$, $T = 600$, $K = 2$ asymmetric-lag design) discloses the exact finite-sample breakdown regime across $\lambda_2 \in [0.50, 0.99]$: when persistence is weak ($\lambda_2 = 0.50$, mean regime spell length $4$ periods $< w_{600} = 6$), frequent switches inside $[s - w_T, s + w_T)$ violate minimum-spacing event $\mathcal{E}_{\mathrm{sep},T}$, leaving residual bias \valWeakLamFiftyBias{} and inflated null rejection \valWeakLamFiftyRej{}. As $\lambda_2 \to 0.99$, bias vanishes and size converges to $0.05$. Figure~\ref{fig:wp02_scaling_irf} confirms $\mathcal{O}(T^{-1/2})$ RMSE convergence under $q_T = 1.20 T^{-0.65}$ parallel to Theorem~\ref{thm:minimax}(b) and near-complete elimination of spurious multi-horizon Jord\`a local-projection profiles under $\beta^\star = 0$ ($T = 800, p_{11} = 0.98, M = 500$).
+\end{enumerate}
+
+\section{Empirical Forensic Audit: Volatility Regimes, Within-Segment Stambaugh Distortion, and Cross-Industry Dynamics}
+\label{sec:empirical}
+
+\subsection{Frozen Public Dataset and Exogeneity vs.\ Mean-Separation Boundary Conditions}
+
+To test both identification boundary conditions established in Sections~\ref{sec:rip} and \ref{sec:predetermined} on real financial data, we assemble a frozen 25-year daily dataset (\texttt{fetch\_public\_data\_wp02.py}, verified in \texttt{data/manifest\_wp02.json} via SHA-256 checksums) spanning \texttt{2000-01-03} through \texttt{2024-12-31} (\valEmpDays{} aligned trading days) from three public sources: (i)~daily closing CBOE Volatility Index ($\mathrm{VIX}_t$), (ii)~daily Fama--French five-factor returns ($\mathrm{Mkt\text{-}RF}_t, \mathrm{SMB}_t, \mathrm{HML}_t, \mathrm{RMW}_t, \mathrm{CMA}_t, \mathrm{RF}_t$; \citealp{fama2015}), and (iii)~all 49 value-weighted daily industry portfolios from the \citet{french2026} Data Library.
+
+Two distinct econometric assumptions govern financial applications of Definition~\ref{def:rip}: (A)~regressor mean separation $\Delta_{\min,X} = \min_{i \neq j}|\mu_X(i) - \mu_X(j)| > 0$ (Lemma~\ref{lem:cusum_loc}), and (B)~strict conditional exogeneity $\gamma = 0$ ($\mathbb{E}[e_t \mid X_{0:T}, S_{0:T}] = 0$; Theorem~\ref{thm:rip} vs.\ Proposition~\ref{prop:within_stambaugh}). Our empirical forensic audit examines two complementary panels designed to isolate each boundary condition:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Panel A (Level-Switching Predetermined Predictor $X_{t-1} = \log\mathrm{VIX}_{t-1}$ and Within-Segment Stambaugh Forensic Audit):} Implied log-volatility $\log\mathrm{VIX}_t$ undergoes pronounced, persistent level shifts across calm, tightening, and crisis regimes ($\Delta\mu_X \gg 0$, full-sample $\hat{\rho} = \valEmpVixRho{}$), satisfying mean separation~(A). However, $\log\mathrm{VIX}_{t-1}$ is \emph{predetermined rather than strictly exogenous} with respect to cyclical-minus-defensive equity return spreads ($\mathrm{Banks}_t - \mathrm{Util}_t$): contemporaneous volatility spikes coincide with sharp cyclical financial selloffs relative to defensive utilities ($\hat{\gamma} = \valEmpGammaUnivar{}$ univariate, $\valEmpGammaCtrl{}$ controlling for own lag), violating strict exogeneity~(B). Alongside multi-horizon regressions ($h \in \{1, 2, 5, 10, 21\}$; Table~\ref{tab:wp02_emp_vix}), Table~\ref{tab:wp02_emp_forensic} conducts a three-part forensic audit: (a)~exact same-mask within-segment Stambaugh decomposition $\widehat{\mathrm{Bias}}_P = \hat{\gamma}(\hat{\rho}_P - \hat{\rho})$ across \texttt{RIP-MOSUM}, \texttt{RIP-PELT}, \texttt{Block-Within}, and \texttt{FD}; (b)~cross-sectional uncentered squared-slope alignment across all 49 value-weighted French industries; and (c)~retrospective one-sided backward/forward score tests \citep[\S 3.3]{hjalmarsson2006} across $(\ell, q) \in \{(5,5), (10,10), (21,21), (42,42), (63,63)\}$ evaluated side-by-side under both rebuilt-AR innovation-pair sign randomization and fixed-VIX-path return-residual sign randomization ($B = 1000$).
+  \item \textbf{Panel B (Cross-Industry Return Lead-Lag Network and Volatility-State Qualification):} Following \citet{hou2007} and \citet{lo1990}, Table~\ref{tab:wp02_emp_industry} evaluates daily cross-industry return predictability $R_{i,t} = \alpha_{ij} + \beta_{ij} R_{j,t-1} + \rho_{ij} R_{i,t-1} + \theta_{ij}\mathrm{Mkt\text{-}RF}_{t-1} + \varepsilon_{ij,t}$ across all $49 \times 48 = 2352$ directed industry pairs (with Benjamini--Hochberg FDR at $q = 0.05$ and Bonferroni FWER at $\alpha = 0.05$) and prespecified economic supply-chain and financial-transmission pairs (\texttt{Chips} $\to$ \texttt{Softw}, \texttt{Banks} $\to$ \texttt{RlEst}, \texttt{Oil} $\to$ \texttt{Trans}, \texttt{Rtail} $\to$ \texttt{Whlsl}). Because daily equity returns have near-zero conditional means across volatility states (violating $\Delta_{\min,X} > 0$ on raw return regressors $R_{j,t-1}$) and weak daily autocorrelation ($\hat{\rho} \approx 0$, minimizing autoregressive Stambaugh attenuation), we contrast direct return-mean \texttt{RIP-MOSUM} against $\log\mathrm{VIX}$-conditioned regime projection.
+\end{itemize}
+
+\input{empirical_wp02.tex}
+
+\subsection{Forensic Empirical Findings and Econometric Interpretation}
+
+Tables~\ref{tab:wp02_emp_vix}--\ref{tab:wp02_emp_industry} and Figure~\ref{fig:wp02_empirical} yield three substantive econometric conclusions:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Diagnosing Apparent $t > 7$ Within-Segment $\log\mathrm{VIX}$ Slopes as a Finite-Sample Stambaugh Bias Artifact.} On daily $\log\mathrm{VIX}_t$ ($w_T = 8$ trading days), single-window \texttt{RIP-MOSUM} detects \valEmpVixBreaks{} medium-term volatility-regime transitions spanning 2000--2024 (Figure~\ref{fig:wp02_empirical}(a)). While pooled OLS slopes on $\log\mathrm{VIX}_{t-1}$ are statistically indistinguishable from zero (\texttt{Pooled-NW} $t = \valEmpPooledHOne{}$ at $h = 1$, $t = \valEmpPooledHTwentyOne{}$ at $h = 21$; Table~\ref{tab:wp02_emp_vix}), projecting within segmented $\log\mathrm{VIX}$ spells produces large positive $h = 1$ slopes: $\hat{\beta} = \valEmpRipBetaHOne{}$ ($t = \valEmpRipHOne{}$) under offline \texttt{RIP-MOSUM}, $\hat{\beta} = \valEmpPeltBetaHOne{}$ under \texttt{RIP-PELT}, and $t = \valEmpRtRipHOne{}$ under expanding-window Real-Time \texttt{RIP-MOSUM} (consistent with Remark~\ref{rem:rt_rip_coupling}'s upper-triangular $L_Y^\top L_X$ coupling). Naively applying Theorem~\ref{thm:rip} would misinterpret these $t > 7$ slopes as an unmasked cyclical rebound previously hidden by opposite-sign regime-level shifts \citep{lettau2008}.
+
+  Proposition~\ref{prop:within_stambaugh} and Table~\ref{tab:wp02_emp_forensic} Panel~A overturn that naive reading. Full-sample $\log\mathrm{VIX}_t$ persistence is $\hat{\rho} = \valEmpVixRho{}$, whereas demeaning within the \valEmpVixBreaks{}-break \texttt{RIP-MOSUM} partition drives the same-mask within-segment autoregressive estimate down to $\hat{\rho}_P = \valEmpRipRhoPUnivar{}$ ($\hat{\rho}_P = \valEmpPeltRhoPCtrl{}$ under \texttt{RIP-PELT}). Multiplying $\hat{\rho}_P - \hat{\rho} < 0$ by the negative contemporaneous leverage exposure $\hat{\gamma} = \valEmpGammaCtrl{}$ (controlled) or $\valEmpGammaUnivar{}$ (univariate) yields a positive finite-sample Stambaugh bias diagnostic of $+\valEmpRipBiasCtrl{}$ out of $+\valEmpRipBetaHOne{}$ in own-lag-controlled \texttt{RIP-MOSUM} (leaving an adjusted residual slope of only $+\valEmpRipAdjBetaCtrl{}$), $+\valEmpPeltBiasCtrl{}$ out of $+\valEmpPeltBetaHOne{}$ in \texttt{RIP-PELT}, $+\valEmpRipBiasUnivar{}$ out of $+\valEmpRipBetaUnivar{}$ in univariate \texttt{RIP-MOSUM}, and $+\valEmpFdBiasUnivar{}$ out of $+\valEmpFdBetaUnivar{}$ in univariate first differences \texttt{FD} (note that in controlled \texttt{FD-HAC}, differencing the autoregressive control $\Delta Y_{t-1}$ introduces $e_{t-1}$ directly into the regressor set alongside MA(1) Nickell attenuation). Furthermore, because $\widehat{\mathrm{Bias}}_P$ scales with state-dependent contemporaneous covariance $\gamma_e$ and segment spell length, volatility-state heteroskedasticity naturally inflates the split-environment statistic ($W_{\mathrm{inv}} = \valEmpSplitW{}$) even under $\beta^\star = 0$, while the future-lead placebo test remains flat ($t = \valEmpPlaceboT{}$).
+  \item \textbf{98.6\%--99.5\% Cross-Sectional Squared-Slope Alignment Across All 49 French Industries.} Table~\ref{tab:wp02_emp_forensic} Panel~B evaluates $\hat{\beta}_{P,i}$ against $\widehat{\mathrm{Bias}}_{P,i} = \hat{\gamma}_i(\hat{\rho}_P - \hat{\rho})$ across all 49 value-weighted French industry excess-return series at $h = 1$. Across the entire industry cross-section---spanning defensive utilities and consumer staples with $\hat{\gamma}_i > 0$ (which exhibit \emph{negative} within-segment $\log\mathrm{VIX}$ slopes) to cyclical banks, semiconductors, and durables with $\hat{\gamma}_i \ll 0$ (which exhibit \emph{positive} within-segment slopes)---the plug-in distortion $\widehat{\mathrm{Bias}}_{P,i}$ accounts for an \emph{uncentered squared-slope alignment} $1 - \sum_{i=1}^{49}(\hat{\beta}_{P,i} - \widehat{\mathrm{Bias}}_{P,i})^2 / \sum_{i=1}^{49}\hat{\beta}_{P,i}^2$ of $\valEmpAlignRipUnivar{}$ ($\valEmpAlignRipCtrl{}$ with own-lag control) for \texttt{RIP-MOSUM}, $\valEmpAlignPeltUnivar{}$ for \texttt{RIP-PELT}, $\valEmpAlignBlockUnivar{}$ for \texttt{Block-Within}, and $\valEmpAlignFdUnivar{}$ for univariate \texttt{FD}. While this cross-sectional alignment metric is an uncentered squared-magnitude diagnostic rather than an ordinary centered $R^2$ or standalone causal proof \citep{liao2026,mei2026}, it confirms that industry variation in within-segment $\log\mathrm{VIX}$ slopes mirrors contemporaneous innovation beta multiplied by within-segment Nickell attenuation almost one-for-one.
+  \item \textbf{Retrospective One-Sided Score Check and Cross-Industry Lead-Lag Network Pruning.} Removing upper-triangular Stambaugh coupling via \citet[\S 3.3]{hjalmarsson2006}'s lower-triangular backward/forward score (Table~\ref{tab:wp02_emp_forensic} Panel~C) collapses the next-week $(5, 5)$ slope to $+0.694$ ($t = +0.613$) and the quarterly $(63, 63)$ slope to $+0.490$ ($t = +1.452$). Intermediate monthly windows peak at $(21, 21)$ ($\hat{\beta}_{21,21}^{\mathrm{OS}} = +\valEmpHjBetaTwentyOne{}$, grid-wide $\max_{(\ell,q)}|t_{\ell,q}^{\mathrm{OS}}| = \valEmpHjSupT{}$, with unpooled two-sided randomization $p = \valEmpHjSupPRebuilt{}$ under rebuilt-AR innovation-pair sign flips and $p = \valEmpHjSupPFixed{}$ under fixed-VIX-path return-residual sign flips), indicating at most a modest medium-horizon retrospective association---unavailable in real time at date $t$ and subject to unexcised transition products \eqref{eq:flip_moment}---far smaller than the $+\valEmpRipBetaHOne{}$ to $+\valEmpPeltBetaHOne{}$ ($t > 7$) within-segment artifact. Finally, across all $49 \times 48 = 2352$ directed cross-industry return regressions (Table~\ref{tab:wp02_emp_industry}), where daily return regressors $R_{j,t-1}$ have weak persistence ($\hat{\rho} \approx 0$) and near-zero mean separation outside crash weeks, conditioning regime projections on $\log\mathrm{VIX}$ segments and excising volatility transitions prunes Benjamini--Hochberg ($q = 0.05$) discoveries from \valEmpNetworkPooledBh{} (\texttt{Pooled-NW}) to \valEmpNetworkVixRipBh{} (offline \texttt{VIX-RIP}) and \valEmpNetworkRtVixRipBh{} (causal Real-Time \texttt{VIX-RIP}), attenuating crisis-transition artifacts while preserving selective supply-chain diffusion \citep{hou2007}.
+\end{enumerate}
+
+\FloatBarrier
+\section{Conclusion}
+\label{sec:conclusion}
+
+Latent persistent Markov regime switching creates a structural wedge between observed-information predictive correlations and direct causal lag effects, while predetermined innovation feedback creates an equally consequential second wedge between strict-exogeneity within-regime projections and finite-sample Stambaugh distortion. Under strict conditional exogeneity, pairing exact spectral confounding formulas and fixed-contrast two-point lower bounds with single-window signed-MOSUM regressor localization (\texttt{RIP-MOSUM} and \texttt{RIP-WLS}) delivers exact finite-sample one-step innovation orthogonality and unconditionally pivotal studentized inference across ergodic and rare-jump persistence regimes. When the persistent predictor is merely predetermined, our score-timing characterization, exact within-segment bias identity, shared-drift sensitivity polytope, and 25-year VIX/49-industry forensic audit demonstrate why researchers must verify contemporaneous shock exposure and same-mask autoregressive attenuation before interpreting large within-regime predictive $t$-statistics as structural lead-lag signals.
+
+\FloatBarrier
+\appendix
+\section{Technical Proofs}
+\label{app:proofs}
+
+\subsection{Occupation Variance Bound for Reversible Markov Chains}
+
+The following finite-sample spectral variance bound is a known consequence of reversible Markov chain spectral theory \citep[see][Theorem~3.1, eq.~(3.14)]{paulin2015}; we record a short self-contained elementary proof covering negative eigenvalues for completeness.
+
+\begin{lemma}[Reversible Markov Chain Occupation Variance Bound, \citealp{paulin2015}]
+\label{lem:occ_var}
+Under Assumption~\ref{ass:markov}(i), for every $T \ge 1$ and every $f : \mathcal{S} \to \mathbb{R}$,
+\begin{equation}
+  \Var\!\left(\frac{1}{T}\sum_{t=1}^T f(S_t)\right)
+  \le \frac{2}{\big(1 - \lambda_2(P_T)\big)T}\,\Var_\pi(f).
+  \label{eq:occ_var_bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Center $f$ so $\pi^\top f = 0$ and write $f = \sum_{m=2}^K d_m \psi_m$, giving $\Var_\pi(f) = \sum_{m=2}^K d_m^2$ and $\Var(T^{-1}\sum_{t=1}^T f(S_t)) = T^{-1}\sum_{m=2}^K d_m^2 S_T(\lambda_m)$, where $S_T(\lambda) := 1 + \frac{2}{T}\sum_{r=1}^{T-1}(T - r)\lambda^r = \frac{1+\lambda}{1-\lambda} - \frac{2\lambda(1-\lambda^T)}{T(1-\lambda)^2}$ for $\lambda \in (-1, 1)$. If $\lambda \in (0, \lambda_2(P_T)]$, $S_T(\lambda) < \frac{1+\lambda}{1-\lambda} < \frac{2}{1 - \lambda_2(P_T)}$. If $\lambda = -r$ with $r \in [0, 1)$, $S_T(-r) - 1 = \frac{2r}{T(1+r)^2}[1 - (-r)^T - T(1 + r)] \le 0$ for all $T \ge 1$ (vanishing at $T = 1$ and strictly negative for $T \ge 2$ since $1 - (-r)^T \le 1 + r < 2(1 + r) \le T(1 + r)$), while $\lambda_2(P_T) > -1 \implies 1 < \frac{2}{1 - \lambda_2(P_T)}$.
+\end{proof}
+
+\subsection{Exact Break-Count and Localization Proof for Single-Window \texttt{RIP-MOSUM}}
+
+\begin{lemma}[Scale Concentration and Exact Break-Count Localization for Definition~\ref{def:rip}]
+\label{lem:cusum_loc}
+Under the hypotheses and tuning constants of Theorem~\ref{thm:rip}(b) (or Part~(c) with $\kappa \ge 1$), the block-median variance estimator \eqref{eq:block_median_scale} satisfies
+\begin{equation}
+  \mathbb{P}\!\left( (1 - \varepsilon_0)\underline{\sigma}_u \le \hat{\sigma}_u \le (1 + \varepsilon_0)\bar{\sigma}_{\max,u} \right)
+  = 1 - \mathcal{O}\big(T^{-2}\big),
+  \label{eq:scale_conc}
+\end{equation}
+and the exact break-count and localization event $\mathcal{A}_T$ in \eqref{eq:event_at} with $h_T = w_T$ satisfies
+\begin{equation}
+  \mathbb{P}(\mathcal{A}_T^c)
+  = \mathcal{O}\!\left(\big(T^{1 - 2\kappa} + T^{-\kappa}\big)\log T + T^{1 - c_{\mathrm{pen}}} + T^{-2}\right).
+  \label{eq:loc_bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1 (Quantitative concentration of $\hat{\sigma}_u$).} Let $N_{\mathrm{jump},T} = \sum_{s=1}^T \mathbf{1}\{S_s \neq S_{s-1}\}$. Under $1 - p_{kk,T} \le C_0 q_T = \mathcal{O}(T^{-\kappa})$ with $\kappa > 1/2$, conditionally on $S_{t-1}$, jump indicators are bounded by independent $\mathrm{Bernoulli}(C_0 q_T)$ trials. Since $m_T = \max(6, \lfloor T^{2/5} \rfloor)$ and $B_T = \lfloor T / m_T \rfloor \asymp T^{3/5}$ while $\mathbb{E}[N_{\mathrm{jump},T}] \le C_0 T q_T = \mathcal{O}(T^{1-\kappa}) = o(T^{1/2}) = o(B_T)$, Chernoff's binomial tail bound yields $\mathbb{P}(N_{\mathrm{jump},T} \ge \lfloor B_T / 4 \rfloor) \le \exp(-c_1 T^{3/5}) = \mathcal{O}(T^{-2})$ for large $T$. On $\{N_{\mathrm{jump},T} < B_T / 4\}$, strictly more than $3 B_T / 4$ blocks $\mathcal{J}_b$ contain zero regime transitions.
+
+Fix $S_{0:T}$ and any jump-free block $\mathcal{J}_b$ of length $m_T \asymp T^{2/5}$, on which $S_s \equiv k_b$ and $\Delta X_s = u_s - u_{s-1}$ has $\mathbb{E}[(\Delta X_s)^2 \mid S_{0:T}] = 2\sigma_u^2(k_b) \in [2\underline{\sigma}_u^2, 2\bar{\sigma}_{\max,u}^2]$. Split $\mathcal{J}_b = \mathcal{J}_{b,\mathrm{odd}} \cup \mathcal{J}_{b,\mathrm{even}}$ into odd and even index subsets; within each parity subset, $\{(\Delta X_s)^2\}$ are mutually independent sub-exponential variables (squares of sub-Gaussian differences with sub-exponential norm $\le c_2 \bar{\sigma}_{\max,u}^2$). Applying Bernstein's inequality separately to each parity sum of size $\ge \lfloor m_T / 2 \rfloor \asymp T^{2/5}$ shows that
+\[
+  \mathbb{P}\!\left( s_b^2 \notin \big[(1 - \varepsilon_0)^2 \underline{\sigma}_u^2,\; (1 + \varepsilon_0)^2 \bar{\sigma}_{\max,u}^2\big] \,\Big|\, S_{0:T} \right)
+  \le 4 \exp\!\big(-c_3 \varepsilon_0^2 \underline{\sigma}_u^4 \bar{\sigma}_{\max,u}^{-4} T^{2/5}\big).
+\]
+Union-bounding over all $B_T \le T^{3/5}$ blocks, every jump-free block simultaneously falls inside $[(1 - \varepsilon_0)^2 \underline{\sigma}_u^2, (1 + \varepsilon_0)^2 \bar{\sigma}_{\max,u}^2]$ with conditional probability $1 - 4 T^{3/5}\exp(-c'_3 T^{2/5}) = 1 - \mathcal{O}(T^{-2})$. Because $> 3 B_T / 4 > B_T / 2$ blocks are jump-free on $\{N_{\mathrm{jump},T} < B_T/4\}$, the sample median $\hat{\sigma}_u^2$ must lie between the minimum and maximum of the jump-free block values, proving \eqref{eq:scale_conc}.
+
+\emph{Step 2 (Minimum jump spacing).} Define the spacing event
+\[
+  \mathcal{E}_{\mathrm{sep},T} := \big\{ \min_{1 \le j \le J} (\tau_j^\star - 0) > 2w_T,\; \min_{1 \le j \le J} (T + 1 - \tau_j^\star) > 2w_T,\; \min_{1 \le j < J} (\tau_{j+1}^\star - \tau_j^\star) > 3 w_T \big\},
+\]
+where $J := N_{\mathrm{jump},T}$. By the Markov property, the probability of at least one jump in $\{1, \dots, 2w_T\} \cup \{T + 1 - 2w_T, \dots, T\}$ is at most $4 w_T C_0 q_T = \mathcal{O}(T^{-\kappa}\log T)$, while the probability that two jumps occur within $3 w_T$ steps anywhere in $\{1, \dots, T\}$ is bounded by $\sum_{s=1}^T \mathbb{P}(S_s \neq S_{s-1}) \cdot 3 w_T C_0 q_T \le 3 C_0^2 T w_T q_T^2 = \mathcal{O}(T^{1-2\kappa}\log T)$. Combining both bounds gives $\mathbb{P}(\mathcal{E}_{\mathrm{sep},T}^c) = \mathcal{O}((T^{1-2\kappa} + T^{-\kappa})\log T)$.
+
+\emph{Step 3 (Uniform sub-Gaussian noise control across $\mathcal{C}_T(w_T)$ and inner-ball domination).} Condition on $S_{0:T} \in \mathcal{E}_{\mathrm{sep},T}$ and let $\mathcal{G}_{\sigma,T} := \{(1 - \varepsilon_0)\underline{\sigma}_u \le \hat{\sigma}_u \le (1 + \varepsilon_0)\bar{\sigma}_{\max,u}\}$. For every $s \in \mathcal{C}_T(w_T)$, decompose $G_s(w_T) = \hat{\sigma}_u^{-1}(\mu_{s,w_T} + N_s)$, where $\mu_{s,w_T} := \sqrt{w_T/2}(\bar{\mu}_{X,[s,s+w_T)} - \bar{\mu}_{X,[s-w_T,s)})$ and $N_s := \sqrt{w_T/2}(\bar{u}_{[s,s+w_T)} - \bar{u}_{[s-w_T,s)})$. Because $N_s$ is a linear contrast of $2w_T$ conditionally independent shocks $\{u_{s-w_T}, \dots, u_{s+w_T-1}\}$, $N_s$ is centered sub-Gaussian with proxy $\bar{\sigma}_{\max,u}^2$ for \emph{every} $s \in \mathcal{C}_T(w_T)$. On $\mathcal{G}_{\sigma,T}$, $\hat{\sigma}_u \tau_T \ge (1-\varepsilon_0)\underline{\sigma}_u \cdot \varrho_\sigma(1-\varepsilon_0)^{-1}\sqrt{2 c_{\mathrm{pen}}\log T} = \bar{\sigma}_{\max,u}\sqrt{2 c_{\mathrm{pen}}\log T}$, so the sub-Gaussian union bound over $|\mathcal{C}_T(w_T)| \le T$ yields
+\[
+  \mathbb{P}\!\left( \mathcal{E}_{\mathrm{noise},T}^c \cap \mathcal{G}_{\sigma,T} \,\Big|\, S_{0:T} \right) \le 2 T \exp(-c_{\mathrm{pen}}\log T) = 2 T^{1 - c_{\mathrm{pen}}},
+  \qquad \mathcal{E}_{\mathrm{noise},T} := \Big\{ \max_{s \in \mathcal{C}_T(w_T)} \frac{|N_s|}{\hat{\sigma}_u} < \tau_T \Big\}.
+\]
+Work henceforth on $\mathcal{E}_{\mathrm{sep},T} \cap \mathcal{G}_{\sigma,T} \cap \mathcal{E}_{\mathrm{noise},T}$ and set $\mathcal{N}_j := [\tau_j^\star - w_T + 1, \tau_j^\star + w_T - 1] \cap \mathcal{C}_T(w_T)$ ($1 \le j \le J$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item For every $s \in \mathcal{C}_T(w_T) \setminus \bigcup_{j=1}^J \mathcal{N}_j$, $\{s - w_T + 1, \dots, s + w_T - 1\}$ contains no $\tau_j^\star$, so $\mu_{s,w_T} = 0$ and $D_s(w_T) = |N_s|/\hat{\sigma}_u < \tau_T$.
+  \item Fix any $j \in \{1, \dots, J\}$, let $\Delta_j := \mu_X(S_{\tau_j^\star}) - \mu_X(S_{\tau_j^\star - 1})$ ($|\Delta_j| \ge \Delta_{\min,X}$) with sign $\sigma_j^\star := \mathrm{sign}(\Delta_j) \in \{+1, -1\}$, and set $A_j := \sqrt{w_T/2}|\Delta_j|/\hat{\sigma}_u$. On $\mathcal{E}_{\mathrm{sep},T}$, for every $s \in \mathcal{N}_j$, $\mu_{s,w_T}/\hat{\sigma}_u = \sigma_j^\star(1 - |s - \tau_j^\star|/w_T)A_j$. Since $C_w > 64\varrho_\sigma^4(1+\varepsilon_0)^2(1-\varepsilon_0)^{-2}c_{\mathrm{pen}}$ and $\varrho_\sigma \ge 1$, on $\mathcal{G}_{\sigma,T}$ we have
+  \[
+    A_j \ge \frac{\sqrt{\frac{1}{2} C_w \bar{\sigma}_{\max,u}^2 \log T}}{(1 + \varepsilon_0)\bar{\sigma}_{\max,u}}
+    > \frac{4\varrho_\sigma^2}{1-\varepsilon_0}\sqrt{2 c_{\mathrm{pen}}\log T}
+    \ge 4\tau_T.
+  \]
+  Consequently: (a)~for every $s \in \mathcal{N}_j$, $\sigma_j^\star G_s(w_T) \ge 0 - |N_s|/\hat{\sigma}_u > -\tau_T$, so every exceedance $s \in \mathcal{N}_j$ with $D_s(w_T) > \tau_T$ necessarily has sign $\sigma_s(w_T) = \sigma_j^\star$; (b)~at $s = \tau_j^\star$, $D_{\tau_j^\star}(w_T) > A_j - \tau_T > 3\tau_T > \tau_T$ with $\sigma_{\tau_j^\star}(w_T) = \sigma_j^\star$; and (c)~for every $s \in \mathcal{N}_j$ with $|s - \tau_j^\star| \ge w_T / 2$, $D_s(w_T) < \frac{1}{2}A_j + \tau_T < A_j - \tau_T < D_{\tau_j^\star}(w_T)$ since $\frac{1}{2}A_j > 2\tau_T$.
+\end{enumerate}
+
+\emph{Step 4 (Exact one-to-one peak bijection under same-sign radius $w_T$).} On $\mathcal{E}_{\mathrm{sep},T} \cap \mathcal{G}_{\sigma,T} \cap \mathcal{E}_{\mathrm{noise},T}$: if $J = 0$, $D_s(w_T) < \tau_T$ for all $s \in \mathcal{C}_T(w_T)$, giving $\hat{M} - 1 = 0 = J$. If $J \ge 1$, define $s_j^\star := \min \arg\max_{s \in \mathcal{N}_j} D_s(w_T)$ for each $j \in \{1, \dots, J\}$. By Step~3(ii), $D_{s_j^\star}(w_T) \ge D_{\tau_j^\star}(w_T) > \tau_T$, $\sigma_{s_j^\star}(w_T) = \sigma_j^\star$, and $|s_j^\star - \tau_j^\star| < w_T / 2$. Since $\min_{j' \neq j}|\tau_{j'}^\star - \tau_j^\star| > 3 w_T$, every $s \in [s_j^\star - w_T, s_j^\star + w_T] \setminus \mathcal{N}_j$ lies outside $\bigcup_{\ell=1}^J \mathcal{N}_\ell$ and thus satisfies $D_s(w_T) < \tau_T < D_{s_j^\star}(w_T)$, so $s_j^\star$ is selected. Conversely, take any above-threshold $s' \in \mathcal{N}_j \setminus \{s_j^\star\}$, which satisfies $\sigma_{s'}(w_T) = \sigma_j^\star$: if $|s' - \tau_j^\star| < w_T / 2$, then $|s' - s_j^\star| < w_T / 2 + w_T / 2 = w_T$ and $\sigma_{s_j^\star}(w_T) = \sigma_j^\star$, so $s_j^\star \in [s' - w_T, s' + w_T]$ eliminates $s'$; if $w_T / 2 \le |s' - \tau_j^\star| \le w_T - 1$, then $|s' - \tau_j^\star| < w_T$, $\sigma_{\tau_j^\star}(w_T) = \sigma_j^\star$, and $D_{\tau_j^\star}(w_T) > D_{s'}(w_T)$, so $\tau_j^\star \in [s' - w_T, s' + w_T]$ eliminates $s'$. Thus the selected peak set is \emph{exactly} $\{s_1^\star, \dots, s_J^\star\}$, proving $\hat{M} - 1 = J$ and $\max_{1 \le j \le J}|\hat{\tau}_j - \tau_j^\star| < w_T / 2 \le w_T$ \citep[cf.][]{eichinger2018,cho2022}.
+\end{proof}
+
+\subsection{Extension to Heavy-Tailed GARCH Martingale Innovations}
+
+\begin{proposition}[Innovation Orthogonality and Inference under GARCH Martingale Shocks]
+\label{prop:heavy_tail}
+Suppose Assumption~\ref{ass:markov}(ii) is generalized so that, conditional on $S_{0:T}$, $\{u_t\}_{t=0}^T$ and $\{v_t\}_{t=1}^T$ are mutually independent zero-mean conditionally heteroskedastic processes $u_t = \sigma_u(S_t) h_{u,t}\varepsilon_{u,t}$ and $v_t = \sigma_v(S_t) h_{v,t}\varepsilon_{v,t}$ \citep{engle1982,bollerslev1986}, where $h_{v,t}$ is $\sigma(S_{0:T}, v_{1:t-1})$-measurable and $\mathbb{E}[\varepsilon_{v,t} \mid S_{0:T}, v_{1:t-1}] = 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item Whenever $\max_t \mathbb{E}[|u_t| + |v_t| \mid S_{0:T}] < \infty$, Theorem~\ref{thm:rip}(a)'s general-horizon conditional expectation identity \eqref{eq:exact_cond_bias} holds verbatim (yielding zero conditional innovation bias for all $\beta^\star \in \mathbb{R}$ at $h = 1$, and under $\beta^\star = 0$ at $h \ge 2$).
+  \item Suppose at $h = 1$ that $\sup_t \mathbb{E}[|u_t|^{4+\delta_0} + |v_t|^{4+\delta_0} \mid S_{0:T}] \le C_{4+\delta_0} < \infty$ ($\delta_0 > 0$), $\mathbb{P}(\mathcal{A}_T) \to 1$, $\hat{M} = \mathcal{O}_p(1 + T^{1-\kappa})$ ($\kappa > 1/2$), the retained regressor design satisfies the explicit non-degeneracy condition $\mathbb{P}(Q_T / T \ge c_0) \to 1$ for some $c_0 > 0$ with $\max_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2 / T^{1/2} \xrightarrow{p} 0$, and the predictable conditional score variance satisfies $T^{-1}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2 (\sigma_v^2(S_t) h_{v,t}^2 - v_t^2) \xrightarrow{p} 0$ with $\mathbb{P}(T^{-1}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2 \sigma_v^2(S_t) h_{v,t}^2 \ge c_1) \to 1$ ($c_1 > 0$). Then $(\hat{\beta}_{\mathrm{RIP}} - \beta^\star)/\widehat{\mathrm{SE}}(\hat{\beta}_{\mathrm{RIP}}) \xrightarrow{d} \mathcal{N}(0, 1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows immediately because $\{v_t\} \perp \{u_t\} \mid S_{0:T}$ and iterated conditioning on $\sigma(S_{0:T}, v_{1:t-1})$ give $\mathbb{E}[v_t \mid S_{0:T}, X_{0:T}] = 0$ under finite first moments, while $u_{t+h-2} = X_{t+h-2} - \mu_X(S_{t+h-2})$ enters \eqref{eq:exact_cond_bias} for $h \ge 2$. For Part~(b), on $\mathcal{A}_T$ let $\mathcal{G}_{T,t} := \sigma(S_{0:T}, X_{0:T}, v_{1:t})$ for $t = 0, \dots, T$. Because $\tilde{x}_t \mathbf{1}_{\{t \in \hat{\mathcal{R}}\}}$ is $\mathcal{G}_{T,0}$-measurable, $\xi_{T,t} := T^{-1/2}\tilde{x}_t \mathbf{1}_{\{t \in \hat{\mathcal{R}}\}} v_t$ is a martingale difference array wrt $\{\mathcal{G}_{T,t}\}$ with predictable quadratic variation $W_T := \sum_{t=1}^T \mathbb{E}[\xi_{T,t}^2 \mid \mathcal{G}_{T,t-1}] = T^{-1}\sum_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2 \sigma_v^2(S_t) h_{v,t}^2 \ge c_1$ w.p. $\to 1$. Uniform $(4 + \delta_0)$ moments and $\max_{t \in \hat{\mathcal{R}}} \tilde{x}_t^2 / T^{1/2} \xrightarrow{p} 0$ imply the conditional Lindeberg condition $\sum_{t=1}^T \mathbb{E}[(\xi_{T,t}/\sqrt{W_T})^2 \mathbf{1}\{|\xi_{T,t}| > \varepsilon\sqrt{W_T}\} \mid \mathcal{G}_{T,t-1}] \xrightarrow{p} 0$, so the self-normalized martingale CLT \citep[Theorem~3.2]{hall1980} yields $W_T^{-1/2}\sum_{t=1}^T \xi_{T,t} \xrightarrow{d} \mathcal{N}(0, 1)$. Combining $Q_T / T \ge c_0 > 0$ with $T^{-1}\sum_{t \in \hat{\mathcal{R}}}\tilde{x}_t^2 \hat{e}_t^2 - W_T \xrightarrow{p} 0$ gives studentized $\mathcal{N}(0, 1)$ convergence. (Note that Student-$t_6$ $\mathrm{GARCH}(1,1)$ with $3\alpha_g^2\frac{\nu-2}{\nu-4} + 2\alpha_g\beta_g + \beta_g^2 < 1$ satisfies the finite-$(4+\delta_0)$ hypothesis, whereas Student-$t_4$ $\mathrm{GARCH}(1,1)$ has $\mathbb{E}[|\varepsilon_{v,t}|^4] = \infty$ and serves solely as an out-of-assumption finite-sample stress test.)
+\end{proof}
+
+\section{Reproducibility and Computer-Algebra Coverage Matrix}
+\label{app:repro}
+
+All replication programs---public data alignment (\texttt{fetch\_public\_data\_wp02.py}), seeded Monte Carlo and empirical estimation (\texttt{simulate\_wp02.py}), and selected symbolic consistency checks (\texttt{verify\_proofs\_wp02.py}, executed with \texttt{SymPy 1.14.0})---are archived for deterministic reproduction. This institutional technical report was prepared with AI-assisted mathematical drafting, symbolic verification, and code synthesis. All theorems, proofs, Monte Carlo experiments, and empirical replications were verified through deterministic simulation scripts, computer-algebra and numerical checks, and independent technical review. Probabilistic convergence theorems (Lemma~\ref{lem:cusum_loc}, Theorem~\ref{thm:rip}(b)--(d), Proposition~\ref{prop:heavy_tail}(b)) rest on their analytical proofs in Section~\ref{sec:rip} and Appendix~\ref{app:proofs}; Table~\ref{tab:wp02_sympy_matrix} records the algebraic scope checked symbolically.
+
+\begin{table}[htbp]
+\centering
+\caption{Computer-Algebra and Exact-Rational Verification Matrix (\texttt{verify\_proofs\_wp02.py}).}
+\label{tab:wp02_sympy_matrix}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Result & Checked in \texttt{verify\_proofs\_wp02.py} (\texttt{SymPy} \& \texttt{Fraction}) & Established Analytically Only \\
+\midrule
+Prop.~\ref{prop:bias} \& \ref{prop:multihorizon} & $K=2$ OLS/FD/LP closed forms ($h=1..6$), zero-bias cancellation lines, $K=3$ $\lambda_3=-0.93$ LP decay & General-$K$ Birkhoff ergodic convergence \\
+Prop.~\ref{prop:submodel_minimax} \& Thm.~\ref{thm:minimax} & Exact $\mathbb{E}[(\chi_{T-1}^2)^{-1}] = (T-3)^{-1}$, $K=2,3$ KL contrasts, Pinsker $2/27$ vs.\ BH $(8e)^{-1}$ optima & KL chain-rule measurability \& missing-info gap \\
+Thm.~\ref{thm:rip}(a) \& (d) & Exact $T=4, h=2$ Rademacher conditional slope $-\beta^\star$, Cauchy--Schwarz $V_{\mathrm{RIP}} - V_{\mathrm{GLS}}$ factor & General-$(T,h)$ $\sigma(S_{0:T}, X_{0:T})$ conditioning \\
+Lemma~\ref{lem:occ_var}--Prop.~\ref{prop:heavy_tail} & Symbolic negative-eigenvalue envelope $1+r - T(1+r) < 0$ for $T > 1$ & Bernstein/MOSUM tail bounds \& conditional CLT \\
+Prop.~\ref{prop:score_timing}--\ref{prop:polytope} \& Eq.~\eqref{eq:flip_moment} & Exact $\mathbb{Q}$ score-timing/$3\times 3$ cancellation, $Y_t=\eta_t^2-\frac{2}{3}$ \& $6$-row witnesses, $G(0)=2$, $\mu^\star=(\frac{1}{10},\frac{3}{10})$, $16$-path $4p^2(1-2p)$ & Arbitrary-$n$ vector MDS \& general-$J$ LP/ellipsoid size \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{abbrvnat}
+\bibliography{references_wp02}
+
+\end{document}

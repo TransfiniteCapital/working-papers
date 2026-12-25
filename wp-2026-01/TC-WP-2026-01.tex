@@ -1,0 +1,746 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.85in,top=0.88in,bottom=0.88in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,caption,fancyhdr,placeins}
+\usepackage[round,authoryear]{natbib}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{xurl}
+
+\hypersetup{
+  pdftitle={Familywise Error Control After Adaptive Strategy Search in Dependent, Conditionally Heteroskedastic Time Series},
+  pdfauthor={Transfinite Capital Research},
+  pdfsubject={Transfinite Capital Research Working Paper TC-WP-2026-01, Version 2.2 (JEL: C12, C15, C44, C58; MSC 2020: 62M10, 62G09, 62J15, 94A17)},
+  pdfkeywords={Post-Search Inference, Familywise Error Rate, Adaptive Data Analysis, Mutual Information, Beta-Mixing, Temporal Embargo, Stationary Bootstrap, Romano-Wolf Stepdown, HAC Estimation},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  skip=6pt
+}
+
+\setlist{itemsep=2pt,topsep=4pt,parsep=1pt}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Transfinite Capital Research $\cdot$ TC-WP-2026-01 (v2.2)}}
+\fancyhead[R]{\footnotesize\textsc{Post-Search FWER in Dependent Time Series}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{algorithm_def}[theorem]{Procedure}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\neff}{n_{\mathrm{eff}}}
+\newcommand{\ind}{\mathbf{1}}
+
+\begin{document}
+
+\thispagestyle{plain}
+
+\begin{center}
+  {\footnotesize\textsc{Transfinite Capital Research $\cdot$ Working Paper Series $\cdot$ TC-WP-2026-01 $\cdot$ Version 2.2}}\\[10pt]
+  {\LARGE\bfseries Familywise Error Control After Adaptive Strategy\\[3pt]
+  Search in Dependent, Conditionally Heteroskedastic\\[3pt]
+  Time Series}\\[12pt]
+  {\large Transfinite Capital Research}\\[3pt]
+  {\small \texttt{contact@transfinitecapital.com} $\cdot$ \url{https://transfinitecapital.com}}\\[5pt]
+  {\small December 2026}
+\end{center}
+
+\vspace{6pt}
+\begin{abstract}
+\noindent
+Empirical strategy discovery in financial econometrics and stochastic signal processing routinely screens a library of candidate rules through sequential, feedback-driven backtests on an exploration window before forwarding a shortlisted subset to a confirmatory test. When return series exhibit serial dependence, conditional heteroskedasticity, and heavy tails, post-search inference faces three coupled distortions: adaptive overfitting during exploration, temporal boundary leakage across the exploration--confirmation split, and joint serial plus cross-sectional dependence among shortlisted candidates. We analyze an explicit exploration--embargo--confirmation architecture for strictly stationary $\beta$-mixing time series. On the exploration side, Theorem~\ref{thm:dependent_mi_bound} combines interleaved block disintegration with a chain-rule parity mutual-information inequality to derive finite-sample generalization bounds under sub-Gaussian and sub-Gamma block tails without introducing an artificial $\sqrt{2}$ parity penalty at even-sample serial independence, while clarifying how misspecified i.i.d.-variance plug-in bounds fail relative to justified full-sample sub-Gaussian bounds. Propositions~\ref{prop:adaptive_lower_and_ensemble} and~\ref{prop:signed_prefix_sharpness} establish a constructive linear-in-$T$ sample-complexity lower bound for unregularized sign-alignment search, derive sharp signed-weight prefix-optimism and second-moment bounds with an exact $(T - 1):1$ information-timing separation, and Proposition~\ref{prop:sparse_holdout_embargo} bounds holdout generalization across an explicit temporal embargo gap $g \ge 1$ under sparse thresholded feedback. On the confirmatory side, Proposition~\ref{prop:circular_centering} proves finite-sample centering unbiasedness of the circular stationary bootstrap against an exact algebraic boundary-deficit formula in non-circular moving-block resampling. Paired with a self-contained proof of uniform bootstrap Bartlett HAC consistency (Appendix Lemmas~\ref{lem:cumulant_circular_runs}--\ref{lem:boot_hac_consistency}), Theorem~\ref{thm:post_search_fwer} establishes fixed-subset strong asymptotic Familywise Error Rate (FWER) control (for both fixed $B$ and $B_n \to \infty$) and an end-to-end post-search FWER inequality showing that single-touch Romano--Wolf stepdown confirmation after arbitrary exploration over a finite candidate pool incurs at most an additive $\beta(g + 1)$ mixing penalty, whereas Proposition~\ref{prop:reusable_fwer_cost} provides a sufficient subset- and transcript-count level deflation for reusable holdout selection. Ten symbolic and finite-grid computer-algebra sanity checks in \texttt{SymPy}, Monte Carlo benchmarks ($B = 2{,}999$, $M = 3{,}000$) reporting nominal and size-matched power alongside high-persistence breakdown boundaries, and a retrospective empirical audit of $196$ daily industry timing rules on the Kenneth R.~French $49$ Industry Portfolios ($2000$--$2024$, $B = 29{,}999$, including $127$-day full-memory purge, double-cost, and execution-delay sensitivities) evaluate finite-sample FWER calibration and detection power.
+\end{abstract}
+
+\vspace{6pt}
+\noindent{\small\textbf{JEL Classification:} C12, C15, C44, C58.\quad
+\textbf{MSC 2020 Classification:} 62M10, 62G09, 62J15, 94A17.\\
+\textbf{Keywords:} Post-search inference; familywise error rate; adaptive data analysis; mutual information; $\beta$-mixing time series; temporal embargo; stationary bootstrap; Romano--Wolf stepdown; HAC estimation; conditional heteroskedasticity.}
+
+\vspace{10pt}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{4pt}
+
+\section{Introduction}
+\label{sec:intro}
+
+Quantitative research pipelines in financial econometrics, macroeconomic forecasting, and automated signal processing rarely test a fixed, pre-specified list of hypotheses on fresh independent samples. In practice, human analysts and algorithmic search procedures iteratively propose candidate trading or forecasting rules $W_1, \dots, W_T$ from a domain library $\mathcal{H}_0$, inspect backtest performance on historical observations, refine specifications or portfolio combinations in response to observed statistics, and promote a shortlisted subset $\hat{\mathcal{M}} \subseteq \mathcal{H}_0$ of $m$ candidates for confirmatory falsification. The central inferential question is concrete: \emph{when the underlying stochastic process is serially correlated, conditionally heteroskedastic, and heavy-tailed, under what architectural and resampling conditions does confirmatory multiple testing on the promoted shortlist $\hat{\mathcal{M}}$ control the post-search Familywise Error Rate (FWER) while retaining competitive detection power?}
+
+Standard inferential tools encounter three distinct obstacles in this post-search setting. First, \emph{adaptive feedback during exploration} invalidates classical multiplicity corrections evaluated on the same data used for search. Procedures such as Bonferroni's union bound, the stepdown test of \citet{holm1979simple}, and the false discovery rate (FDR) stepup rules of \citet{benjamini1995controlling} and \citet{benjamini2001control} assume that the tested family is fixed prior to observing the data. When query $W_t$ depends measurably on prior empirical outcomes, adaptive feedback permits an unregularized learner to construct composite hypotheses whose worst-case in-sample optimism scales at rate $\Omega(\sqrt{T / n})$ rather than the non-adaptive $\mathcal{O}(\sqrt{\log T / n})$ rate \citep{dwork2015preserving,bassily2016algorithmic}, compounding the data-snooping distortions documented across empirical asset pricing by \citet{white2000reality}, \citet{hansen2005test}, \citet{bailey2014deflated}, and \citet{harvey2016and}.
+
+Second, \emph{temporal persistence across sample splits} complicates out-of-sample validation. Under independent sampling, splitting a dataset into an exploration window $S_{\mathrm{tr}}$ and a single-touch confirmation holdout $S_{\mathrm{hold}}$ renders the selected shortlist $\hat{\mathcal{M}} = \Psi(S_{\mathrm{tr}})$ statistically independent of $S_{\mathrm{hold}}$. In dependent time series exhibiting autoregressive persistence and \citet{bollerslev1986generalized} GARCH volatility clustering, adjacent exploration and holdout windows share boundary innovations, conditional variance states, and any overlapping trailing signal windows. Furthermore, if an analyst queries $S_{\mathrm{hold}}$ repeatedly through a sparse validation oracle \citep{dwork2015preserving,dwork2015generalization} to filter $\hat{\mathcal{M}}$ prior to final confirmation, controlling tail FWER probabilities across transcript-dependent subsets behaves differently from controlling expected generalization error.
+
+Third, \emph{joint serial and cross-sectional dependence at the confirmatory gate} challenges both i.i.d.\ resampling and parametric union bounds. Naive i.i.d.\ bootstrap procedures destroy serial correlation and GARCH volatility clustering, inducing severe Type-I error inflation, while unadjusted marginal heteroskedasticity- and autocorrelation-consistent (HAC) tests \citep{newey1987simple,andrews1991heteroskedasticity,newey1994automatic} omit multiplicity control altogether. Parametric HAC-Normal Bonferroni tests over-reject at low cross-sectional correlation due to heavy-tailed Studentization skewness in extreme normal quantiles while sacrificing correlation-driven power under high cross-sectional correlation. Meanwhile, bounded-score predictable betting $e$-processes motivated by anytime-valid promotion frameworks \citep{benhamou2026promote} provide exact Ville supermartingale guarantees under conditional-mean martingale-difference nulls, yet can over-reject under positive serial correlation when testing unconditional drift nulls and remain conservative on fixed horizons when martingale-difference conditions hold.
+
+\subsection{Summary of Contributions}
+
+This paper develops and audits an explicit exploration--embargo--confirmation protocol $(S_{\mathrm{tr}}, g, S_{\mathrm{hold}})$ for strictly stationary $\beta$-mixing time series, synthesizing dependent exploration generalization bounds with embargoed stationary-bootstrap stepdown inference:
+
+\begin{enumerate}[leftmargin=2.0em]
+  \item \textbf{Dependent Exploration Bounds, Constructive Lower Bounds, and Embargoed Holdout Generalization (Section~\ref{sec:thm1}).} Combining Bernstein's interleaved block decomposition with maximal Polish-space coupling \citep{strassen1965existence,berbee1979random,doukhan1994mixing,yu1994rates}, Lemma~\ref{lem:block_coupling_dpi} and Theorem~\ref{thm:dependent_mi_bound} derive finite-sample mutual-information generalization bounds under $\sigma_{\mathrm{blk}}$-sub-Gaussian and $(\nu_{\mathrm{blk}}, c_{\mathrm{blk}})$-sub-Gamma block cumulants. Exploiting a chain-rule parity mutual-information inequality across odd and even block arrays alongside Cauchy--Schwarz, Theorem~\ref{thm:dependent_mi_bound}(i) recovers the exact even-sample i.i.d.\ constant $\sqrt{2\sigma_1^2 I(S; W_T)/n}$ at serial independence ($\beta(1) = 0$) within the interleaved construction without a $\sqrt{2}$ parity penalty. We contrast Theorem~\ref{thm:dependent_mi_bound} carefully against the full-sample sub-Gaussian benchmark of \citet[Proposition~1]{russo2020much} (which does not require serial independence when a valid full-sample sub-Gaussian proxy is known, such as exact sample-mean variance for linear Gaussian losses) and against misspecified i.i.d.-variance plug-in bounds. Propositions~\ref{prop:adaptive_lower_and_ensemble} and~\ref{prop:signed_prefix_sharpness} establish an explicit constructive sample-complexity lower bound $n \ge \frac{2 c_0}{\pi}\sigma_{\mathrm{LR}}^2 T / \varepsilon^2$ for unregularized sign-alignment search, prove simultaneous high-dimensional sharpness of general signed-weight prefix-optimism bounds with an exact $(T - 1):1$ information-timing ratio and separate second-moment control, and contrast non-tagged direction constructions against history-erased protocols. Proposition~\ref{prop:sparse_holdout_embargo} separates incomplete holdout remainders prior to Berbee coupling across embargo gap $g \ge 1$ to bound sparse thresholded holdout generalization (\texttt{SparseValidate}, \citealp{dwork2015generalization}) up to $+2 M_{p,a}\beta(g + 1)^{1 - 1/p}$.
+
+  \item \textbf{Circular Centering, Self-Contained Bootstrap HAC Consistency, and Post-Search FWER Control (Section~\ref{sec:thm2} and Appendix~\ref{app:proofs}).} Proposition~\ref{prop:circular_centering} contrasts the finite-sample centering unbiasedness $\E^*[\bar{X}_{n,j}^*] = \bar{X}_{n,j}$ of the circular stationary bootstrap \citep{politis1994stationary} against an exact algebraic boundary-deficit identity $\frac{b_n - 1}{n - b_n + 1}(\bar{X}_{n,j} - \bar{X}_{\partial,n,j}^{(b_n)})$ for equally weighted complete-block moving-block resampling \citep{kunsch1989jackknife,liu1992moving}. In Appendix~\ref{app:proofs}, Lemmas~\ref{lem:cumulant_circular_runs} and~\ref{lem:boot_hac_consistency} provide a complete, self-contained four-step proof of uniform resample Bartlett HAC consistency $\max_{j \in \mathcal{H}_0}|\hat{\omega}_{n,j}^{*2} - \omega_j^2| \xrightarrow{\Prob^*} 0$ under fourth-plus moments and mixing summability, establishing uniform circular autocovariance bounds via fourth-order cumulant summability, conditional fourth-moment bounds across random geometric restart partitions via truncated Abel summation by parts, and exact mean re-centering control. Building on dependent bootstrap Studentization \citep{goncalves2002bootstrap,goncalves2011block}, Theorem~\ref{thm:post_search_fwer} specifies an explicit vanishing denominator floor for deterministic finite-sample well-definedness, proves fixed-subset strong asymptotic FWER control for both fixed $B$ and growing $B_n \to \infty$ (via conditional Dvoretzky--Kiefer--Wolfowitz concentration), and establishes the finite-library post-search FWER inequality $\Prob(\mathcal{R}_{n_{\mathrm{hold}}}(\hat{\mathcal{M}}, S_{\mathrm{hold}}) \cap \mathcal{I}_0 \neq \emptyset) \le \max_{|M| \le m}\mathrm{FWER}_{n_{\mathrm{hold}}}(M; \Prob) + \beta(g + 1)$. Proposition~\ref{prop:reusable_fwer_cost} establishes a sufficient subset- and transcript-count level deflation for reusable holdout selection, while Appendix~\ref{app:kfwer_fdp} extends post-search guarantees to plus-one-rank $k$-FWER and FDP-StepM \citep{lehmann2005generalizations,romano2007control,romano2008formalized}.
+
+  \item \textbf{In-Assumption and Heavy-Tailed Benchmarks plus Retrospective Empirical Audit (Sections~\ref{sec:experiments}--\ref{sec:empirical}).} Ten symbolic and finite-grid computer-algebra sanity checks in \texttt{SymPy}~1.14.0 verify closed-form variational duals, algebraic identities, GARCH-$t_6$ moment contractions, rank formulas, and prefix-optimism sharpness / history-erasure witnesses (Appendix~\ref{app:sympy}). Simulation~1 validates Theorem~\ref{thm:dependent_mi_bound} strictly inside its assumptions on stationary Gaussian AR(1) series with a provable $T\log 3$ sequential coordinate-scan budget and explicit $\Delta_{\mathrm{mix}}$ remainders (Panel~A), paired with a unified exploration-to-confirmation embargo and matched reusable-holdout experiment on out-of-MGF polynomial-tailed AR(1)-GARCH(1,1) Student-$t_6$ series (Panel~B). Simulation~2 ($B = 2{,}999, M = 3{,}000$) reports exact Clopper--Pearson $95\%$ FWER confidence intervals, nominal and size-matched $5\%$ power with paired Monte Carlo standard errors, a mixed negative-drift nuisance-null panel isolating Step-SPA recentering \citep{hansen2005test,hsu2010testing}, latent versus realized Student-$t_6$ correlation ($\frac{9\pi}{32}\varrho_{\mathrm{lat}}$), bounded-score predictable linear betting $e$-processes across $\phi \in [0, 0.80]$, and high-persistence finite-sample breakdown boundaries. Finally, Section~\ref{sec:empirical} conducts a retrospective audit of $M_{\mathrm{pool}} = 196$ exact-integer-sum daily industry timing rules on the \citet{french2026data} $49$ Industry Portfolios ($2000$--$2024$, $B = 29{,}999$), including $g = 127$-day full-memory purge, $4$~bps double turnover cost, and $+1$-day execution-delay sensitivity checks.
+\end{enumerate}
+
+\subsection{Related Literature}
+
+Our synthesis connects three strands of research. First, in adaptive data analysis and information-theoretic generalization, \citet{dwork2015preserving} and \citet{bassily2016algorithmic} developed differential-privacy mechanisms (\texttt{Thresholdout}) achieving $\tilde{\mathcal{O}}(\sqrt{T}/\varepsilon^2)$ query scaling on i.i.d.\ samples, while \citet[Section~4.2]{dwork2015generalization} introduced sparse-transcript description-length validation (\texttt{SparseValidate}). In parallel, \citet{xu2017information}, \citet{bassily2018learners}, \citet{russo2020much}, and \citet{bu2020tightening} established mutual-information generalization bounds via \citet{donsker1975asymptotic} duality. Recent work addresses dependent observations through distinct mechanisms: \citet{ralaivola2010chromatic} derived chromatic PAC-Bayes bounds for $\beta$-mixing processes, \citet{kontorovich2022adaptive} analyzed adaptive data analysis under Gibbs and weak dependence via transcript compression, \citet{abeles2025generalization} derived mixing generalization bounds via delayed online-to-PAC conversions, and \citet{kavian2026markovian} studied mutual-information bounds for finite-memory Markovian next-token prediction. Complementing sequential anytime-valid backtest stopping protocols such as \texttt{PROMOTE} \citep{benhamou2026promote}, our framework links dependent exploration budgets to fixed-window embargoed confirmatory FWER control.
+
+Second, in time-series resampling and long-run variance estimation, \citet{kunsch1989jackknife} and \citet{liu1992moving} introduced the moving-block bootstrap, \citet{politis1992circular} introduced circular wrapping, and \citet{politis1994stationary} introduced geometric block resampling; see \citet{hall1992bootstrap} and \citet{lahiri2003resampling} for comprehensive treatments, \citet{politis2004automatic} and \citet{patton2009correction} for spectral block-length selection, and \citet{newey1987simple}, \citet{andrews1991heteroskedasticity}, and \citet{newey1994automatic} for kernel HAC estimation. Studentizing dependent block resamples by resample HAC estimators builds on \citet{goncalves2002bootstrap} and \citet{goncalves2011block}; Lemmas~\ref{lem:cumulant_circular_runs}--\ref{lem:boot_hac_consistency} supply the explicit random-geometric-run conditional fourth-moment derivation needed when both $L_n$ and $b_n$ grow with $n$.
+
+Third, in econometric multiple testing, \citet{white2000reality} introduced the bootstrap Reality Check, \citet{hansen2005test} introduced Studentization and null recentering in the Superior Predictive Ability (SPA) test, \citet{romano2005stepwise} and \citet{romano2016efficient} developed stepdown FWER procedures, \citet{hsu2010testing} combined SPA recentering with stepdown elimination (Step-SPA), and \citet{lehmann2005generalizations}, \citet{romano2007control}, and \citet{romano2008formalized} developed $k$-FWER and FDP-StepM data-snooping control. Theorem~\ref{thm:post_search_fwer} and Proposition~\ref{prop:reusable_fwer_cost} clarify how these confirmatory procedures interact with upstream adaptive search and temporal embargoing.
+
+\section{Problem Setup and Exploration--Embargo--Confirmation Protocol}
+\label{sec:framework}
+
+Let $(\Omega, \mathcal{F}, \Prob)$ be a complete probability space, and let $(\mathcal{Z}, \mathcal{B}(\mathcal{Z}))$ and $(\mathcal{H}, \mathcal{B}(\mathcal{H}))$ denote Polish spaces representing the observation space and hypothesis space.
+
+\subsection{Strictly Stationary \texorpdfstring{$\beta$}{beta}-Mixing Time Series}
+
+Consider a strictly stationary discrete-time process $\{Z_t\}_{t \in \mathbb{Z}}$ taking values in $\mathcal{Z}$; strict stationarity ensures time-invariant unconditional laws while allowing dynamic conditional volatility and higher conditional moments. For $-\infty \le u \le v \le \infty$, set $\mathcal{F}_u^v := \sigma(Z_t : u \le t \le v,\, t \in \mathbb{Z})$.
+
+\begin{definition}[Absolute Regularity / $\beta$-Mixing]
+\label{def:beta_mixing}
+For integer lag $a \ge 1$, the $\beta$-mixing coefficient of $\{Z_t\}_{t \in \mathbb{Z}}$ is
+\begin{equation}
+\label{eq:beta_coeff}
+  \beta(a) := \E\!\left[\sup_{B \in \mathcal{F}_{t+a}^{\infty}} \big|\Prob(B \mid \mathcal{F}_{-\infty}^t) - \Prob(B)\big|\right]
+  = \frac{1}{2}\int_{\mathcal{Z}_{-\infty}^0} \big\| P_{\mathcal{F}_a^{\infty} \mid \mathcal{F}_{-\infty}^0 = z} - P_{\mathcal{F}_a^{\infty}} \big\|_{\mathrm{TV}}\, P_{\mathcal{F}_{-\infty}^0}(dz),
+\end{equation}
+where $\|\mu - \nu\|_{\mathrm{TV}} = 2\sup_A |\mu(A) - \nu(A)| = 2\,\TV(\mu, \nu)$. The process is \emph{$\beta$-mixing} if $\lim_{a \to \infty} \beta(a) = 0$.
+\end{definition}
+
+Under standard innovation-density and finite-moment conditions---for example, stable causal ARMA processes driven by absolutely continuous innovations with finite moments of order $\ge 1$ \citep{doukhan1994mixing}, and strictly stationary \citet{bollerslev1986generalized} GARCH$(p, q)$ processes driven by continuous innovations with positive density around zero and finite moments satisfying moment-contraction conditions \citep{carrasco2002mixing}---$\{Z_t\}$ is geometrically $\beta$-mixing ($\beta(a) \le C_0 e^{-\eta a}$ for $C_0 < \infty, \eta > 0$).
+
+\subsection{Adaptive Exploration Kernels, Block Partition, and Cumulant Assumptions}
+
+Let $\ell: \mathcal{H} \times \mathcal{Z} \to \R$ be a measurable loss or negative return functional satisfying $\E[|\ell(w, Z_1)|] < \infty$ for all $w \in \mathcal{H}$. Given any contiguous window $S = (Z_{t_0 + 1}, \dots, Z_{t_0 + n}) \in \mathcal{Z}^n$, strict stationarity defines the population risk and window empirical risk:
+\begin{equation}
+\label{eq:pop_emp_risk}
+  R(w) := \E\big[\ell(w, Z_1)\big], \qquad
+  \hat{R}_n(w; S) := \frac{1}{n}\sum_{t=1}^n \ell(w, Z_{t_0 + t}), \qquad w \in \mathcal{H},
+\end{equation}
+abbreviated $\hat{R}_n(w)$ when $S = (Z_1, \dots, Z_n)$.
+
+\begin{definition}[$T$-Round Adaptive Hypothesis Selection Kernel]
+\label{def:adaptive_kernel}
+Fix an integer horizon $T \ge 0$ and internal algorithmic randomness $\xi = (\xi_0, \xi_1, \dots, \xi_T) \perp S$. A $T$-round adaptive selection protocol $\mathcal{A}_T = (Q_0, Q_1, \dots, Q_T)$ operates sequentially:
+\begin{enumerate}[leftmargin=2.0em]
+  \item At anchor round $t = 0$, $Q_0(dw_0)$ draws a baseline specification $W_0 \in \mathcal{H}$ independently of $S$ ($T = 0$ entails zero sample queries and $I(S; W_0) = 0$).
+  \item For each round $t \in \{1, \dots, T\}$, the algorithm observes response $Y_t = \psi_t(S, W_{0:t-1}, \xi_t)$ and draws $W_t \sim Q_t(\cdot \mid W_{0:t-1}, Y_{1:t})$, executing $t$ potentially data-dependent updates after $t$ rounds.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Kullback--Leibler Divergence and Mutual Information]
+\label{def:mi}
+For probability measures $\mu, \nu$ on $(\mathcal{X}, \mathcal{G})$, $\KL(\mu \,\|\, \nu) := \int_{\mathcal{X}} \log(\frac{d\mu}{d\nu})\,d\mu$ if $\mu \ll \nu$ and $+\infty$ otherwise (in nats). For random elements $(X, Y)$ with joint law $P_{X,Y}$ and product marginal $P_X \otimes P_Y$, Shannon mutual information is $I(X; Y) := \KL(P_{X,Y} \,\|\, P_X \otimes P_Y) \in [0, +\infty]$.
+\end{definition}
+
+Partition $\{1, \dots, n\}$ into interleaved odd and even blocks of length $a_n \in \{1, \dots, \lfloor n/2 \rfloor\}$, with per-parity block count and remainder
+\begin{equation}
+\label{eq:neff_def}
+  \neff := m_n := \left\lfloor \frac{n}{2 a_n} \right\rfloor \ge 1, \qquad r_n := n - 2 m_n a_n \in \{0, \dots, 2 a_n - 1\}.
+\end{equation}
+For $k \in \{1, \dots, m_n\}$, set $H_k^{(1)} := \{(2k - 2)a_n + 1, \dots, (2k - 1)a_n\}$, $H_k^{(2)} := \{(2k - 1)a_n + 1, \dots, 2k a_n\}$, and $R_0 := \{2 m_n a_n + 1, \dots, n\}$. Define $B_k^{(\iota)} := (Z_t)_{t \in H_k^{(\iota)}} \in \mathcal{Z}^{a_n}$, $B^{(\iota)} := (B_1^{(\iota)}, \dots, B_{m_n}^{(\iota)})$, block average loss $\ell_{\mathrm{blk}}(w, B_k^{(\iota)}) := a_n^{-1}\sum_{t \in H_k^{(\iota)}}\ell(w, Z_t)$, and parity risk $\hat{R}_n^{(\iota)}(w) := m_n^{-1}\sum_{k=1}^{m_n}\ell_{\mathrm{blk}}(w, B_k^{(\iota)})$ for $\iota \in \{1, 2\}$.
+
+\begin{assumption}[Moment Envelopes and Alternative Block Cumulant Tails]
+\label{assump:block_tails}
+Suppose there exists a measurable single-observation envelope $G_1: \mathcal{Z} \to [0, \infty)$ with $\|G_1\|_{L_1} \le M_{\mathrm{rem}} < \infty$ such that $\sup_{w \in \mathcal{H}}|\ell(w, Z_1) - R(w)| \le G_1(Z_1)$ almost surely, and for block length $a_n \ge 1$ there exist $p \in (1, \infty]$ and a measurable block envelope $G_a: \mathcal{Z}^{a_n} \to [0, \infty)$ with $M_{p,a} := \|G_a\|_{L_p} < \infty$ such that $\sup_{w \in \mathcal{H}}|\ell_{\mathrm{blk}}(w, B_1^{(1)}) - R(w)| \le G_a(B_1^{(1)})$ almost surely. Moreover, assume centered block losses $\Delta_a(w) := \ell_{\mathrm{blk}}(w, B_1^{(1)}) - R(w)$ satisfy either condition~(A) or condition~(B) uniformly over $w \in \mathcal{H}$ \citep{boucheron2013concentration}:
+\begin{enumerate}[label=(\Alph*),leftmargin=2.2em]
+  \item \emph{($\sigma_{\mathrm{blk}}$-Sub-Gaussian Blocks.)} $\log \E[\exp(\lambda \Delta_a(w))] \le \frac{\lambda^2 \sigma_{\mathrm{blk}}^2}{2}$ for all $\lambda \in \R$.
+  \item \emph{($(\nu_{\mathrm{blk}}, c_{\mathrm{blk}})$-Sub-Gamma Blocks.)} $\log \E[\exp(\lambda \Delta_a(w))] \le \frac{\lambda^2 \nu_{\mathrm{blk}}}{2(1 - c_{\mathrm{blk}}|\lambda|)}$ for all $|\lambda| < 1 / c_{\mathrm{blk}}$ ($\nu_{\mathrm{blk}}, c_{\mathrm{blk}} > 0$).
+\end{enumerate}
+\end{assumption}
+
+\subsection{Embargoed Confirmatory Architecture and Stationary-Bootstrap Stepdown}
+
+Let $\mathcal{H}_0 := \{1, \dots, M_{\mathrm{pool}}\}$ denote a finite candidate library of $M_{\mathrm{pool}} \ge 1$ strictly stationary performance series $\{X_{t,j} : j \in \mathcal{H}_0\}$ (where $X_t \in \R^{M_{\mathrm{pool}}}$ is measurable with respect to $Z_t$) with unconditional drift $\mu_j := \E[X_{1,j}]$ and true null set $\mathcal{I}_0(\Prob) := \{j \in \mathcal{H}_0 : \mu_j \le 0\}$. Given $N = n_{\mathrm{tr}} + g + n_{\mathrm{hold}}$ observations, enforce the three-way temporal partition
+\begin{equation}
+\label{eq:three_way_split}
+  S_{\mathrm{tr}} := (Z_1, \dots, Z_{n_{\mathrm{tr}}}), \qquad
+  \text{Embargo Buffer } (Z_{n_{\mathrm{tr}}+1}, \dots, Z_{n_{\mathrm{tr}}+g}), \qquad
+  S_{\mathrm{hold}} := (Z_{n_{\mathrm{tr}}+g+1}, \dots, Z_{n_{\mathrm{tr}}+g+n_{\mathrm{hold}}}),
+\end{equation}
+where $g \ge 1$ observations are dropped between $S_{\mathrm{tr}}$ and $S_{\mathrm{hold}}$ (so the time-index separation between $\mathcal{F}_1^{n_{\mathrm{tr}}}$ and $\mathcal{F}_{n_{\mathrm{tr}}+g+1}^{n_{\mathrm{tr}}+g+n_{\mathrm{hold}}}$ is $g + 1$). When $X_t = f(R_{t-K}, \dots, R_t)$ is constructed from $K$-lagged primitive returns $R_t$, setting $Z_t = X_t$ controls boundary leakage via the strategy-process mixing coefficient $\beta_X(g + 1)$, whereas bounding leakage directly via primitive-return mixing $\beta_R$ requires $\beta_X(g + 1) \le \beta_R(g + 1 - K)$ for $g \ge K$ (examined empirically in Section~\ref{sec:empirical}).
+
+An exploration rule $\Psi$ screens $S_{\mathrm{tr}}$ and forwards a nonempty shortlist $\hat{\mathcal{M}} = \Psi(S_{\mathrm{tr}}, \xi_{\mathrm{tr}}) \subseteq \mathcal{H}_0$ ($1 \le |\hat{\mathcal{M}}| \le m$) to test
+\begin{equation}
+\label{eq:composite_hypotheses}
+  H_{0,j}: \mu_j \le 0 \quad \text{versus} \quad H_{1,j}: \mu_j > 0, \qquad j \in \hat{\mathcal{M}},
+\end{equation}
+exclusively on $S_{\mathrm{hold}}$. On any confirmatory sample $\{X_{t,j} : 1 \le t \le n,\, j \in M\}$ of length $n = n_{\mathrm{hold}} \ge 2$ and subset $M \subseteq \mathcal{H}_0$, let $\bar{X}_{n,j} := n^{-1}\sum_{t=1}^n X_{t,j}$ and $\hat{\gamma}_{n,j}(h) := n^{-1}\sum_{t=1}^{n-h}(X_{t,j} - \bar{X}_{n,j})(X_{t+h,j} - \bar{X}_{n,j})$ for $0 \le h < n$. Given an integer lag bandwidth $0 \le L_n < n$ \citep{newey1987simple,andrews1991heteroskedasticity,newey1994automatic} and an asymptotically vanishing positive variance floor $\tau_n^2 := 10^{-12}(600 / n) > 0$ ($\tau_n \downarrow 0$, guaranteeing deterministic finite-sample positivity even on constant realizations), define
+\begin{equation}
+\label{eq:hac_tstat}
+  \hat{\omega}_{n,j}^2 := \hat{\gamma}_{n,j}(0) + 2 \sum_{h=1}^{L_n} \left(1 - \frac{h}{L_n + 1}\right)\hat{\gamma}_{n,j}(h), \qquad
+  \hat{\omega}_{n,j,+} := \sqrt{\max\!\big(\hat{\omega}_{n,j}^2,\, \tau_n^2\big)}, \qquad
+  T_{n,j} := \frac{\sqrt{n}\,\bar{X}_{n,j}}{\hat{\omega}_{n,j,+}}.
+\end{equation}
+
+\begin{algorithm_def}[Embargoed Stationary-Bootstrap Romano--Wolf Stepdown]
+\label{proc:sb_stepdown}
+Given confirmatory window $S_{\mathrm{hold}}$ of length $n = n_{\mathrm{hold}} \ge 2$, shortlisted subset $M \subseteq \mathcal{H}_0$ ($|M| = m' \le m$), Bartlett lag $0 \le L_n < n$, expected block length $b_n > 1$ ($p_n = 1 / b_n$), bootstrap draws $B \ge 1$, and nominal FWER level $\alpha \in (0, 1)$:
+\begin{enumerate}[leftmargin=2.2em]
+  \item Compute $T_{n,j}$ ($j \in M$) via \eqref{eq:hac_tstat} on $S_{\mathrm{hold}}$ and sort $T_{n,(1)} \ge T_{n,(2)} \ge \dots \ge T_{n,(m')}$ (breaking exact ties by ascending index) with suffix sets $K_s := \{(s), \dots, (m')\}$ for $s = 1, \dots, m'$.
+  \item Using bootstrap randomness $\xi_{\mathrm{boot}} \perp (S_{\mathrm{tr}}, S_{\mathrm{hold}}, \xi_{\mathrm{tr}})$, draw $B$ independent circular stationary-bootstrap index paths $\{\tau_r^*(t)\}_{t=1}^n$ \citep{politis1994stationary}: $\tau_r^*(1) \sim \mathrm{Unif}(\{1, \dots, n\})$ and, for $t \ge 2$, $\tau_r^*(t) = (\tau_r^*(t - 1) \bmod n) + 1$ with probability $1 - p_n$ and $\mathrm{Unif}(\{1, \dots, n\})$ with probability $p_n$. Form $X_{t,j}^{*(r)} := X_{\tau_r^*(t), j}$, compute resample mean $\bar{X}_{n,j}^{*(r)}$, resample Bartlett HAC variance $\hat{\omega}_{n,j}^{*(r)2}$ with lag $L_n$, floored denominator $\hat{\omega}_{n,j,+}^{*(r)} := \sqrt{\max(\hat{\omega}_{n,j}^{*(r)2}, \tau_n^2)}$, and centered Studentized statistics
+  \begin{equation}
+  \label{eq:boot_studentized}
+    T_{n,j}^{*(r)} := \frac{\sqrt{n}\big(\bar{X}_{n,j}^{*(r)} - \bar{X}_{n,j}\big)}{\hat{\omega}_{n,j,+}^{*(r)}}, \qquad j \in M,\; r \in \{1, \dots, B\}.
+  \end{equation}
+  \item Following \citet{romano2005stepwise} and \citet{romano2016efficient}, set $M_n^{*(r)}(K_s) := \max_{j \in K_s} T_{n,j}^{*(r)}$, compute plus-one-rank monotone stepdown adjusted $p$-values
+  \begin{equation}
+  \label{eq:rw_adjusted_p}
+    \tilde{p}_{n,(s)}(M) := \frac{1 + \sum_{r=1}^B \ind\!\big\{M_n^{*(r)}(K_s) \ge T_{n,(s)}\big\}}{B + 1}, \qquad
+    p_{n,(s)}^{\mathrm{adj}}(M) := \max_{1 \le u \le s} \tilde{p}_{n,(u)}(M),
+  \end{equation}
+  and output the confirmatory rejection set $\mathcal{R}_{n, B}(M, S_{\mathrm{hold}}) := \{(s) \in M : p_{n,(s)}^{\mathrm{adj}}(M) \le \alpha\}$.
+\end{enumerate}
+\end{algorithm_def}
+
+\section{Theoretical Results}
+\label{sec:theory}
+
+\subsection{Exploration Budgets and Embargoed Generalization under \texorpdfstring{$\beta$}{beta}-Mixing}
+\label{sec:thm1}
+
+To situate our dependent exploration bounds accurately, recall that Proposition~1 of \citet{russo2020much} bounds selection bias over a finite candidate set whenever each centered empirical performance statistic is sub-Gaussian under its true joint law---without requiring independent observations; extending that variational Donsker--Varadhan argument to Polish hypothesis spaces yields $|\E[R(W_T) - \hat{R}_n(W_T)]| \le \sqrt{2 \sigma_{\mathrm{full}, n}^2 I(S; W_T)}$ whenever $\hat{R}_n(w) - R(w)$ admits a uniform full-sample sub-Gaussian parameter $\sigma_{\mathrm{full}, n}$ (for example, exact sample-mean variance $\sigma_{\bar{X},n}^2$ for linear functionals of a stationary Gaussian process). Two limitations motivate block disintegration: (i) plugging single-observation variance $\sigma_1^2 / n$ into the i.i.d.\ formula yields a misspecified bound $B_{\mathrm{iid}} = \sqrt{2(\sigma_1^2 / n)I(S; W_T)}$ that understates true post-selection bias asymptotically as $n \to \infty$ under Gaussian single-bit sign search whenever AR(1) persistence exceeds $\rho_{\mathrm{crit}} = \frac{\pi \log 2 - 1}{\pi \log 2 + 1} \approx 0.3706$ (Appendix Lemma~\ref{lem:gaussian_ar1_kl}); and (ii) for non-Gaussian dependent processes whose full-sample CGF does not admit a closed-form sub-Gaussian proxy (such as bounded or truncated mixing series), interleaved block coupling reduces global dependence to local block cumulants plus $\beta$-mixing decay, while avoiding exponential-moment claims for polynomial-tailed processes whose MGF diverges.
+
+\begin{lemma}[Joint Parity Block Coupling and Chain-Rule Mutual-Information Inequality]
+\label{lem:block_coupling_dpi}
+Let $S = (Z_1, \dots, Z_n)$ be strictly stationary on a Polish space $\mathcal{Z}$ with $\beta$-mixing coefficients $\{\beta(a)\}_{a \ge 1}$, and let $W_T \in \mathcal{H}$ be any random element on a Polish space $\mathcal{H}$ jointly distributed with $S$. There exists a common enlarged probability space $(\tilde{\Omega}, \tilde{\mathcal{F}}, \tilde{\Prob})$ supporting $(S, W_T)$ and two ghost block arrays $\tilde{B}^{(1)}, \tilde{B}^{(2)} \in (\mathcal{Z}^{a_n})^{\neff}$ such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $(S, W_T)$ retains its exact joint law $P_{S, W_T}$, and for each parity $\iota \in \{1, 2\}$, $\tilde{B}_1^{(\iota)}, \dots, \tilde{B}_{\neff}^{(\iota)}$ are mutually i.i.d.\ with marginal law $P_{B_1^{(\iota)}}$;
+  \item $\tilde{\Prob}(B^{(\iota)} \neq \tilde{B}^{(\iota)}) = \TV(P_{B^{(\iota)}}, P_{B_1^{(\iota)}}^{\otimes \neff}) \le (\neff - 1)\beta(a_n)$ for each $\iota \in \{1, 2\}$;
+  \item $W_T \to S \to B^{(\iota)} \to \tilde{B}^{(\iota)}$ is a Markov chain under $\tilde{\Prob}$ for each $\iota \in \{1, 2\}$, so $I(\tilde{B}^{(\iota)}; W_T) \le I(B^{(\iota)}; W_T) \le I(S; W_T)$, and across the two parities:
+  \begin{equation}
+  \label{eq:parity_mi_sum}
+    I\big(\tilde{B}^{(1)}; W_T\big) + I\big(\tilde{B}^{(2)}; W_T\big)
+    \le I\big(B^{(1)}; W_T\big) + I\big(B^{(2)}; W_T\big)
+    \le \min\!\Big\{2 I(S; W_T),\; I(S; W_T) + I\big(B^{(1)}; B^{(2)}\big)\Big\}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because consecutive blocks within $B^{(\iota)}$ are separated by $a_n$ steps, iterative independent-block coupling \citep{berbee1979random} and \citet[Lemma~4.1]{yu1994rates} yield $\TV(P_{B^{(\iota)}}, P_{B_1^{(\iota)}}^{\otimes \neff}) \le (\neff - 1)\beta(a_n)$. By Strassen's maximal total-variation coupling theorem on the Polish space $(\mathcal{Z}^{a_n})^{\neff}$ \citep{strassen1965existence} and Borel disintegration, there exist regular Markov kernels $Q_{\max}^{(\iota)}(d\tilde{b}^{(\iota)} \mid b^{(\iota)})$ ($\iota = 1, 2$) such that $P_{B^{(\iota)}}(db^{(\iota)})\,Q_{\max}^{(\iota)}(d\tilde{b}^{(\iota)} \mid b^{(\iota)})$ has second marginal $P_{B_1^{(\iota)}}^{\otimes \neff}$ and discrepancy probability $\TV(P_{B^{(\iota)}}, P_{B_1^{(\iota)}}^{\otimes \neff})$. Define the joint law on $\mathcal{Z}^n \times \mathcal{H} \times (\mathcal{Z}^{a_n})^{\neff} \times (\mathcal{Z}^{a_n})^{\neff}$ by
+\[
+  \tilde{\Prob}\big(ds, dw, d\tilde{b}^{(1)}, d\tilde{b}^{(2)}\big) := P_{S, W_T}(ds, dw)\,Q_{\max}^{(1)}\big(d\tilde{b}^{(1)} \mid \pi_1(s)\big)\,Q_{\max}^{(2)}\big(d\tilde{b}^{(2)} \mid \pi_2(s)\big),
+\]
+where $\pi_{\iota}(S) = B^{(\iota)}$. Marginalizing out $(\tilde{b}^{(1)}, \tilde{b}^{(2)})$ preserves $P_{S, W_T}$, while $\tilde{\Prob}(d\tilde{b}^{(\iota)} \mid S, W_T) = Q_{\max}^{(\iota)}(d\tilde{b}^{(\iota)} \mid B^{(\iota)})$ establishes claims~(i), (ii), and the Markov chains $W_T \to S \to B^{(\iota)} \to \tilde{B}^{(\iota)}$ ($\iota = 1, 2$), giving $I(\tilde{B}^{(\iota)}; W_T) \le I(B^{(\iota)}; W_T) \le I(S; W_T)$ by the Data Processing Inequality.
+
+For the second inequality in \eqref{eq:parity_mi_sum}, if $I(S; W_T) = \infty$ or $I(B^{(1)}; B^{(2)}) = \infty$, the bound $\min\{2 I(S; W_T),\, I(S; W_T) + I(B^{(1)}; B^{(2)})\} = 2 I(S; W_T)$ holds immediately from $I(B^{(\iota)}; W_T) \le I(S; W_T)$. When both $I(S; W_T) < \infty$ and $I(B^{(1)}; B^{(2)}) < \infty$, all entropic terms are finite and satisfy the additive chain-rule identity
+\[
+  I\big(B^{(1)}; W_T\big) + I\big(B^{(2)}; W_T\big) + I\big(B^{(1)}; B^{(2)} \mid W_T\big)
+  = I\big(B^{(1)}, B^{(2)}; W_T\big) + I\big(B^{(1)}; B^{(2)}\big).
+\]
+Since $I(B^{(1)}; B^{(2)} \mid W_T) \ge 0$ and $I(B^{(1)}, B^{(2)}; W_T) \le I(S; W_T)$ by coordinate projection, $I(B^{(1)}; W_T) + I(B^{(2)}; W_T) \le I(S; W_T) + I(B^{(1)}; B^{(2)})$, proving \eqref{eq:parity_mi_sum}.
+\end{proof}
+
+\begin{theorem}[Sub-Gaussian and Sub-Gamma Information-Theoretic Generalization Bounds under $\beta$-Mixing]
+\label{thm:dependent_mi_bound}
+Let $S = (Z_1, \dots, Z_n)$ be a strictly stationary $\beta$-mixing sequence satisfying Assumption~\ref{assump:block_tails} for block length $a_n \in \{1, \dots, \lfloor n/2 \rfloor\}$ with $\neff = \lfloor n / (2 a_n) \rfloor$ and remainder $r_n = n - 2\neff a_n$. Let $W_T = \mathcal{A}_T(S, \xi) \in \mathcal{H}$ satisfy $I(S; W_T) < \infty$, define $I_{\mathrm{par}}(S; W_T) := \min\{2 I(S; W_T),\, I(S; W_T) + I(B^{(1)}; B^{(2)})\}$, and set
+\begin{equation}
+\label{eq:mixing_rem}
+  \Delta_{\mathrm{mix}}(\neff, a_n) := \frac{2\neff a_n}{n}\cdot 2 M_{p,a} \Big(\min\!\big\{1,\, (\neff - 1)\beta(a_n)\big\}\Big)^{1 - 1/p} + \frac{r_n}{n} M_{\mathrm{rem}},
+\end{equation}
+with $1 - 1/\infty := 1$ when $p = \infty$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Under Assumption~\ref{assump:block_tails}(A) ($\sigma_{\mathrm{blk}}$-sub-Gaussian blocks),
+  \begin{equation}
+  \label{eq:thm1_sg}
+    \big|\E\big[R(W_T) - \hat{R}_n(W_T)\big]\big|
+    \le \frac{2 \neff a_n}{n}\sqrt{\frac{\sigma_{\mathrm{blk}}^2 I_{\mathrm{par}}(S; W_T)}{\neff}} + \Delta_{\mathrm{mix}}(\neff, a_n)
+    \le \sqrt{\frac{2 \sigma_{\mathrm{blk}}^2 I(S; W_T)}{\neff}} + \Delta_{\mathrm{mix}}(\neff, a_n).
+  \end{equation}
+  Under serial independence ($\beta(1) = 0$) with $a_n = 1$ and even sample size $n = 2\neff$, $B^{(1)} \perp B^{(2)}$ gives $I(B^{(1)}; B^{(2)}) = 0$, $I_{\mathrm{par}}(S; W_T) = I(S; W_T)$, and $\Delta_{\mathrm{mix}} = 0$, so the middle bound in \eqref{eq:thm1_sg} equals $\sqrt{2 \sigma_1^2 I(S; W_T) / n}$, recovering the exact even-sample i.i.d.\ constant of \citet{xu2017information} and \citet{russo2020much} without a $\sqrt{2}$ parity factor.
+
+  \item Under Assumption~\ref{assump:block_tails}(B) ($(\nu_{\mathrm{blk}}, c_{\mathrm{blk}})$-sub-Gamma blocks),
+  \begin{equation}
+  \label{eq:thm1_sgamma}
+  \begin{aligned}
+    \big|\E\big[R(W_T) - \hat{R}_n(W_T)\big]\big|
+    &\le \frac{2\neff a_n}{n}\!\left(\sqrt{\frac{\nu_{\mathrm{blk}} I_{\mathrm{par}}(S; W_T)}{\neff}} + \frac{c_{\mathrm{blk}} I_{\mathrm{par}}(S; W_T)}{2 \neff}\right) + \Delta_{\mathrm{mix}}(\neff, a_n) \\
+    &\le \sqrt{\frac{2 \nu_{\mathrm{blk}} I(S; W_T)}{\neff}} + \frac{c_{\mathrm{blk}} I(S; W_T)}{\neff} + \Delta_{\mathrm{mix}}(\neff, a_n).
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Decomposing $\hat{R}_n(W_T) - R(W_T) = \frac{\neff a_n}{n}\sum_{\iota=1}^2(\hat{R}_n^{(\iota)}(W_T) - R(W_T)) + \frac{1}{n}\sum_{t \in R_0}(\ell(W_T, Z_t) - R(W_T))$ bounds the incomplete tail expectation by $\frac{r_n}{n}\|G_1\|_{L_1} \le \frac{r_n}{n}M_{\mathrm{rem}}$. On the coupled space of Lemma~\ref{lem:block_coupling_dpi}, define $\tilde{R}_n^{(\iota)}(w) := \neff^{-1}\sum_{k=1}^{\neff}\ell_{\mathrm{blk}}(w, \tilde{B}_k^{(\iota)})$. Because $\hat{R}_n^{(\iota)}(W_T) = \tilde{R}_n^{(\iota)}(W_T)$ on $\{B^{(\iota)} = \tilde{B}^{(\iota)}\}$ and $\|\hat{R}_n^{(\iota)}(W_T) - R(W_T)\|_{L_p} \le M_{p,a}$, Hölder's inequality and Lemma~\ref{lem:block_coupling_dpi}(ii) yield $|\E[\hat{R}_n^{(\iota)}(W_T) - \tilde{R}_n^{(\iota)}(W_T)]| \le 2 M_{p,a}(\min\{1, (\neff - 1)\beta(a_n)\})^{1 - 1/p}$.
+
+Set $I_{\iota} := I(\tilde{B}^{(\iota)}; W_T)$. If $I_{\iota} = 0$, $\tilde{B}^{(\iota)} \perp W_T$ and $\E[\tilde{R}_n^{(\iota)}(W_T) - R(W_T)] = 0$. For $I_{\iota} > 0$, \citet{donsker1975asymptotic} duality on $P_{\tilde{B}^{(\iota)}, W_T}$ relative to $P_{\tilde{B}^{(\iota)}} \otimes P_{W_T}$, CGF tensorization across the $\neff$ i.i.d.\ ghost blocks, and Appendix Lemma~\ref{lem:legendre_duals} yield $|\E[\tilde{R}_n^{(\iota)}(W_T) - R(W_T)]| \le \sqrt{2\sigma_{\mathrm{blk}}^2 I_{\iota}/\neff}$ under Assumption~\ref{assump:block_tails}(A), and $\sqrt{2\nu_{\mathrm{blk}} I_{\iota}/\neff} + c_{\mathrm{blk}} I_{\iota}/\neff$ under Assumption~\ref{assump:block_tails}(B). Averaging parities $\iota \in \{1, 2\}$, applying Cauchy--Schwarz $\frac{1}{2}(\sqrt{2 I_1} + \sqrt{2 I_2}) \le \sqrt{I_1 + I_2}$, and invoking \eqref{eq:parity_mi_sum} proves \eqref{eq:thm1_sg} and \eqref{eq:thm1_sgamma}.
+\end{proof}
+
+Individual-block tightening \citep{bu2020tightening} applies directly by noting $\sum_{k=1}^{\neff} I(\tilde{B}_k^{(\iota)}; W_T) \le I(\tilde{B}^{(\iota)}; W_T)$ from mutual independence of the ghost blocks, complementing mixing PAC-Bayes and online-to-PAC bounds \citep{ralaivola2010chromatic,abeles2025generalization,kavian2026markovian}.
+
+\begin{remark}[Mixing-Remainder Decay under Geometric $\beta$-Mixing]
+\label{rem:lrv_scaling}
+Suppose $\beta(a) \le C_0 e^{-\eta a}$ ($\eta > 0$), $p \in (2, \infty]$ (with $\frac{p}{p-1} := 1$ at $p = \infty$), $M_{p,a} \le M_p < \infty$, and $\sigma_{\mathrm{blk}}^2 \le \sigma_{\mathrm{LR}}^2 / a_n$. Taking $a_n = \lceil C \log n \rceil$ gives $((\neff - 1)\beta(a_n))^{1 - 1/p} = \mathcal{O}(n^{(1 - \eta C)(p - 1)/p}(\log n)^{-(p-1)/p})$ and $(r_n / n)M_{\mathrm{rem}} = \mathcal{O}(n^{-1}\log n)$. Whenever
+\begin{equation}
+\label{eq:exact_mixing_exponent}
+  \eta C > 1 + \frac{p}{2(p - 1)} \qquad (p > 2),
+\end{equation}
+(and even at equality via the logarithmic factor), $\Delta_{\mathrm{mix}}(\neff, a_n) = o(n^{-1/2})$, which is asymptotically smaller than the leading statistical term whenever $I(S; W_T)$ is bounded away from zero, while $\sigma_{\mathrm{blk}}^2 / \neff \le \frac{2\sigma_{\mathrm{LR}}^2}{n}(1 + o(1))$ cancels $a_n$ out of the leading scale.
+\end{remark}
+
+\begin{proposition}[Constructive Sample-Complexity Lower Bound and Normalized Ensemble Scaling]
+\label{prop:adaptive_lower_and_ensemble}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{(Constructive Linear-in-$T$ Lower Bound for Sign-Alignment Search.)} Let $Z_{t} = (Z_{t,1}, \dots, Z_{t,T})^{\top} \in \R^T$ comprise $T \ge 1$ mutually independent stationary zero-mean Gaussian coordinate processes, each with sample-mean variance $\sigma_{\bar{X},n}^2 := \Var(n^{-1}\sum_{t=1}^n Z_{t,j}) > 0$. Consider the $T$-round adaptive sign-alignment kernel querying $\bar{Z}_{n,t} := n^{-1}\sum_{i=1}^n Z_{i,t}$ at round $t \in \{1, \dots, T\}$, recording $u_t = \mathrm{sign}(\bar{Z}_{n,t}) \in \{-1, +1\}$ ($I(S; W_T) = T\log 2$), and outputting the unit-Euclidean-norm linear loss $\ell(W_T, z) := -T^{-1/2}\sum_{t=1}^T u_t z_t$ ($R(W_T) = 0$ and $\Var(\hat{R}_n(w)) = \sigma_{\bar{X},n}^2$ for all $\|w\|_2 = 1$). Then
+  \begin{equation}
+  \label{eq:constructive_lower_bd}
+    \E\big[R(W_T) - \hat{R}_n(W_T)\big] = \sqrt{\frac{2}{\pi}\, T}\,\sigma_{\bar{X},n}.
+  \end{equation}
+  Hence achieving expected terminal composite bias $\E[R(W_T) - \hat{R}_n(W_T)] \le \varepsilon$ ($\varepsilon > 0$) whenever $\sigma_{\bar{X},n}^2 \ge c_0 \sigma_{\mathrm{LR}}^2 / n$ ($c_0 > 0$) requires
+  \begin{equation}
+  \label{eq:linear_T_sample_complexity}
+    n \ge \frac{2 c_0}{\pi}\frac{\sigma_{\mathrm{LR}}^2 T}{\varepsilon^2}.
+  \end{equation}
+  By contrast, regularized query-release mechanisms on i.i.d.\ samples bound per-query estimation error across $T$ adaptive linear queries using $n = \tilde{\mathcal{O}}(\sqrt{T}/\varepsilon^2)$ observations up to polylogarithmic factors \citep{dwork2015preserving,bassily2016algorithmic,bassily2018learners,kontorovich2022adaptive}.
+
+  \item \emph{(Normalized Ensemble Generalization under Marginal vs.\ Conditional Budgets.)} Under Assumption~\ref{assump:block_tails}(A), consider the normalized ensemble loss $\bar{\ell}_T(W_{1:T}, z) := \frac{1}{T}\sum_{t=1}^T \ell(W_t, z)$ with risks $R(\bar{F}_T)$ and $\hat{R}_n(\bar{F}_T)$. If each round satisfies a \emph{marginal} budget $I(S; W_t) \le \kappa$ ($1 \le t \le T$), then $|\E[R(\bar{F}_T) - \hat{R}_n(\bar{F}_T)]| \le \sqrt{2\sigma_{\mathrm{blk}}^2 \kappa / \neff} + \Delta_{\mathrm{mix}}(\neff, a_n)$. If instead only \emph{conditional} per-round leakage is bounded, $I(S; W_t \mid W_{0:t-1}) \le \kappa$ ($1 \le t \le T$, $W_0 \perp S$), then
+  \begin{equation}
+  \label{eq:chain_rule_ensemble}
+    \big|\E\big[R(\bar{F}_T) - \hat{R}_n(\bar{F}_T)\big]\big|
+    \le \frac{2}{3}\left(1 + \frac{3}{4 T}\right)\sqrt{\frac{2 \sigma_{\mathrm{blk}}^2 \kappa T}{\neff}} + \Delta_{\mathrm{mix}}(\neff, a_n).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In part~(a), $R(W_T) - \hat{R}_n(W_T) = T^{-1/2}\sum_{t=1}^T |\bar{Z}_{n,t}|$ with $\E[|\bar{Z}_{n,t}|] = \sqrt{2/\pi}\,\sigma_{\bar{X},n}$, yielding \eqref{eq:constructive_lower_bd} and \eqref{eq:linear_T_sample_complexity}. In part~(b), $R(\bar{F}_T) - \hat{R}_n(\bar{F}_T) = T^{-1}\sum_{t=1}^T (R(W_t) - \hat{R}_n(W_t))$; the marginal bound follows immediately from \eqref{eq:thm1_sg}. Under the conditional budget with $I(S; W_0) = 0$, the chain rule gives $I(S; W_t) \le I(S; W_{0:t}) = \sum_{r=1}^t I(S; W_r \mid W_{0:r-1}) \le \kappa t$. By concavity of $x \mapsto \sqrt{x}$ on $[0, \infty)$, $\frac{1}{2}(\sqrt{t - 1} + \sqrt{t}) \le \int_{t-1}^t \sqrt{x}\,dx$ for all $t \ge 1$; summing over $1 \le t \le T$ gives $(\sum_{t=1}^T \sqrt{t}) - \frac{1}{2}\sqrt{T} \le \frac{2}{3}T^{3/2}$, so $\frac{1}{T}\sum_{t=1}^T \sqrt{t} \le \frac{2}{3}\sqrt{T}(1 + \frac{3}{4T})$, proving \eqref{eq:chain_rule_ensemble}.
+\end{proof}
+
+\begin{proposition}[General Signed-Weight Prefix Optimism, Simultaneous High-Dimensional Sharpness, Timing Separation, and MSE Bound]
+\label{prop:signed_prefix_sharpness}
+Fix a deterministic horizon $T \ge 1$, deterministic signed weights $(a_1, \dots, a_T) \in \R^T$, and non-negative conditional index budgets $(\kappa_1, \dots, \kappa_T) \in [0, \infty)^T$ with cumulative prefix budgets $K_t := \sum_{s=1}^t \kappa_s$ ($\kappa_1 = 0$ when $W_1 \perp S$). Let $G: \mathcal{S} \times \mathcal{W} \to \R$ be centered and uniformly $v$-sub-Gaussian ($v > 0$) for every fixed $w \in \mathcal{W}$, i.e., $\E[G(S, w)] = 0$ and $\log\E[e^{\lambda G(S, w)}] \le \frac{1}{2}\lambda^2 v^2$ for all $\lambda \in \R$. For any index sequence $(W_1, \dots, W_T)$ satisfying $I(S; W_t \mid W_{<t}) \le \kappa_t$ ($1 \le t \le T$, with $W_{<1} := \emptyset$), set $A := \sum_{t=1}^T a_t G(S, W_t)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{(Signed-Weight Prefix Bound and Simultaneous High-Dimensional Sharpness.)} The additive gap satisfies
+  \begin{equation}
+  \label{eq:signed_prefix_r1}\tag{R1}
+    \big|\E[A]\big| \le v \sum_{t=1}^T |a_t|\sqrt{2 K_t}.
+  \end{equation}
+  Moreover, \eqref{eq:signed_prefix_r1} is simultaneously sharp across all $t \in \{1, \dots, T\}$: for each block dimension $d \ge 1$, there exist $S_d = (X_0, X_1, \dots, X_T) \sim \mathcal{N}(0, I_{(T+1)d})$, unit-sphere gap $G_d(S_d, w) = v\sum_{s=0}^T \langle w_s, X_s\rangle$ ($\|w\|_2 = 1$), and normalized prefix indices $(W_{d,1}, \dots, W_{d,T})$ carrying \emph{no} response-history tags such that $I(S_d; W_{d,t} \mid W_{d,<t}) \le \kappa_t$ for all $1 \le t \le T$ and $\lim_{d \to \infty}\E[\sum_{t=1}^T a_t G_d(S_d, W_{d,t})] = v\sum_{t=1}^T |a_t|\sqrt{2 K_t}$.
+
+  \item \emph{(Timing-Separation Corollary.)} Let $T \ge 3$, $a_t \equiv 1$, $\kappa_1 = 0$, and fix total information budget $\sum_{t=2}^T \kappa_t = \kappa > 0$. Spending $\kappa$ at round~$2$ ($\kappa_2 = \kappa, \kappa_3 = \dots = \kappa_T = 0$) yields sharp worst-case expected aggregate optimism $v(T - 1)\sqrt{2\kappa}$, whereas spending $\kappa$ at round~$T$ ($\kappa_2 = \dots = \kappa_{T-1} = 0, \kappa_T = \kappa$) yields $v\sqrt{2\kappa}$---an exact $(T - 1) : 1$ ratio despite identical terminal budget $K_T = \kappa$ and identical terminal supremum $v\sqrt{2\kappa}$.
+
+  \item \emph{(Separate Second-Moment / MSE Bound.)} Unlike squared bias $(\E[A])^2$, the second moment satisfies
+  \begin{equation}
+  \label{eq:signed_prefix_mse_r2}\tag{R2}
+    \E\big[A^2\big] \le 4 v^2 \!\left(\sum_{t=1}^T |a_t|\sqrt{K_t + \frac{1}{2}\log 2}\right)^2.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a).} By the mutual-information chain rule, $I(S; W_t) \le I(S; W_{1:t}) = \sum_{s=1}^t I(S; W_s \mid W_{<s}) \le K_t$, so variational sub-Gaussian duality \citep[Proposition~1]{russo2020much} gives $|\E[G(S, W_t)]| \le v\sqrt{2 K_t}$, yielding \eqref{eq:signed_prefix_r1} via the triangle inequality. For simultaneous sharpness, let $X_0, X_1, \dots, X_T \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$ and $N_1, \dots, N_T \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$ independently, set $\rho_s := \sqrt{1 - e^{-2\kappa_s / d}} \in [0, 1)$, and observe $Y_s := \rho_s X_s + \sqrt{1 - \rho_s^2}\,N_s \sim \mathcal{N}(0, I_d)$ with unit direction $U_s := Y_s / \|Y_s\|_2$ ($1 \le s \le T$; compare classical successive Gaussian refinement in \citealp{equitz1991successive}). Set $\sigma_t := +1$ if $a_t \ge 0$ and $-1$ if $a_t < 0$, and $q_t := \sum_{s=1}^t \rho_s^2$. When $q_t = 0$, define $W_{d,t} := (e_1, 0, \dots, 0)$ on auxiliary block $X_0$; when $q_t > 0$, place $w_{t,s} := \sigma_t \rho_s U_s / \sqrt{q_t}$ on blocks $1 \le s \le t$ and $0$ on blocks $0$ and $s > t$ ($\|W_{d,t}\|_2 = 1$). Because $(\sigma_{t-1}, \rho_1, \dots, \rho_{t-1}, q_{t-1})$ are deterministic constants, $(\rho_1 U_1, \dots, \rho_{t-1} U_{t-1})$ is recovered deterministically from $W_{d,t-1}$ whenever $q_{t-1} > 0$ (and vanishes identically when $q_{t-1} = 0$) without response-history tags; hence given $W_{d,<t}$, $W_{d,t}$ depends only on $\rho_t U_t$, which is independent of $(S_{d,\neq t}, W_{d,<t})$. Thus $I(S_d; W_{d,t} \mid W_{d,<t}) \le I(X_t; \rho_t U_t) \le I(X_t; Y_t) = -\frac{d}{2}\log(1 - \rho_t^2) = \kappa_t$. Since $\E[X_s \mid Y_s] = \rho_s Y_s$, $\E[\langle U_s, X_s\rangle] = \rho_s\E[\|Y_s\|_2] = \rho_s\mu_d$ with $\mu_d := \E[\chi_d] = \sqrt{2}\,\Gamma(\frac{d+1}{2})/\Gamma(\frac{d}{2})$. For every $t$ with $K_t > 0$, $\E[G_d(S_d, W_{d,t})] = \sigma_t v(\mu_d/\sqrt{d})\sqrt{d\sum_{s=1}^t (1 - e^{-2\kappa_s/d})} \to \sigma_t v\sqrt{2 K_t}$ as $d \to \infty$ since $\mu_d/\sqrt{d} \to 1$ and $d(1 - e^{-2\kappa_s/d}) \to 2\kappa_s$, while $\E[G_d(S_d, W_{d,t})] = 0$ when $K_t = 0$; summing $a_t\E[G_d(S_d, W_{d,t})]$ yields $v\sum_{t=1}^T |a_t|\sqrt{2 K_t}$.
+
+\emph{Part~(b).} Under $(0, \kappa, 0, \dots, 0)$, $(K_1, K_2, \dots, K_T) = (0, \kappa, \dots, \kappa)$, so Part~(a) gives sharp supremum $v(T - 1)\sqrt{2\kappa}$; under $(0, \dots, 0, \kappa)$, $(K_1, \dots, K_{T-1}, K_T) = (0, \dots, 0, \kappa)$, giving sharp supremum $v\sqrt{2\kappa}$.
+
+\emph{Part~(c).} For any fixed $w \in \mathcal{W}$ and $\eta := (4 v^2)^{-1}$, the Gaussian integral identity $e^{z^2/(4 v^2)} = (2\pi)^{-1/2}\int_{-\infty}^{\infty} e^{(\xi/(\sqrt{2}v))z - \xi^2/2}\,d\xi$ combined with Tonelli's theorem gives
+\[
+  \E\big[e^{\eta G(S, w)^2}\big]
+  \le \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty} e^{\xi^2/4 - \xi^2/2}\,d\xi = \sqrt{2}.
+\]
+Applying Donsker--Varadhan variational duality to $\eta G(S, W_t)^2$ \citep[Proposition~2]{russo2020much} yields $\eta\E[G(S, W_t)^2] \le I(S; W_t) + \log\sqrt{2} \le K_t + \frac{1}{2}\log 2$, so $\|G(S, W_t)\|_{L_2} \le 2 v\sqrt{K_t + \frac{1}{2}\log 2}$. Minkowski's $L_2$ triangle inequality $\|A\|_{L_2} \le \sum_{t=1}^T |a_t|\,\|G(S, W_t)\|_{L_2}$ proves \eqref{eq:signed_prefix_mse_r2}.
+\end{proof}
+
+\begin{remark}[Scalar Sign-Reuse Witness and Protocol-Level Non-Equivalence of History Erasure]
+\label{rem:sign_reuse_history_erasure}
+Two structural distinctions govern conditional index budgets $I(S; W_t \mid W_{<t}) \le \kappa_t$. First, in the odd/even scalar Gaussian coordinate-and-prefix-sign witness of \citet[Section~3.3, Example~8]{wang2016minimax} over $m$ independent coordinates $\bar{Z}_{n,j} \sim \mathcal{N}(0, 1/n)$ ($T = 2m$, $v = n^{-1/2}$), odd rounds $2j - 1$ query fixed basis vectors $W_{2j-1} = e_j$ (observing continuous response $Y_{2j-1} = \bar{Z}_{n,j}$) and even rounds $2j$ query normalized prefix signs $W_{2j} = j^{-1/2}\sum_{r=1}^j \mathrm{sign}(\bar{Z}_{n,r})\,e_r$. This yields $\E[A] = \sqrt{2/(\pi n)}\sum_{j=1}^m \sqrt{j}$ ($17.346958$ at $n = 252, m = 64$); here the \emph{index} sequence satisfies $I(S; W_{2j-1} \mid W_{<2j-1}) = 0$ and $I(S; W_{2j} \mid W_{<2j}) = \log 2$, whereas the continuous scalar response transcript $(Y_1, Y_3, \dots)$ has \emph{infinite} mutual information with $S$. Second, erasing continuous history tags from an adaptive transcript can strictly \emph{increase} conditional index mutual information by removing conditioning information. Let $X = A + B + C \sim \mathcal{N}(0, 1)$ with independent centered Gaussians $A \sim \mathcal{N}(0, a)$, $B \sim \mathcal{N}(0, \varepsilon)$, and $C \sim \mathcal{N}(0, 1 - a - \varepsilon)$ ($0 < a < 1$, $0 < \varepsilon < 1 - a$). Under tagged history $(A, B)$, the stage-2 increment is $k_{\mathrm{hist}} := I(X; B \mid A) = \frac{1}{2}\log\frac{1 - a}{1 - a - \varepsilon} = \frac{\varepsilon}{2(1 - a)} + \mathcal{O}(\varepsilon^2)$. Erasing history tags to $W_1 = \mathrm{sign}(A)$ and $W_2 = \mathrm{sign}(A + B)$ with $U = \mathrm{sign}(X)$, symmetry and data processing yield
+\[
+  I(X; W_2 \mid W_1) \ge I(U; W_2 \mid W_1) \ge q\,\KL\!\big(\mathrm{Bern}(r)\,\|\,\mathrm{Bern}(p)\big) = \Omega\big(\sqrt{\varepsilon}\big) \gg k_{\mathrm{hist}} \qquad (\varepsilon \downarrow 0),
+\]
+where $q := \Prob(W_2 = -1 \mid W_1 = +1) = \frac{1}{\pi}\arctan\sqrt{\varepsilon / a} = \Theta(\sqrt{\varepsilon})$, $p := \Prob(U = +1 \mid W_1 = +1) = \frac{1}{2} + \frac{1}{\pi}\arcsin\sqrt{a} > \frac{1}{2}$, and $r := \Prob(U = +1 \mid W_1 = +1, W_2 = -1) < \frac{1}{2} < p$ (at $a = 1/2, \varepsilon = 10^{-6}$, $k_{\mathrm{hist}} \approx 1.000001 \times 10^{-6}$, whereas $q\,\KL(\mathrm{Bern}(r)\,\|\,\mathrm{Bern}(p)) \approx 6.4926 \times 10^{-5}$ and the exact three-sign CMI is $I(U; W_2 \mid W_1) \approx 6.4960 \times 10^{-5} > 64\,k_{\mathrm{hist}}$). Consequently, direction-only sharpness constructions require explicit non-tagging proofs as given in Proposition~\ref{prop:signed_prefix_sharpness}(a).
+\end{remark}
+
+\begin{proposition}[Embargoed Holdout Generalization under Sparse Thresholded Feedback]
+\label{prop:sparse_holdout_embargo}
+Consider the partition \eqref{eq:three_way_split} with embargo gap $g \ge 1$, holdout block length $a_n \in \{1, \dots, \lfloor n_{\mathrm{hold}}/2\rfloor\}$, $\neff^{\mathrm{hold}} := \lfloor n_{\mathrm{hold}} / (2 a_n)\rfloor$, and $r_n^{\mathrm{hold}} := n_{\mathrm{hold}} - 2\neff^{\mathrm{hold}} a_n$. Suppose an adaptive algorithm interacts arbitrarily with $S_{\mathrm{tr}}$ across $T$ rounds while querying $S_{\mathrm{hold}}$ solely through a $q$-state extension ($q \ge 1$) of the sparse thresholded validation gate \texttt{SparseValidate} \citep[Section~4.2]{dwork2015generalization} that outputs $0$ below threshold, emits one of $q$ quantized states upon trigger, and halts holdout feedback after at most $B_0 \ge 0$ triggers ($B_0 = 0$ denoting single-touch holdout isolation). Let $\mathcal{T}_{T, B_0, q}$ denote the admissible padded transcript universe of cardinality $N(T, B_0, q) := |\mathcal{T}_{T, B_0, q}| = \sum_{j=0}^{\min(B_0, T)} \binom{T}{j} q^j \le (q T + 1)^{B_0}$ (which upper-bounds the reachable transcript set). Under Assumption~\ref{assump:block_tails}(A),
+\begin{equation}
+\label{eq:embargoed_sparse_holdout}
+  \big|\E\big[R(W_T) - \hat{R}_{n_{\mathrm{hold}}}(W_T; S_{\mathrm{hold}})\big]\big|
+  \le \sqrt{\frac{2 \sigma_{\mathrm{blk}}^2 \log N(T, B_0, q)}{\neff^{\mathrm{hold}}}} + \Delta_{\mathrm{mix}}\big(\neff^{\mathrm{hold}}, a_n\big) + 2 M_{p,a}\big(\beta(g + 1)\big)^{1 - 1/p},
+\end{equation}
+where $\beta(g + 1) \le \beta(g)$ and $\log N(T, 0, q) = 0$.
+\end{proposition}
+
+\begin{proof}
+Separate the incomplete holdout tail $R_0^{\mathrm{hold}}$ of length $r_n^{\mathrm{hold}}$ \emph{before} coupling across the embargo buffer:
+\[
+  \hat{R}_{n_{\mathrm{hold}}}(W_T; S_{\mathrm{hold}}) - R(W_T)
+  = \frac{\neff^{\mathrm{hold}} a_n}{n_{\mathrm{hold}}}\sum_{\iota=1}^2 \big(\hat{R}_{\mathrm{hold}}^{(\iota)}(W_T; S_{\mathrm{hold}}) - R(W_T)\big)
+  + \frac{1}{n_{\mathrm{hold}}}\sum_{t \in R_0^{\mathrm{hold}}}\big(\ell(W_T, Z_t) - R(W_T)\big).
+\]
+By Assumption~\ref{assump:block_tails} and strict stationarity, the second term has expected magnitude at most $\frac{r_n^{\mathrm{hold}}}{n_{\mathrm{hold}}}\|G_1\|_{L_1} \le \frac{r_n^{\mathrm{hold}}}{n_{\mathrm{hold}}} M_{\mathrm{rem}}$. Next, because $S_{\mathrm{tr}} \in \mathcal{F}_1^{n_{\mathrm{tr}}}$ and $S_{\mathrm{hold}} \in \mathcal{F}_{n_{\mathrm{tr}}+g+1}^{n_{\mathrm{tr}}+g+n_{\mathrm{hold}}}$ have time-index separation $g + 1$ on a Polish space, Berbee's coupling lemma \citep{berbee1979random,strassen1965existence} constructs $\tilde{S}_{\mathrm{hold}} \stackrel{d}{=} S_{\mathrm{hold}}$ independent of $(S_{\mathrm{tr}}, \xi)$ with $\tilde{\Prob}(S_{\mathrm{hold}} \neq \tilde{S}_{\mathrm{hold}}) \le \beta(g + 1) \le \beta(g)$. Because each complete-block parity average $\hat{R}_{\mathrm{hold}}^{(\iota)}(w; S_{\mathrm{hold}}) - R(w)$ is dominated in $L_p$ by the block envelope $M_{p,a}$, replacing $(S_{\mathrm{tr}}, S_{\mathrm{hold}})$ by $(S_{\mathrm{tr}}, \tilde{S}_{\mathrm{hold}})$ changes the complete-block portion by at most $\frac{2\neff^{\mathrm{hold}} a_n}{n_{\mathrm{hold}}}\,2 M_{p,a}(\beta(g + 1))^{1 - 1/p} \le 2 M_{p,a}(\beta(g + 1))^{1 - 1/p}$ via Hölder's inequality. Under $\tilde{S}_{\mathrm{hold}} \perp (S_{\mathrm{tr}}, \xi)$, conditional on $(S_{\mathrm{tr}}, \xi)$, $\tilde{W}_T$ is determined by $\tilde{\Pi}_T \in \mathcal{T}_{T, B_0, q}$, so $I(\tilde{S}_{\mathrm{hold}}; \tilde{W}_T) \le H(\tilde{\Pi}_T) \le \log N(T, B_0, q)$ where $N(T, B_0, q) \le \sum_{j=0}^{B_0}\binom{B_0}{j}(qT)^j = (qT + 1)^{B_0}$. Bounding the complete-block parities on $\tilde{S}_{\mathrm{hold}}$ as in Theorem~\ref{thm:dependent_mi_bound}(i) and combining the single $\frac{r_n^{\mathrm{hold}}}{n_{\mathrm{hold}}}M_{\mathrm{rem}}$ remainder yields \eqref{eq:embargoed_sparse_holdout}.
+\end{proof}
+
+\begin{remark}[Why Risk Transfer Uses Total-Variation Coupling Rather than Lagged Mutual Information]
+\label{rem:tv_vs_cmi_refresh}
+Small $\beta$-mixing distance across embargo gap $g$ does not imply finite lagged mutual information on continuous state spaces. Consider the stationary uniform-refresh Markov chain on $[0, 1]$ with $Z_0 \sim \mathrm{Unif}([0, 1])$ that copies $Z_t = Z_{t-1}$ with probability $r \in (0, 1)$ and draws $Z_t \sim \mathrm{Unif}([0, 1])$ independently with probability $1 - r$. Across lag $g \ge 1$, $\beta(g) = r^g \to 0$ decays exponentially, yet $P_{Z_t, Z_{t+g}}$ places mass $r^g > 0$ on the diagonal $\{(z, z) : z \in [0, 1]\}$ where $(P_{Z_t} \otimes P_{Z_{t+g}})(\{(z, z)\}) = 0$, rendering $I(Z_t; Z_{t+g}) = +\infty$ for every $g \ge 1$. Proposition~\ref{prop:sparse_holdout_embargo} avoids any TV-to-CMI bound by transferring risk expectations directly to $\tilde{S}_{\mathrm{hold}} \perp (S_{\mathrm{tr}}, \xi)$ via Strassen--Berbee coupling and H\"older's inequality before bounding $I(\tilde{S}_{\mathrm{hold}}; \tilde{W}_T)$ on the decoupled law.
+\end{remark}
+
+\subsection{Stationary-Bootstrap Stepdown and End-to-End Post-Search FWER}
+\label{sec:thm2}
+
+We begin the confirmatory analysis by contrasting circular stationary-bootstrap centering \citep{politis1994stationary} against non-circular moving-block centering \citep{kunsch1989jackknife,liu1992moving}.
+
+\begin{proposition}[Circular Centering Unbiasedness vs.\ Non-Circular Moving-Block Boundary Deficit]
+\label{prop:circular_centering}
+Let $\{X_{t,j}\}_{1 \le t \le n,\, j \in M}$ be any finite sample array with sample mean $\bar{X}_{n,j} = n^{-1}\sum_{i=1}^n X_{i,j}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{(Circular Stationary Bootstrap.)} Under the circular stationary-bootstrap Markov chain $\{\tau^*(t)\}_{t=1}^n$ of Procedure~\ref{proc:sb_stepdown}(2), $\Prob^*(\tau^*(t) = i) = 1/n$ for all $t, i \in \{1, \dots, n\}$, and
+  \begin{equation}
+  \label{eq:sb_exact_unbiased}
+    \E^*\big[\bar{X}_{n,j}^*\big] = \bar{X}_{n,j} \qquad \text{for every } n \ge 1, \; p_n \in (0, 1), \; j \in M.
+  \end{equation}
+
+  \item \emph{(Non-Circular Moving-Block Bootstrap Boundary Identity.)} Fix block length $b_n \in \{2, \dots, \lfloor n/2 \rfloor\}$ and draw $k_n \ge 1$ complete blocks uniformly with replacement from the $N_{b_n} := n - b_n + 1$ non-circular contiguous blocks $B_s = (X_s, \dots, X_{s + b_n - 1})$ ($1 \le s \le N_{b_n}$), forming the equally weighted block average $\bar{X}_{n,j}^{*,\mathrm{MBB}} := (k_n b_n)^{-1}\sum_{u=1}^{k_n}\sum_{v=0}^{b_n - 1} X_{S_u^* + v, j}$. Then conditional on $\{X_{t,j}\}$, the exact algebraic centering discrepancy is
+  \begin{equation}
+  \label{eq:mbb_boundary_bias}
+    \E^*\big[\bar{X}_{n,j}^{*,\mathrm{MBB}}\big] - \bar{X}_{n,j}
+    = \frac{b_n - 1}{n - b_n + 1}\left(\bar{X}_{n,j} - \bar{X}_{\partial, n, j}^{(b_n)}\right),
+  \end{equation}
+  where $\bar{X}_{\partial, n, j}^{(b_n)} := \frac{1}{b_n(b_n - 1)}\sum_{r=1}^{b_n - 1}(b_n - r)(X_{r,j} + X_{n - r + 1, j})$ is the triangularly weighted endpoint average. Under processes with $\|\bar{X}_{n,j} - \bar{X}_{\partial,n,j}^{(b_n)}\|_{L_2} = \mathcal{O}(1)$ and $b_n = o(n)$, this discrepancy has stochastic upper order $\mathcal{O}_p(b_n / n)$ (refining to $\mathcal{O}_p(b_n^{1/2}/n)$ when $\|\bar{X}_{n,j} - \mu_j\|_{L_2} = \mathcal{O}(n^{-1/2})$ and $\|\bar{X}_{\partial,n,j}^{(b_n)} - \mu_j\|_{L_2} = \mathcal{O}(b_n^{-1/2})$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~(a), the circular transition matrix $P = (1 - p_n)C + p_n U$ is doubly stochastic, so $\tau^*(1) \sim \mathrm{Unif}(\{1, \dots, n\})$ implies $\tau^*(t) \sim \mathrm{Unif}(\{1, \dots, n\})$ for all $t \ge 1$, proving \eqref{eq:sb_exact_unbiased}. Conventional circular block resampling \citep{politis1992circular} also satisfies $\E^*[\bar{X}_{n,j}^{*,\mathrm{CBB}}] = \bar{X}_{n,j}$, though fixed-length blocks initialized deterministically at block boundaries lack conditional time-stationarity under $\Prob^*$. In~(b), observation $i \in \{1, \dots, n\}$ belongs to $m_i = \min(i, b_n, n - i + 1)$ of the $N_{b_n}$ complete blocks; writing $m_i = b_n - (b_n - m_i)$ gives $\sum_{i=1}^n m_i X_{i,j} = b_n n\bar{X}_{n,j} - b_n(b_n - 1)\bar{X}_{\partial,n,j}^{(b_n)}$, and dividing by $b_n(n - b_n + 1)$ yields \eqref{eq:mbb_boundary_bias}.
+\end{proof}
+
+\begin{assumption}[Regularity Conditions for Dependent Stepdown Inference]
+\label{assump:stepdown_reg}
+Let $\{X_t\}_{t \in \mathbb{Z}}$ be a strictly stationary $\R^{M_{\mathrm{pool}}}$-valued $\beta$-mixing sequence on the fixed finite library $\mathcal{H}_0 = \{1, \dots, M_{\mathrm{pool}}\}$ satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{(Moments and Mixing Summability.)} There exist $\delta > 0$ and $C_X < \infty$ such that $\max_{j \in \mathcal{H}_0} \E[|X_{1,j}|^{4 + 2\delta}] \le C_X$ and $\sum_{a=1}^{\infty} a^2 \beta(a)^{\delta / (2 + \delta)} < \infty$.
+  \item \emph{(Positive Marginal Long-Run Variances.)} The long-run covariance matrix $\Omega := \sum_{h=-\infty}^{\infty} \Cov(X_1, X_{1+h})$ exists and has strictly positive diagonal entries $\omega_j^2 := \Omega_{jj} > 0$ for all $j \in \mathcal{H}_0$.
+  \item \emph{(Bandwidth and Block-Length Rates.)} As $n = n_{\mathrm{hold}} \to \infty$, $0 \le L_n < n$ with $L_n \to \infty$, $b_n = 1/p_n \to \infty$, $b_n = o(n^{1/2})$, $L_n / b_n \to 0$, and $L_n^2 / n \to 0$.
+\end{enumerate}
+\end{assumption}
+
+\begin{theorem}[Fixed-Subset Validity and End-to-End Post-Search Confirmatory FWER Control]
+\label{thm:post_search_fwer}
+Consider the exploration--embargo--confirmation protocol \eqref{eq:three_way_split}--\eqref{eq:hac_tstat} and Procedure~\ref{proc:sb_stepdown} at nominal level $\alpha \in (0, 1)$ over a fixed finite candidate pool $\mathcal{H}_0 = \{1, \dots, M_{\mathrm{pool}}\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{(Deterministic Invariants and Fixed-Subset Strong Asymptotic FWER Control.)} Because $\hat{\omega}_{n,j,+}, \hat{\omega}_{n,j,+}^{*(r)} \ge \tau_n > 0$ by \eqref{eq:hac_tstat}, for every nonempty $M \subseteq \mathcal{H}_0$ ($|M| = m' \le m$), every $n = n_{\mathrm{hold}} \ge 2$, every $B \ge 1$, and every sample realization, $T_{n,j}$ and $T_{n,j}^{*(r)}$ are finite and $\frac{1}{B+1} \le p_{n,(1)}^{\mathrm{adj}}(M) \le \dots \le p_{n,(m')}^{\mathrm{adj}}(M) \le 1$ deterministically. Under Assumption~\ref{assump:stepdown_reg}, for every fixed $B \ge 1$,
+  \begin{equation}
+  \label{eq:fixed_subset_fwer}
+    \limsup_{n_{\mathrm{hold}} \to \infty} \mathrm{FWER}_{n_{\mathrm{hold}}, B}(M; \Prob)
+    := \limsup_{n_{\mathrm{hold}} \to \infty} \Prob\Big(\mathcal{R}_{n_{\mathrm{hold}}, B}(M, S_{\mathrm{hold}}) \cap \mathcal{I}_0(\Prob) \neq \emptyset\Big)
+    \le \frac{\lfloor (B + 1)\alpha \rfloor}{B + 1} \le \alpha,
+  \end{equation}
+  with limiting equality $\lim_{n_{\mathrm{hold}} \to \infty}\mathrm{FWER}_{n_{\mathrm{hold}}, B}(M; \Prob) = \lfloor(B + 1)\alpha\rfloor/(B + 1)$ when $M \subseteq \mathcal{I}_0(\Prob)$ and $\mu_j = 0$ for all $j \in M$; moreover, for any diverging sequence $B_n \to \infty$, $\limsup_{n_{\mathrm{hold}} \to \infty} \mathrm{FWER}_{n_{\mathrm{hold}}, B_{n_{\mathrm{hold}}}}(M; \Prob) \le \alpha$.
+
+  \item \emph{(Finite-Sample End-to-End Post-Search FWER Inequality across Embargo Gap $g$.)} Let $\hat{\mathcal{M}} = \Psi(S_{\mathrm{tr}}, \xi_{\mathrm{tr}}) \subseteq \mathcal{H}_0$ ($1 \le |\hat{\mathcal{M}}| \le m$) be selected by \emph{any} measurable $T$-round adaptive exploration rule on $S_{\mathrm{tr}}$, with $\xi_{\mathrm{tr}}$ independent of $(S_{\mathrm{tr}}, S_{\mathrm{hold}}, \xi_{\mathrm{boot}})$, and tested once on $S_{\mathrm{hold}}$ across embargo gap $g \ge 1$. Then for every finite $(n_{\mathrm{tr}}, g, n_{\mathrm{hold}}, T, B)$,
+  \begin{equation}
+  \label{eq:end_to_end_fwer_finite}
+    \Prob\Big(\mathcal{R}_{n_{\mathrm{hold}}, B}\big(\hat{\mathcal{M}}, S_{\mathrm{hold}}\big) \cap \mathcal{I}_0(\Prob) \neq \emptyset\Big)
+    \le \max_{\substack{M \subseteq \mathcal{H}_0 \\ 1 \le |M| \le m}} \mathrm{FWER}_{n_{\mathrm{hold}}, B}(M; \Prob) + \beta(g + 1),
+  \end{equation}
+  where $\beta(g + 1) \le \beta(g)$.
+
+  \item \emph{(Pointwise Asymptotic Post-Search Confirmatory FWER Control.)} Under Assumption~\ref{assump:stepdown_reg} on the fixed finite library $\mathcal{H}_0$, pointwise in $\Prob$ and uniformly over all exploration rules $\Psi$ as $n_{\mathrm{hold}} \to \infty$ and $g = g_n \to \infty$ (for arbitrary $n_{\mathrm{tr}}$ and $T$),
+  \begin{equation}
+  \label{eq:end_to_end_fwer_asymp}
+    \limsup_{n_{\mathrm{hold}},\, g_n \to \infty} \Prob\Big(\mathcal{R}_{n_{\mathrm{hold}}, B}\big(\hat{\mathcal{M}}, S_{\mathrm{hold}}\big) \cap \mathcal{I}_0(\Prob) \neq \emptyset\Big)
+    \le \frac{\lfloor (B + 1)\alpha \rfloor}{B + 1} \le \alpha,
+  \end{equation}
+  and $\limsup_{n_{\mathrm{hold}},\, g_n \to \infty} \Prob(\mathcal{R}_{n_{\mathrm{hold}}, B_{n_{\mathrm{hold}}}}(\hat{\mathcal{M}}, S_{\mathrm{hold}}) \cap \mathcal{I}_0(\Prob) \neq \emptyset) \le \alpha$ whenever $B_n \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} Positivity $\hat{\omega}_{n,j,+}, \hat{\omega}_{n,j,+}^{*(r)} \ge \tau_n > 0$ makes $T_{n,j}$ and $T_{n,j}^{*(r)}$ finite on every sample path, and monotonicity of $p_{n,(s)}^{\mathrm{adj}}(M)$ follows immediately from \eqref{eq:rw_adjusted_p}. Write $n = n_{\mathrm{hold}}$ and assume $M_0 := M \cap \mathcal{I}_0(\Prob) \neq \emptyset$. Set $Z_{n,j}^0 := \sqrt{n}(\bar{X}_{n,j} - \mu_j)/\hat{\omega}_{n,j,+}$ ($j \in M$). Because $\tau_n \to 0$ while $\hat{\omega}_{n,j}^2 \xrightarrow{p} \omega_j^2 > 0$ \citep{newey1987simple}, $\hat{\omega}_{n,j,+} \xrightarrow{p} \omega_j$, and the multivariate mixing CLT \citep{doukhan1994mixing} gives $Z_{n,M}^0 \xrightarrow{d} Z_M \sim \mathcal{N}(0, R_{\Omega, M})$ with $[R_{\Omega, M}]_{jj} = 1$.
+
+For the conditional resample law of $U_{n,M}^* := \sqrt{n}(\bar{X}_{n,M}^* - \bar{X}_{n,M})$, fix any $c \in \R^{|M|}$. Under Assumption~\ref{assump:stepdown_reg}(i), Appendix Lemma~\ref{lem:cumulant_circular_runs} verifies the covariance and fourth-cumulant summability conditions of \citet[Theorems~1--2]{politis1994stationary} for $c^{\top} X_t$: if $c^{\top}\Omega_M c > 0$, $\Prob^*(c^{\top} U_{n,M}^* \le x) \xrightarrow{p} \Phi(x / \sqrt{c^{\top}\Omega_M c})$, whereas if $c^{\top}\Omega_M c = 0$, $\Var^*(c^{\top} U_{n,M}^*) \xrightarrow{p} 0$ implies $c^{\top} U_{n,M}^* \xrightarrow{\Prob^*} 0$ directly. By the Cram\'er--Wold device in conditional distribution, $U_{n,M}^* \xrightarrow{d^*} \mathcal{N}(0, \Omega_M)$ in $\Prob$-probability. Combining this with uniform resample Bartlett HAC consistency $\max_{j \in M}|\hat{\omega}_{n,j}^{*2} - \omega_j^2| \xrightarrow{\Prob^*} 0$ (Appendix Lemma~\ref{lem:boot_hac_consistency}, building on \citealp{goncalves2002bootstrap,goncalves2011block}) and $\tau_n \to 0$ gives $\max_{j \in M}|\hat{\omega}_{n,j,+}^* - \omega_j| \xrightarrow{\Prob^*} 0$, so conditional Slutsky's lemma yields $T_{n,M}^{*(1)} \xrightarrow{d^*} \mathcal{N}(0, R_{\Omega, M})$ in $\Prob$-probability.
+
+On $\mathcal{V}_{n,B}(M) := \{\mathcal{R}_{n,B}(M, S_{\mathrm{hold}}) \cap M_0 \neq \emptyset\}$, let $\hat{s}_0 := \min\{s : (s) \in M_0\}$. Then $M_0 \subseteq K_{\hat{s}_0}$ implies $M_n^{*(r)}(K_{\hat{s}_0}) \ge M_n^{*(r)}(M_0)$, while $\mu_j \le 0$ on $M_0$ implies $T_{n,(\hat{s}_0)} \le \max_{j \in M_0} Z_{n,j}^0 =: M_n^0(M_0)$, so
+\begin{equation}
+\label{eq:null_rank_event}
+  \mathcal{V}_{n,B}(M) \subseteq \left\{\frac{1 + \sum_{r=1}^B \ind\!\big\{M_n^{*(r)}(M_0) \ge M_n^0(M_0)\big\}}{B + 1} \le \alpha\right\}.
+\end{equation}
+Note that $Y_0 := \max_{j \in M_0} Z_j$ has a continuous CDF $F_{M_0}$ on $\R$ even if $R_{\Omega, M_0}$ is singular, because $\Prob(Y_0 = x) \le \sum_{j \in M_0}\Prob(Z_j = x) = 0$ for every $x \in \R$. For fixed $B \ge 1$, conditional independence of $\{T_{n,M}^{*(r)}\}_{r=1}^B$ implies $(M_n^0(M_0), M_n^{*(1)}(M_0), \dots, M_n^{*(B)}(M_0)) \xrightarrow{d} (Y_0, Y_1, \dots, Y_B)$ i.i.d.\ with continuous law $F_{M_0}$; exchangeability and Portmanteau yield \eqref{eq:fixed_subset_fwer}. For growing $B_n \to \infty$, let $F_n^*(x) := \Prob^*(M_n^{*(1)}(M_0) \le x)$ and $\hat{F}_{n, B_n}^*(x) := B_n^{-1}\sum_{r=1}^{B_n}\ind\{M_n^{*(r)}(M_0) \le x\}$. Continuity of $F_{M_0}$ and P\'olya's theorem yield $\sup_{x \in \R}|F_n^*(x) - F_{M_0}(x)| \xrightarrow{p} 0$, while the conditional Dvoretzky--Kiefer--Wolfowitz inequality gives $\Prob^*(\sup_{x \in \R}|\hat{F}_{n,B_n}^*(x) - F_n^*(x)| > \varepsilon) \le 2 e^{-2 B_n \varepsilon^2} \to 0$. On \eqref{eq:null_rank_event}, $1 - \hat{F}_{n, B_n}^*(M_n^0(M_0) - ) \le \frac{(B_n + 1)\alpha - 1}{B_n} \le \alpha$, whence $1 - F_{M_0}(M_n^0(M_0)) \le \alpha + o_p(1)$; Since $F_{M_0}(Y_0) \sim \mathrm{Unif}(0, 1)$, $\limsup_{n \to \infty}\Prob(\mathcal{V}_{n, B_n}(M)) \le \alpha$. (Note that unlike finite-sample group-invariant permutation tests, stationary-bootstrap resamples $T_{n, M_0}^{*(r)}$ are only asymptotically exchangeable with $Z_{n, M_0}^0$ under serial dependence; thus finite-$B$ plus-one-rank adjustment \eqref{eq:rw_adjusted_p} prevents Monte Carlo simulation under-coverage and guarantees \emph{asymptotic} FWER control \eqref{eq:fixed_subset_fwer} as $n_{\mathrm{hold}} \to \infty$, rather than exact finite-$n_{\mathrm{hold}}$ FWER control.)
+
+\emph{Parts~(b) and~(c).} Because $S_{\mathrm{tr}} \in \mathcal{F}_1^{n_{\mathrm{tr}}}$ and $S_{\mathrm{hold}} \in \mathcal{F}_{n_{\mathrm{tr}}+g+1}^{n_{\mathrm{tr}}+g+n_{\mathrm{hold}}}$ have lag separation $g + 1$, Berbee's coupling lemma \citep{berbee1979random,strassen1965existence} constructs $\tilde{S}_{\mathrm{hold}} \stackrel{d}{=} S_{\mathrm{hold}}$ independent of $(S_{\mathrm{tr}}, \xi_{\mathrm{tr}})$ with $\tilde{\Prob}(S_{\mathrm{hold}} \neq \tilde{S}_{\mathrm{hold}}) \le \beta(g + 1) \le \beta(g)$, keeping $\xi_{\mathrm{boot}} \perp (S_{\mathrm{tr}}, S_{\mathrm{hold}}, \tilde{S}_{\mathrm{hold}}, \xi_{\mathrm{tr}})$. Conditioning on $\hat{\mathcal{M}} = M \in \mathfrak{M}_m := \{M \subseteq \mathcal{H}_0 : 1 \le |M| \le m\}$ on the independent copy $\tilde{S}_{\mathrm{hold}}$ yields $\tilde{\Prob}(\mathcal{R}_{n_{\mathrm{hold}}, B}(\hat{\mathcal{M}}, \tilde{S}_{\mathrm{hold}}) \cap \mathcal{I}_0(\Prob) \neq \emptyset) = \sum_{M \in \mathfrak{M}_m}\tilde{\Prob}(\hat{\mathcal{M}} = M)\,\mathrm{FWER}_{n_{\mathrm{hold}}, B}(M; \Prob) \le \max_{M \in \mathfrak{M}_m}\mathrm{FWER}_{n_{\mathrm{hold}}, B}(M; \Prob)$, proving \eqref{eq:end_to_end_fwer_finite}. Because $|\mathfrak{M}_m| = \sum_{r=1}^m\binom{M_{\mathrm{pool}}}{r} < \infty$ is fixed and finite, $\limsup_{n_{\mathrm{hold}} \to \infty}$ commutes with $\max_{M \in \mathfrak{M}_m}$, and $\lim_{g_n \to \infty}\beta(g_n + 1) = 0$ establishes \eqref{eq:end_to_end_fwer_asymp}.
+\end{proof}
+
+\begin{proposition}[Sufficient Subset- and Transcript-Count FWER Correction under Reusable Holdout Selection]
+\label{prop:reusable_fwer_cost}
+Suppose an adaptive analyst queries $S_{\mathrm{hold}}$ across $T$ rounds via a $q$-state thresholded validation gate with trigger cap $B_0 \ge 1$ \citep{dwork2015generalization}, generating transcript $\Pi_T \in \mathcal{T}_{T, B_0, q}$ and selecting a transcript-dependent shortlist $\hat{\mathcal{M}} = \Psi(S_{\mathrm{tr}}, \xi_{\mathrm{tr}}, \Pi_T) \in \mathfrak{M}_m$ prior to confirmatory testing on $S_{\mathrm{hold}}$. Define the distinct-subset/transcript cap
+\begin{equation}
+\label{eq:deflated_fwer_level}
+  K_{\max} := \min\!\Big\{N(T, B_0, q),\; |\mathfrak{M}_m|\Big\}, \qquad
+  \alpha_{\mathrm{adj}} := \frac{\alpha}{K_{\max}},
+\end{equation}
+where $N(T, B_0, q) = \sum_{j=0}^{\min(B_0, T)}\binom{T}{j} q^j$ and $|\mathfrak{M}_m| = \sum_{r=1}^m\binom{M_{\mathrm{pool}}}{r}$. Then for every finite $(n_{\mathrm{tr}}, g, n_{\mathrm{hold}}, T, B)$ and every selection policy $\Psi$, running Procedure~\ref{proc:sb_stepdown} at nominal threshold $\alpha_{\mathrm{adj}}$ satisfies
+\begin{equation}
+\label{eq:reusable_fwer_bound}
+  \Prob\Big(\mathcal{R}_{n_{\mathrm{hold}}, B, \alpha_{\mathrm{adj}}}\big(\hat{\mathcal{M}}, S_{\mathrm{hold}}\big) \cap \mathcal{I}_0(\Prob) \neq \emptyset\Big)
+  \le K_{\max} \max_{M \in \mathfrak{M}_m} \mathrm{FWER}_{n_{\mathrm{hold}}, B, \alpha_{\mathrm{adj}}}(M; \Prob) + \beta(g + 1).
+\end{equation}
+For fixed $(T, B_0, q, M_{\mathrm{pool}}, m)$ under Assumption~\ref{assump:stepdown_reg}, taking fixed $B \ge \lceil K_{\max}/\alpha\rceil - 1$ (or $B_n \to \infty$) yields $\limsup_{n_{\mathrm{hold}}, g_n \to \infty} \Prob(\mathcal{R}_{n_{\mathrm{hold}}, B, \alpha_{\mathrm{adj}}}(\hat{\mathcal{M}}, S_{\mathrm{hold}}) \cap \mathcal{I}_0(\Prob) \neq \emptyset) \le \alpha$.
+\end{proposition}
+
+\begin{proof}
+Couple $S_{\mathrm{hold}}$ to $\tilde{S}_{\mathrm{hold}} \perp (S_{\mathrm{tr}}, \xi_{\mathrm{tr}})$ within total variation $\beta(g + 1)$ as in Theorem~\ref{thm:post_search_fwer}(b). Conditioned on $(S_{\mathrm{tr}}, \xi_{\mathrm{tr}}) = (s_{\mathrm{tr}}, x_{\mathrm{tr}})$, the image set $\mathfrak{S}(s_{\mathrm{tr}}, x_{\mathrm{tr}}) := \{\Psi(s_{\mathrm{tr}}, x_{\mathrm{tr}}, \pi) : \pi \in \mathcal{T}_{T, B_0, q}\} \subseteq \mathfrak{M}_m$ contains at most $K(s_{\mathrm{tr}}, x_{\mathrm{tr}}) \le K_{\max}$ distinct subsets. Because $\{\mathcal{R}_{n_{\mathrm{hold}}, B, \alpha_{\mathrm{adj}}}(\Psi(s_{\mathrm{tr}}, x_{\mathrm{tr}}, \tilde{\Pi}_T), \tilde{S}_{\mathrm{hold}}) \cap \mathcal{I}_0 \neq \emptyset\} \subseteq \bigcup_{M \in \mathfrak{S}(s_{\mathrm{tr}}, x_{\mathrm{tr}})}\{\mathcal{R}_{n_{\mathrm{hold}}, B, \alpha_{\mathrm{adj}}}(M, \tilde{S}_{\mathrm{hold}}) \cap \mathcal{I}_0 \neq \emptyset\}$, union-bounding over $\mathfrak{S}(s_{\mathrm{tr}}, x_{\mathrm{tr}})$, integrating over $(S_{\mathrm{tr}}, \xi_{\mathrm{tr}})$, and adding $\beta(g + 1)$ yields \eqref{eq:reusable_fwer_bound}. Since $K_{\max} < \infty$ is fixed, Theorem~\ref{thm:post_search_fwer}(a) at fixed positive level $\alpha_{\mathrm{adj}}$ gives $\limsup \le K_{\max} \cdot \frac{\lfloor(B+1)\alpha_{\mathrm{adj}}\rfloor}{B+1} \le K_{\max}\alpha_{\mathrm{adj}} = \alpha$.
+\end{proof}
+
+\begin{remark}[Scope of Reusable-Holdout Deflation and Comparison with Step-SPA and Betting $e$-Processes]
+\label{rem:comparison_evalues_spa}
+Proposition~\ref{prop:reusable_fwer_cost} provides a \emph{sufficient} worst-case safeguard over arbitrary transcript-dependent subset maps $\Psi$ rather than a universal lower bound (for instance, a trivial policy that ignores $\Pi_T$ requires no deflation). Moreover, for fixed $(B_0, q)$, $N(T, B_0, q) = \Theta(T^{B_0})$ grows polynomially in $T$ (becoming exponential $(q + 1)^T$ only when $B_0$ scales proportionally with $T$, e.g., $B_0 = T$). Nevertheless, because expectation bounds (Proposition~\ref{prop:sparse_holdout_embargo}) place $N(T, B_0, q)$ inside $\sqrt{\log N(T, B_0, q)}$ whereas \eqref{eq:deflated_fwer_level} divides $\alpha$ by $K_{\max}$ directly, even $B_0 = 2$ binary triggers at $T = 60$ ($N = 1{,}831$) or $T = 196$ ($N = 19{,}307$) yield stringent deflated cutoffs and demand $B + 1 \ge K_{\max}/\alpha$ bootstrap draws merely for nonzero rejection resolution ($B \ge 36{,}619$ and $B \ge 386{,}139$, respectively). Enforcing single-touch embargoed isolation ($B_0 = 0, K_{\max} = 1$) avoids transcript deflation completely, paying only $+\beta(g + 1)$ (exponentially small when $\{X_t\}$ is geometrically $\beta$-mixing). On the confirmatory window itself, Procedure~\ref{proc:sb_stepdown} complements Step-SPA \citep{hansen2005test,hsu2010testing}, which recenters deeply negative nuisance nulls to boost power, and bounded-score predictable betting $e$-processes \citep{benhamou2026promote}, which guarantee anytime optional-stopping FWER control under conditional-mean martingale-difference nulls $\E[\tilde{Y}_{t,j} \mid \mathcal{F}_{t-1}] \le 0$ rather than unconditional drift nulls $\E[X_{t,j}] \le 0$ under serial persistence.
+\end{remark}
+
+\section{Monte Carlo Experiments}
+\label{sec:experiments}
+
+All simulations and empirical audits are executed deterministically by \texttt{simulate\_wp01.py} using spawned \texttt{PCG64} \texttt{SeedSequence} streams, recording full-precision metrics, raw rejection counts, and software environment metadata in \texttt{results\_wp01.json} and rendering \texttt{tables\_wp01.tex} and \texttt{figures\_wp01.tex} programmatically.
+
+%% SIM_COMMENTARY_START
+\subsection{Simulation 1: In-Assumption Gaussian AR(1) Bound Validation and Unified Heavy-Tailed Embargo Audit}
+\label{sec:exp1}
+
+Simulation~1 separates in-assumption exploration bound verification (Panel~A) from heavy-tailed post-search confirmatory evaluation (Panel~B) over $M = 2{,}000$ replications:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Panel~A (In-Assumption Stationary Gaussian AR(1) Validation of Theorem~\ref{thm:dependent_mi_bound}):} Because polynomial-tailed Student-$t_6$ returns have $\E[e^{\lambda \varepsilon_t}] = \infty$ for all $\lambda \neq 0$ and therefore violate exponential block-CGF assumptions, Panel~A evaluates Theorem~\ref{thm:dependent_mi_bound}(i) on $M_{\mathrm{pool}} = 61$ mutually independent unit-variance stationary Gaussian AR(1) processes of even length $n_{\mathrm{tr}} = 600$ initialized directly from $\mathcal{N}(0, 1)$ (so $\beta(a) = 0$ identically at $\phi = 0.00$). Starting from data-independent anchor $W_0 = e_0$ ($T = 0$), at each round $t \in \{1, \dots, 60\}$ a pre-ordered sequential coordinate scan inspects coordinate $j = t$, evaluates normalized candidate updates $(w_{t-1} \pm 0.55 e_t)/\sqrt{1 + 0.55^2}$, and records ternary action $A_t \in \{0, -1, +1\}$. Because $W_t$ is a deterministic function of $(A_1, \dots, A_t) \in \{0, -1, +1\}^t$, $I(S_{\mathrm{tr}}; W_t) \le t\log 3$ holds provably without approximation. Moreover, independence across coordinates implies $\Var(w^{\top}\bar{X}_{B_1}) = \sigma_{\mathrm{blk}}^2(a_n, \phi)$ uniformly for all $\|w\|_2 = 1$, while $\sup_{\|w\|_2 = 1, \mathrm{supp}(w) \subseteq \{0,\dots,t\}}|w^{\top}\bar{X}_{B_1}| \le \|\bar{X}_{B_1, 0:t}\|_2$ supplies an exact $\chi_{t+1}$ block envelope $M_{p,a,t}$ ($p = 12$) paired with the explicit $(t+1)$-chain Gaussian Markov Pinsker remainder $\Delta_{\mathrm{mix}}$ from Appendix Lemma~\ref{lem:gaussian_ar1_kl} ($a_n = 1, \neff = 300$ at $\phi = 0.00$; $a_n = 15, \neff = 20$ at $\phi = 0.50$; $a_n = 25, \neff = 12$ at $\phi = 0.70$).
+  \item \emph{Panel~B (Unified Exploration-to-Confirmation Pipeline on Out-of-MGF Student-$t_6$ GARCH):} Panel~B generates heavy-tailed AR(1)-GARCH(1,1) Student-$t_6$ noise ($h_{t,j} = 0.06 + 0.06 u_{t-1,j}^2 + 0.88 h_{t-1,j}$ with $200$-step burn-in, stationary innovation kurtosis $291/41 \approx 7.0976$, and order-$4.5$ moment contraction $0.8984 < 1$ satisfying Assumption~\ref{assump:stepdown_reg}(i) at $\delta = 0.25$; latent Gaussian correlation $\varrho_{\mathrm{lat}} = 0.25$, realized innovation correlation $\varrho_{\varepsilon} = \frac{9\pi}{32}\varrho_{\mathrm{lat}} = 0.2209$; $n_{\mathrm{tr}} = n_{\mathrm{hold}} = 500$). The $T = 60$ sequential coordinate scan runs on $S_{\mathrm{tr}}$ and promotes the $m_{\mathrm{short}} = 10$ accepted trajectory coordinates with the highest exploration HAC $t$-ratios directly to confirmatory testing ($B = 499, b_n = 15, L_n = 5$), evaluating in-sample reuse, matched unadjusted versus transcript-deflated ($|\mathcal{T}_{60,2,1}| = 1{,}831$) parametric HAC-Normal Bonferroni under a $B_0 = 2$-trigger noisy holdout gate (threshold $1.65$, Gaussian noise SD $0.25$), unadjusted reusable SB-Romano--Wolf (noting its deterministic finite-$B$ floor $p_{\min} = 1/500 > 0.05/1{,}831$, which requires $B \ge 36{,}619$ for nonzero deflated bootstrap resolution), and single-touch embargoed confirmation across $g \in \{0, 2, 5, 15, 30\}$.
+\end{itemize}
+
+Table~\ref{tab:sim1_greedy_embargo} and Figure~\ref{fig:sim1_search_embargo} report the complete Simulation~1 metrics. In Panel~A, at $\phi = 0.00$ ($a_n = 1, \neff = 300$), $\Delta_{\mathrm{mix}} = 0.0000$ and Theorem~\ref{thm:dependent_mi_bound}'s parity bound $B_{\mathrm{blk}}$ coincides identically with $B_{\mathrm{iid}}$ and $B_{\mathrm{LRV}}$ across all $T \in \{0, 1, 5, 15, 30, 60\}$ ($0.0605$ at $T = 1$ and $0.4687$ at $T = 60$, bounding realized bias $0.2363$, SE $0.0005$) without programmatic special-casing. At $\phi = 0.70$ ($a_n = 25, \neff = 12$; Figure~\ref{fig:sim1_search_embargo}a), realized coordinate-scan bias exceeds the misspecified i.i.d.-variance plug-in bound $B_{\mathrm{iid}}$ for every $T \ge 5$ ($0.1546 > 0.1353$ at $T = 5$, $0.3141 > 0.2344$ at $T = 15$, and $0.5635 > 0.4687$ at $T = 60$, SE $0.0013$), whereas the full-sample Gaussian benchmark $B_{\mathrm{LRV}}$ ($0.3214$ to $1.1133$) and Theorem~\ref{thm:dependent_mi_bound}'s block-mixing bound $B_{\mathrm{blk}}$ ($0.4500$ to $1.9138$, including $\Delta_{\mathrm{mix}} = 0.0202$ to $0.4249$) remain valid throughout. In Panel~B, reusing $S_{\mathrm{tr}}$ for confirmation inflates global-null FWER to $0.2785$ (SE $0.0100$) at $\phi = 0.50$ and $0.3685$ (SE $0.0108$) at $\phi = 0.80$. Under $B_0 = 2$ thresholded holdout reuse, unadjusted parametric HAC-Normal Bonferroni inflates to $0.2045$ (SE $0.0090$) and $0.4565$ (SE $0.0111$), whereas Proposition~\ref{prop:reusable_fwer_cost}'s $|\mathcal{T}_{60,2,1}| = 1{,}831$ deflation restores FWER control ($0.0005$ and $0.0135$); unadjusted reusable SB-Romano--Wolf rejects on $0.1120$ and $0.1245$ of trials (while $B = 499$ lacks resolution for $0.05/1{,}831$). Single-touch embargoed SB-Romano--Wolf avoids transcript deflation altogether, yielding $0.0635$ ($g = 0$) to $0.0630$ ($g = 30$, SE $0.0054$) at $\phi = 0.50$ and $0.0885$ ($g = 0$) to $0.0870$ ($g = 30$, SE $0.0063$) at $\phi = 0.80$ with near-zero holdout mean bias ($0.0017$ and $-0.0064$ at $g = 30$; Figure~\ref{fig:sim1_search_embargo}b).
+
+\input{figures_wp01.tex}
+
+\subsection{Simulation 2: Confirmatory Multiple-Testing Benchmark, Size-Matched Power, and Breakdown Regimes}
+\label{sec:exp2}
+
+Simulation~2 evaluates nine confirmatory procedures across $m = 30$ AR(1)-GARCH(1,1) Student-$t_6$ series of length $n = 600$ at nominal level $\alpha = 0.05$. At baseline $\phi = 0.20$, latent Gaussian correlation $\varrho_{\mathrm{lat}} = 0.75$ (yielding exact realized Student-$t_6$ innovation correlation $\varrho_{\varepsilon} = \frac{9\pi}{32}\varrho_{\mathrm{lat}} = 0.6627$), fixed block length $b_n = 15$, and deterministic Bartlett lag $L_n = 6$, we use $B = 2{,}999$ bootstrap draws so $(B + 1)\alpha / m = 5$ is an exact integer (eliminating discrete floor-rounding mismatch at the Bonferroni boundary, while sensitivity panels A--C in Table~\ref{tab:sim2_sensitivity} use $M = 2{,}000, B = 1{,}199$ where $(B + 1)\alpha / m = 2$). Using $M = 3{,}000$ common-noise outer trials in Table~\ref{tab:sim2_main_benchmark} (and uniformly across Panel~D of Table~\ref{tab:sim2_sensitivity} and Figure~\ref{fig:sim2_diagnostics}(b)), we evaluate three drift configurations: Panel~A (global null, $m_0 = 30, \mu_j = 0$, reporting exact Clopper--Pearson $95\%$ CIs); Panel~B (boundary-null sparse alternative, $m_0 = 24$ zero-drift nulls and $m_1 = 6$ alternatives with $\delta = 0.115$, corresponding to population long-run annualized signal-to-noise ratio $1.49$ and standardized noncentrality $2.30$, reporting both nominal-$\alpha$ power and empirical size-matched $5\%$ power alongside paired Monte Carlo standard errors relative to SB-Romano--Wolf); and Panel~C (mixed negative-drift nuisance-null alternative, $12$ deep-negative nulls $\mu_j = -0.15$, $12$ boundary nulls $\mu_j = 0$, and $6$ positive alternatives $\delta = 0.115$).
+
+The nine benchmarked procedures are: (1) unadjusted marginal HAC $t$-test (which accounts for serial dependence in variance estimation but omits multiplicity control); (2) i.i.d.\ Bootstrap Romano--Wolf stepdown ($b_n = 1$); (3) parametric HAC-Normal Bonferroni; (4) Circular Block Bootstrap (CBB) Romano--Wolf stepdown \citep{politis1992circular}; (5) stationary-bootstrap Bonferroni; (6) stationary-bootstrap \citet{holm1979simple} stepdown; (7) a Bartlett-HAC adaptation of stationary-bootstrap Step-SPA with $-\sqrt{2\log\log n}$ recentering \citep{hansen2005test,hsu2010testing}; (8) a self-contained bounded-score predictable linear betting $e$-process $E_{t,j} = \prod_{u=1}^t (1 + \lambda_{u,j}\tilde{Y}_{u,j})$ ($\tilde{Y}_{u,j} = \tanh(X_{u,j}/\hat{s}_{u-1,j}) \in (-1, 1)$, $\lambda_{u,j} \in [0, 1/2]$, Ville threshold $m/\alpha = 600$, motivated by \citealp{benhamou2026promote}); and (9) stationary-bootstrap Romano--Wolf stepdown (Procedure~\ref{proc:sb_stepdown}).
+
+In Table~\ref{tab:sim2_main_benchmark} (Panel~A), unadjusted HAC $t$-testing ($0.3380$, $95\%$ CI $[0.3211, 0.3552]$) and i.i.d.\ Bootstrap Romano--Wolf ($0.1347$, $[0.1226, 0.1474]$) exhibit severe Type-I inflation, whereas SB-Romano--Wolf achieves global-null FWER $0.0577$ (SE $0.0043$, $95\%$ CI $[0.0496, 0.0666]$), comparable to CBB Romano--Wolf ($0.0550$, $[0.0471, 0.0638]$) and slightly tighter than Step-SPA ($0.0633$, $[0.0549, 0.0726]$), while union-bound baselines remain conservative under $\varrho_{\varepsilon} = 0.6627$ (HAC-Normal Bonferroni $0.0310$, SB-Bonferroni and SB-Holm $0.0400$, Betting $e$-process $0.0247$). Under Panel~B's boundary-null sparse alternative, SB-Romano--Wolf attains nominal power $0.4068$ (SE $0.0066$), outperforming SB-Bonferroni ($0.3041$) by $+0.1027$ (paired SE $0.0027$), SB-Holm ($0.3054$) by $+0.1013$ (paired SE $0.0027$), parametric HAC-Normal Bonferroni ($0.3214$) by $+0.0853$ (paired SE $0.0024$), and the Betting $e$-process ($0.2063$) by $+0.2005$ (paired SE $0.0049$). Calibrating each procedure to its empirical $5\%$ global-null quantile confirms that stepdown gains persist after removing finite-sample size differences: size-matched SB-Romano--Wolf ($0.3808$) and CBB Romano--Wolf ($0.3852$) match single-step HAC-Normal ($0.3816$) while retaining $+3.89$ percentage points over size-matched SB-Bonferroni ($0.3419$) and $+9.91$ percentage points over the size-matched Betting $e$-process ($0.2817$). Under Panel~C's mixed negative-drift nuisance nulls ($12$ coordinates at $\mu_j = -0.15$), Step-SPA nominal power rises from $0.4417$ under Panel~B's boundary nulls to $0.4864$ under Panel~C (FWER $0.0470$), versus $0.4067$ for un-recentered SB-Romano--Wolf (FWER $0.0390$).
+
+Table~\ref{tab:sim2_sensitivity} and Figure~\ref{fig:sim2_diagnostics} highlight three finite-sample regimes. First (Panel~A, $\phi = 0.50$), at zero cross-correlation ($\varrho_{\mathrm{lat}} = \varrho_{\varepsilon} = 0$), heavy-tailed Student-$t_6$ GARCH skewness causes parametric HAC-Normal Bonferroni to over-reject at $0.1445$ (SE $0.0079$) while SB-Romano--Wolf maintains $0.0630$ (SE $0.0054$), and as $\varrho_{\varepsilon}$ increases to $0.6627$ SB-Romano--Wolf captures correlation-driven power ($0.1904$ vs.\ SB-Bonferroni $0.1254$). Second (Panel~B and Figure~\ref{fig:sim2_diagnostics}a), the bounded-score betting $e$-process validates Ville's supermartingale guarantee at $\phi = 0.00$ ($0.0030 \le 0.05$ despite GARCH-$t_6$ volatility clustering) and stays conservative at $\phi = 0.20$ ($0.0340$), but inflates under positive serial correlation ($0.2570$ at $\phi = 0.50$; $0.7595$ at $\phi = 0.80$) because AR(1) persistence violates conditional-mean martingale-difference centeredness. Third (Panels~B--C), we document high-persistence finite-sample size distortion transparently: at $(n, b_n, L_n) = (600, 15, 6)$, SB-Romano--Wolf FWER rises moderately to $0.0725$ ($[0.0615, 0.0848]$, a $45\%$ relative size inflation at $\phi = 0.50$) and $0.0880$ ($[0.0759, 0.1013]$ at $\phi = 0.80$), whereas widening Bartlett bandwidth to $L_n = 12$ ($0.0555$, SE $0.0051$) or doubling sample size to $(1200, 20, 10)$ ($0.0535$, SE $0.0050$) restores near-nominal calibration. For standalone production workflows, the companion open-source library \texttt{stationary-\allowbreak stepdown} (v0.1.0, dual-licensed under \texttt{MIT OR Apache-2.0}, \url{https://github.com/TransfiniteCapital/stationary-stepdown}) provides a zero-dependency systems and Python reference implementation of the resampling and stepdown procedures studied here.
+
+\section{Empirical Application: US Industry Portfolios (2000--2024)}
+\label{sec:empirical}
+
+We conduct a retrospective empirical evaluation of the exploration--embargo--confirmation protocol on daily value-weighted percentage returns of the \citet{french2026data} $49$ Industry Portfolios from January~3, $2000$ through December~31, $2024$ ($6{,}289$ trading days, December $2026$ Data Library vintage, verified fail-closed against \texttt{data/kf49\_manifest.json} via SHA-256 digest \texttt{7af4f392...8909}; note that constructed French industry portfolios represent retrospective research returns rather than a point-in-time constituent tradability or short-borrowing archive). Across all $49$ industries, we form $M_{\mathrm{pool}} = 196$ strictly causal daily timing rules ($4$ lookbacks per industry after a $126$-day warm-up, with active returns beginning July~3, $2000$ across $6{,}163$ active trading days): $5$-day short-term reversal ($L = 5$, contrarian sign) and $21$-day, $63$-day, and $126$-day time-series momentum ($L \in \{21, 63, 126\}$, trend-following sign). To eliminate floating-point cumulative-sum cancellation on zero-return windows, rolling lookback sums are evaluated in exact $64$-bit integer basis-point hundredths ($\mathrm{round}(10{,}000\,R_{t,i})$, mapping exact zero sums to $+1$ for momentum and $-1$ for reversal). Positions are scaled inverse-proportionally to trailing $63$-day realized volatility (variance floor $0.04\%^2$, leverage cap $2$, measurable at day $t - 1$), enter from cash ($w_0 = 0$) at the start of each evaluated sample window, and pay a $2$-basis-point ($0.02\%$) one-way proportional cost on target-weight turnover \citep{bailey2014deflated,harvey2016and}.
+
+The baseline partition designates July~3, $2000$ through December~31, $2014$ ($n_{\mathrm{tr}} = 3{,}647$ days, deterministic plug-in Bartlett lag $L_{\mathrm{tr}} = \lfloor 4(n_{\mathrm{tr}}/100)^{2/9}\rfloor = 8$) as exploration $S_{\mathrm{tr}}$, drops $g = 21$ trading days from January~2, $2015$ through February~2, $2015$ as an embargo buffer, and tests the top $m = 15$ rules ranked by exploration Bartlett-HAC $t$-ratio ($L_{\mathrm{tr}} = 8$) once on the confirmatory holdout from February~3, $2015$ through December~31, $2024$ ($n_{\mathrm{hold}} = 2{,}495$ days, $L_{\mathrm{hold}} = 8$, $b_n = 15$) using $B = 29{,}999$ stationary-bootstrap replications ($(29{,}999 + 1)\times 0.05 / 15 = 100$ exact integer Bonferroni grid). Because a $126$-day lookback plus $1$-day turnover lag spans $127$ historical trading days ($X_t = f(R_{t-127}, \dots, R_t)$), a $g = 21$-day buffer attenuates strategy-return persistence via $\beta_X(22)$ without fully purging overlapping pre-2015 feature inputs; Table~\ref{tab:emp_kf49_top5} (Panel~B) therefore evaluates an explicit $g = 127$-day full-memory purge (confirmatory start July~7, $2015$, zero pre-2015 feature overlap), alongside double turnover costs ($4$~bps) and an additional $+1$-day signal execution delay.
+
+Tables~\ref{tab:emp_kf49_protocols} and~\ref{tab:emp_kf49_top5} summarize the empirical audit. Across the top-$15$ exploration HAC-$t$-ranked rules ($2000$--$2014$ mean annualized Sharpe $0.7206$, led by \texttt{RlEst-Mom21} at Sharpe $0.9530$, $t_{\mathrm{HAC}} = 3.5487$), embargoed confirmatory mean Sharpe ($2015$--$2024$, $g = 21$) decays by $60\%$ to $0.2875$. Full-sample reselected snooping (Protocol~1a) and same-shortlist unadjusted full-sample $t$-testing (Protocol~1b) promote $15/15$ and $14/15$ rules ($p_{\min} = 0.0001$); exploration-only pool HAC-Bonferroni (Protocol~2) promotes \texttt{RlEst-Mom21} ($p = 0.0379$, whose embargoed holdout Sharpe falls to $0.3700$, $t_{\mathrm{HAC}} = 1.1019$, $p_{\mathrm{SB-RW}} = 0.6881$); and zero-embargo unadjusted holdout $t$-testing (Protocol~3) promotes $3/15$ rules ($p_{\min} = 0.0055$). By contrast, all embargoed multiplicity-adjusted confirmatory protocols (Protocols~4--8) promote $0/15$ rules at $\alpha = 0.05$: the bounded-score betting $e$-process (Protocol~6) attains its minimum adjusted $p$-value on \texttt{Coal-Mom63} ($p = 0.1882$), whereas \texttt{Fun-Mom63} (exploration rank~$11$, exploration Sharpe $0.6866$; holdout Sharpe $0.8307$, $t_{\mathrm{HAC}} = 2.5831$; Table~\ref{tab:emp_kf49_top5} Panel~A) lies near the $5\%$ boundary with $p_{\mathrm{HAC-Bonf}} = 0.0734$, $p_{\mathrm{Step-SPA}} = 0.0554$, and $p_{\mathrm{SB-RW}} = 0.0514$ ($B = 29{,}999$). In Table~\ref{tab:emp_kf49_top5} (Panel~B), enforcing the full $g = 127$-day memory purge ($2{,}389$ days) retains $15/15$ shortlisted rules and leaves confirmatory inference virtually unchanged (mean Sharpe $0.2933$, max $t_{\mathrm{HAC}} = 2.5708$, \texttt{Fun-Mom63} $p_{\mathrm{SB-RW}} = 0.0535$), doubling turnover costs to $4$~bps reduces mean holdout Sharpe to $0.1900$ ($p_{\mathrm{SB-RW}} = 0.0612$), and adding a $+1$-day execution delay reduces shortlist overlap to $10/15$, lowers mean holdout Sharpe to $0.0903$, and increases minimum $p_{\mathrm{SB-RW}}$ to $0.2133$.
+%% SIM_COMMENTARY_END
+
+\input{tables_wp01.tex}
+
+\FloatBarrier
+\section{Conclusion}
+\label{sec:conclusion}
+
+Controlling familywise false discoveries after adaptive strategy search in serially dependent, conditionally heteroskedastic time series requires coordinating exploration discipline, split-boundary isolation, and joint dependent resampling. On the exploration side, interleaved $\beta$-mixing block disintegration combined with a chain-rule parity mutual-information inequality bounds post-selection bias under valid sub-Gaussian and sub-Gamma block cumulants while recovering the exact even-sample i.i.d.\ constant at serial independence, and constructive Gaussian sign-alignment lower bounds quantify linear-in-$T$ sample-complexity growth under unregularized search. Across the exploration--confirmation split, Theorem~\ref{thm:post_search_fwer} and Proposition~\ref{prop:reusable_fwer_cost} clarify why single-touch confirmation across an explicit temporal embargo gap $g$ confines finite-library exploration leakage to $+\beta(g + 1)$ without transcript-multiplicity deflation. At the confirmatory gate, circular stationary-bootstrap Romano--Wolf stepdown paired with resample Bartlett HAC Studentization achieves close-to-nominal FWER at low-to-moderate persistence, avoids the low-correlation heavy-tailed over-rejection of parametric HAC-Normal Bonferroni, and recovers substantial nominal and size-matched power over union-bound baselines, while our persistence and empirical robustness suites transparently document high-persistence finite-sample size distortion and execution-timing sensitivity.
+
+\FloatBarrier
+\appendix
+\section{Technical Proofs and Generalized Error-Rate Extensions}
+\label{app:proofs}
+
+\subsection{Legendre--Fenchel Variational Duals}
+
+\begin{lemma}[Sub-Gaussian and Sub-Gamma Legendre--Fenchel Dual Optimizations]
+\label{lem:legendre_duals}
+Let $I > 0$ and $\neff > 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item For any $\sigma > 0$, $f(\lambda) := \frac{I}{\lambda} + \frac{\lambda\sigma^2}{2\neff}$ is strictly convex on $(0, \infty)$ and attains its unique global minimum at $\lambda_{\mathrm{SG}}^* = \frac{\sqrt{2\neff I}}{\sigma}$, with $\inf_{\lambda > 0} f(\lambda) = \sqrt{\frac{2\sigma^2 I}{\neff}}$.
+  \item For any $\nu > 0$ and $c > 0$, $g(\lambda) := \frac{I}{\lambda} + \frac{\nu\lambda}{2(1 - c\lambda)}$ is strictly convex on $(0, 1/c)$ and attains its unique global minimum on $(0, 1/c)$ at $\lambda_{\mathrm{S\Gamma}}^* = \frac{\sqrt{2 I}}{\sqrt{\nu} + c\sqrt{2 I}} \in (0, 1/c)$, with $\inf_{\lambda \in (0, 1/c)} g(\lambda) = \sqrt{2\nu I} + c I$. Rescaling $(\nu, c) \mapsto (\nu_{\mathrm{blk}}/\neff, c_{\mathrm{blk}}/\neff)$ yields $\sqrt{2\nu_{\mathrm{blk}} I/\neff} + c_{\mathrm{blk}} I/\neff$, whose right-hand limit as $c_{\mathrm{blk}} \to 0^+$ recovers part~(a).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In~(a), $f'(\lambda) = -I\lambda^{-2} + \sigma^2/(2\neff) = 0$ has unique positive root $\lambda_{\mathrm{SG}}^* = \sqrt{2\neff I}/\sigma$ with $f''(\lambda) = 2 I\lambda^{-3} > 0$, giving $f(\lambda_{\mathrm{SG}}^*) = \sqrt{2\sigma^2 I/\neff}$. In~(b), $g'(\lambda) = -I\lambda^{-2} + \frac{\nu}{2(1 - c\lambda)^2}$ and $g''(\lambda) = \frac{2 I}{\lambda^3} + \frac{\nu c}{(1 - c\lambda)^3} > 0$ on $(0, 1/c)$. Solving the positive square-root branch $\frac{\sqrt{\nu}}{\sqrt{2}(1 - c\lambda)} = \frac{\sqrt{I}}{\lambda}$ on $(0, 1/c)$ gives $\lambda_{\mathrm{S\Gamma}}^* = \frac{\sqrt{2 I}}{\sqrt{\nu} + c\sqrt{2 I}}$ with $1 - c\lambda_{\mathrm{S\Gamma}}^* = \frac{\sqrt{\nu}}{\sqrt{\nu} + c\sqrt{2 I}} \in (0, 1)$ and $g(\lambda_{\mathrm{S\Gamma}}^*) = \sqrt{2\nu I} + c I$.
+\end{proof}
+
+\subsection{Self-Contained Proof of Bootstrap Bartlett HAC Consistency}
+
+\begin{lemma}[Fourth-Order Cumulant Summability and Uniform Circular-Run Fourth Moments]
+\label{lem:cumulant_circular_runs}
+Under Assumption~\ref{assump:stepdown_reg}(i), fix any $j \in \mathcal{H}_0$ and write $Y_t := X_{t,j} - \mu_j$, $\gamma(h) := \E[Y_0 Y_h]$, $c_i := X_{i,j} - \bar{X}_{n,j}$, and $\hat{\gamma}_n^{\mathrm{circ}}(h) := n^{-1}\sum_{i=1}^n c_i c_{((i + h - 1)\bmod n) + 1}$. There exist finite constants $C_1, C_2, C_3 < \infty$ depending only on $(C_X, \delta, \{\beta(a)\})$ such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item $\sum_{h=-\infty}^{\infty}|\gamma(h)| < \infty$ and $\sum_{a,b,c \in \mathbb{Z}}|\mathrm{cum}(Y_0, Y_a, Y_b, Y_c)| < \infty$;
+  \item For every $n \ge 2$ and every lag $1 \le h < n$, $\E\big|\hat{\gamma}_n^{\mathrm{circ}}(h) - \gamma(h)\big| \le C_1\big(n^{-1/2} + h / n\big)$;
+  \item Under the circular stationary-bootstrap law $\Prob^*$ with any $p_n \in (0, 1)$, for every $n \ge 2$, every starting index $t \ge 0$, and every window length $1 \le r \le n$, $\E\Big[\E^*\Big|\sum_{s=1}^r c_{\tau^*(t+s)}\Big|^4\Big] \le C_3 r^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Claim~(1).} Since $\alpha(a) \le \beta(a)$ and $\|Y_0\|_{L_{4+2\delta}} \le 2 C_X^{1/(4+2\delta)}$, Davydov's mixing covariance inequality gives $|\gamma(h)| \le 8 \|Y_0\|_{L_{4+2\delta}}^2 \beta(|h|)^{(2+2\delta)/(4+2\delta)}$, which is summable by Assumption~\ref{assump:stepdown_reg}(i). For any four indices $(0, a, b, c) \in \mathbb{Z}^4$, sort them as $t_1 \le t_2 \le t_3 \le t_4$ and let $d := \max(t_2 - t_1, t_3 - t_2, t_4 - t_3) \ge 0$. Expressing $\mathrm{cum}(Y_{t_1}, Y_{t_2}, Y_{t_3}, Y_{t_4})$ across the gap of size $d$ (either $(1, 3)$ split $|\E[Y_{t_1}(Y_{t_2}Y_{t_3}Y_{t_4} - \E[Y_{t_2}Y_{t_3}Y_{t_4}])]|$ when $d = t_2 - t_1$ or symmetric $t_4 - t_3$, or centered $(2, 2)$ covariance $|\Cov(Y_{t_1}Y_{t_2}, Y_{t_3}Y_{t_4}) - \dots|$ when $d = t_3 - t_2$) and applying Davydov's inequality with H\"older exponents $(\frac{1}{4+2\delta}, \frac{3}{4+2\delta})$ or $(\frac{2}{4+2\delta}, \frac{2}{4+2\delta})$ bounds $|\mathrm{cum}(Y_{t_1}, Y_{t_2}, Y_{t_3}, Y_{t_4})| \le C_0 \beta(d)^{\delta / (2 + \delta)}$. Because all three gaps lie in $\{0, \dots, d\}$ and shift invariance fixes one index at $0$, at most $24 \cdot 3(d + 1)^2$ tuples $(a, b, c)$ share maximum gap $d$; hence $\sum_{a,b,c \in \mathbb{Z}}|\mathrm{cum}(Y_0, Y_a, Y_b, Y_c)| \le C_0' + C_0''\sum_{d=1}^{\infty} d^2 \beta(d)^{\delta/(2+\delta)} < \infty$.
+
+\emph{Claim~(2).} Define $\check{\gamma}_n(h) := n^{-1}\sum_{t=1}^{n-h} Y_t Y_{t+h}$. Using $\Cov(Y_0 Y_h, Y_r Y_{r+h}) = \mathrm{cum}(Y_0, Y_h, Y_r, Y_{r+h}) + \gamma(r)^2 + \gamma(r + h)\gamma(r - h)$ and Claim~(1),
+\[
+  n\,\Var\big(\check{\gamma}_n(h)\big)
+  \le \sum_{r=-\infty}^{\infty}\big|\mathrm{cum}(Y_0, Y_h, Y_r, Y_{r+h})\big| + 2\left(\sum_{r=-\infty}^{\infty}|\gamma(r)|\right)^2 \le M_4 < \infty
+\]
+uniformly over all $1 \le h < n$. Since $\E[\check{\gamma}_n(h)] = (1 - h/n)\gamma(h)$, we have $\E|\check{\gamma}_n(h) - \gamma(h)| \le M_4^{1/2} n^{-1/2} + (h/n)|\gamma(h)|$. Moreover, summing fourth cumulants and covariance pairs gives $\E|\sum_{t=1}^r Y_t|^4 \le C_2 r^2$ for all $r \ge 1$ \citep{yokoyama1980moment}, so $\E|\bar{Y}_n|^4 \le C_2 n^{-2}$. Comparing $\hat{\gamma}_n^{\mathrm{circ}}(h)$ with $\check{\gamma}_n(h)$ adds $h$ wraparound products $n^{-1}\sum_{i=n-h+1}^n Y_i Y_{i+h-n}$ (expected $L_1$ norm $\le \frac{h}{n}\E[Y_0^2]$) and mean-centering terms bounded in $L_1$ by $3\E[\bar{Y}_n^2] = \mathcal{O}(n^{-1}) = \mathcal{O}(n^{-1/2})$, establishing Claim~(2).
+
+\emph{Claim~(3).} By conditional stationarity of $\{\tau^*(s)\}$, it suffices to take $t = 0$. Condition on the Bernoulli($p_n$) jump indicators inside $\{2, \dots, r\}$, which partition $\{1, \dots, r\}$ into $K \in \{1, \dots, r\}$ contiguous circular runs of deterministic lengths $r_1, \dots, r_K \ge 1$ ($\sum_{v=1}^K r_v = r$) whose starting indices $I_1, \dots, I_K \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}(\{1, \dots, n\})$ are conditionally independent given $\{X_i\}_{i=1}^n$ and the jump pattern. Let $A_v := \sum_{u=0}^{r_v - 1} c_{((I_v + u - 1)\bmod n) + 1}$. Since $\sum_{i=1}^n c_i = 0$, $\E^*[A_v \mid \text{jumps}] = 0$, and conditional independence across runs yields
+\[
+  \E^*\!\left[\Big|\sum_{v=1}^K A_v\Big|^4 \,\middle|\, \text{jumps}\right]
+  = \sum_{v=1}^K \E^*\big[A_v^4 \mid \text{jumps}\big] + 6 \sum_{1 \le u < v \le K} \E^*\big[A_u^2 \mid \text{jumps}\big]\E^*\big[A_v^2 \mid \text{jumps}\big].
+\]
+For any deterministic $1 \le \ell \le n$ and start $i \in \{1, \dots, n\}$, the circular sum $\sum_{u=0}^{\ell - 1} c_{((i + u - 1)\bmod n) + 1}$ splits into at most two non-wrapping contiguous sums of $\{Y_t\}$ minus $\ell \bar{Y}_n$; by Minkowski's $L_4$ inequality and $\E|\sum_{t=1}^m Y_t|^4 \le C_2 m^2$, $\E[A_v^4 \mid \text{jumps}] = n^{-1}\sum_{i=1}^n \E|\sum_{u=0}^{r_v - 1} c_{((i+u-1)\bmod n)+1}|^4 \le C_2' r_v^2$ (using $\ell^4 \E|\bar{Y}_n|^4 \le C_2 \ell^4 / n^2 \le C_2 \ell^2$ for $\ell \le n$). By Cauchy--Schwarz, $\E\big[\E^*[A_u^2 \mid \text{jumps}]\E^*[A_v^2 \mid \text{jumps}]\big] \le (\E[A_u^4 \mid \text{jumps}])^{1/2}(\E[A_v^4 \mid \text{jumps}])^{1/2} \le C_2' r_u r_v$. Summing over $u, v$ gives $\E\big[\E^*[|\sum_{v=1}^K A_v|^4 \mid \text{jumps}]\big] \le C_2'(\sum_{v=1}^K r_v^2 + 6\sum_{u < v} r_u r_v) \le 3 C_2'(\sum_{v=1}^K r_v)^2 = C_3 r^2$ uniformly over every jump configuration; integrating out the jump indicators proves Claim~(3).
+\end{proof}
+
+\begin{lemma}[Uniform Conditional Consistency of Resample Bartlett HAC Estimators]
+\label{lem:boot_hac_consistency}
+Under Assumption~\ref{assump:stepdown_reg}, for each $j \in \mathcal{H}_0$, let $\hat{\omega}_{n,j}^{*2} := \hat{\gamma}_{n,j}^*(0) + 2\sum_{h=1}^{L_n} w_{L_n}(h)\hat{\gamma}_{n,j}^*(h)$ denote the circular stationary-bootstrap Bartlett HAC estimator with $w_{L_n}(h) := 1 - \frac{h}{L_n + 1}$ and $\hat{\gamma}_{n,j}^*(h) := n^{-1}\sum_{t=1}^{n-h}(X_{t,j}^* - \bar{X}_{n,j}^*)(X_{t+h,j}^* - \bar{X}_{n,j}^*)$ \citep{goncalves2002bootstrap,goncalves2011block}. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item With $c_{i,j} := X_{i,j} - \bar{X}_{n,j}$ and $\tilde{\gamma}_{n,j}^*(h) := n^{-1}\sum_{t=1}^{n-h} c_{\tau^*(t), j} c_{\tau^*(t+h), j}$,
+  \begin{equation}
+  \label{eq:exact_sb_gamma_expectation}
+    \E^*\big[\tilde{\gamma}_{n,j}^*(0)\big] = \hat{\gamma}_{n,j}(0), \qquad
+    \E^*\big[\tilde{\gamma}_{n,j}^*(h)\big] = \left(1 - \frac{h}{n}\right)(1 - p_n)^h \hat{\gamma}_{n,j}^{\mathrm{circ}}(h) \quad (1 \le h < n).
+  \end{equation}
+  \item Setting $\tilde{\omega}_{n,j}^{*2} := \tilde{\gamma}_{n,j}^*(0) + 2\sum_{h=1}^{L_n} w_{L_n}(h)\tilde{\gamma}_{n,j}^*(h)$, $|\E^*[\tilde{\omega}_{n,j}^{*2}] - \hat{\omega}_{n,j}^2| = \mathcal{O}_p(L_n / b_n + L_n^2 / n) \xrightarrow{p} 0$.
+  \item $\Var^*(\tilde{\omega}_{n,j}^{*2}) = \mathcal{O}_p((L_n^2 + L_n b_n)/n) \xrightarrow{p} 0$.
+  \item $|\hat{\omega}_{n,j}^{*2} - \tilde{\omega}_{n,j}^{*2}| = \mathcal{O}_{\Prob^*}(L_n / n + L_n^{3/2} / n^{3/2}) = o_{\Prob^*}(1)$, and uniformly over the finite pool $\mathcal{H}_0$, $\max_{j \in \mathcal{H}_0} |\hat{\omega}_{n,j}^{*2} - \omega_j^2| \xrightarrow{\Prob^*} 0$ in $\Prob$-probability.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $j \in \mathcal{H}_0$ and suppress subscript $j$.
+
+\emph{Part~(i).} Let $C$ denote the $n \times n$ cyclic shift matrix and $U := n^{-1}\mathbf{1}\mathbf{1}^{\top}$. Because $C U = U C = U$, the index transition matrix $P = (1 - p_n)C + p_n U$ satisfies $P^h = (1 - p_n)^h C^h + (1 - (1 - p_n)^h)U$. Since $U c = 0$, $\E^*[c_{\tau^*(t)}c_{\tau^*(t+h)}] = n^{-1} c^{\top} P^h c = (1 - p_n)^h \hat{\gamma}_n^{\mathrm{circ}}(h)$; summing over $1 \le t \le n - h$ proves \eqref{eq:exact_sb_gamma_expectation}.
+
+\emph{Part~(ii).} Using $0 \le 1 - (1 - h/n)(1 - p_n)^h \le h(1/b_n + 1/n)$, $\sum_{h=1}^{L_n} w_{L_n}(h) h = \frac{L_n(L_n + 2)}{6}$, $\E|\hat{\gamma}_n^{\mathrm{circ}}(h) - \hat{\gamma}_n(h)| = \mathcal{O}(h/n)$, and the \emph{uniform} bound $\E|\hat{\gamma}_n^{\mathrm{circ}}(h) - \gamma(h)| \le C_1(n^{-1/2} + h/n)$ from Lemma~\ref{lem:cumulant_circular_runs}(2) across $1 \le h \le L_n$:
+\[
+  \Big|\E^*\big[\tilde{\omega}_n^{*2}\big] - \hat{\omega}_n^2\Big|
+  \le 2\left(\frac{1}{b_n} + \frac{1}{n}\right)\sum_{h=1}^{L_n} h\Big(|\gamma(h)| + \big|\hat{\gamma}_n^{\mathrm{circ}}(h) - \gamma(h)\big|\Big) + \mathcal{O}_p\!\left(\frac{L_n^2}{n}\right)
+  = \mathcal{O}_p\!\left(\frac{L_n}{b_n} + \frac{L_n^2}{\sqrt{n}\,b_n} + \frac{L_n^2}{n}\right),
+\]
+which simplifies to $\mathcal{O}_p(L_n / b_n + L_n^2 / n) \xrightarrow{p} 0$ since $\frac{L_n^2}{\sqrt{n}\,b_n} = \frac{L_n}{b_n}\frac{L_n}{\sqrt{n}} = o(1)$.
+
+\emph{Part~(iii).} Set $m_t := \min(L_n, n - t)$, $U_t^*(r) := \sum_{s=1}^r c_{\tau^*(t+s)}$, and $S_{n,t}^* := \sum_{h=1}^{m_t} w_{L_n}(h) c_{\tau^*(t+h)}$ so $\tilde{\omega}_n^{*2} = n^{-1}\sum_{t=1}^n \psi_{n,t}^*$ with $\psi_{n,t}^* := c_{\tau^*(t)}(c_{\tau^*(t)} + 2 S_{n,t}^*)$. By exact truncated Abel summation by parts, for every $1 \le t \le n - 1$,
+\[
+  S_{n,t}^* = \frac{1}{L_n + 1}\sum_{r=1}^{m_t - 1} U_t^*(r) + \left(1 - \frac{m_t}{L_n + 1}\right) U_t^*(m_t),
+\]
+and by conditional stationarity of $\{\tau^*(s)\}$ under $\Prob^*$, the conditional law of $(U_t^*(1), \dots, U_t^*(L_n))$ does not depend on $t$; hence $\max_{1 \le t \le n} \E^*|S_{n,t}^*|^4 \le 16\,\E^*\big[\max_{1 \le r \le L_n}|U_0^*(r)|^4\big]$. Because Lemma~\ref{lem:cumulant_circular_runs}(3) gives $\E[\E^*|U_0^*(r_2) - U_0^*(r_1)|^4] \le C_3(r_2 - r_1)^2$ for all $0 \le r_1 < r_2 \le L_n$ (superadditive exponent $2 > 1$), M\'oricz's dyadic maximal inequality yields $\E[\E^*[\max_{1 \le r \le L_n}|U_0^*(r)|^4]] \le C_4 L_n^2$, so $\max_{1 \le t \le n}\E^*|S_{n,t}^*|^4 = \mathcal{O}_p(L_n^2)$. Since $\E^*[c_{\tau^*(t)}^4] \equiv n^{-1}\sum_{i=1}^n c_i^4 = \mathcal{O}_p(1)$, Cauchy--Schwarz gives $\max_{1 \le t \le n}\E^*[(\psi_{n,t}^*)^2] = \mathcal{O}_p(L_n)$. Whenever $t_2 > t_1 + L_n$, at least one jump in $\{t_1 + L_n + 1, \dots, t_2\}$ renders $\psi_{n,t_2}^*$ conditionally independent of $\psi_{n,t_1}^*$, giving $|\Cov^*(\psi_{n,t_1}^*, \psi_{n,t_2}^*)| \le (1 - p_n)^{(t_2 - t_1 - L_n)_+}\max_t \E^*[(\psi_{n,t}^*)^2]$. Summing over $1 \le t_1, t_2 \le n$ yields $\Var^*(\tilde{\omega}_n^{*2}) \le n^{-1}(2 L_n + 1 + 2 b_n)\mathcal{O}_p(L_n) = \mathcal{O}_p((L_n^2 + L_n b_n)/n) \xrightarrow{p} 0$ since $\frac{L_n b_n}{n} = \frac{L_n}{b_n}\frac{b_n^2}{n} \to 0$.
+
+\emph{Part~(iv).} Let $D_n^* := \bar{X}_n^* - \bar{X}_n = n^{-1}\sum_{t=1}^n c_{\tau^*(t)}$. Direct algebraic expansion using $\sum_{t=1}^{n-h} c_{\tau^*(t)} = n D_n^* - \sum_{t=n-h+1}^n c_{\tau^*(t)}$ and $\sum_{t=1}^{n-h} c_{\tau^*(t+h)} = n D_n^* - \sum_{t=1}^h c_{\tau^*(t)}$ yields the exact re-centering identity
+\begin{equation}
+\label{eq:exact_recentering_identity}
+  \hat{\gamma}_n^*(h) - \tilde{\gamma}_n^*(h)
+  = -\left(1 + \frac{h}{n}\right)(D_n^*)^2 + \frac{D_n^*}{n}\left(\sum_{t=1}^h c_{\tau^*(t)} + \sum_{t=n-h+1}^n c_{\tau^*(t)}\right) \qquad (0 \le h < n).
+\end{equation}
+By \eqref{eq:exact_sb_gamma_expectation} and Lemma~\ref{lem:cumulant_circular_runs}(1)--(2), $n\E^*[(D_n^*)^2] = \hat{\gamma}_n(0) + 2\sum_{h=1}^{n-1}(1 - h/n)(1 - p_n)^h\hat{\gamma}_n^{\mathrm{circ}}(h) = \mathcal{O}_p(1 + b_n/\sqrt{n} + b_n^2/n) = \mathcal{O}_p(1)$, so $D_n^* = \mathcal{O}_{\Prob^*}(n^{-1/2})$. Moreover, the dyadic maximal bound of Part~(iii) gives $\max_{1 \le h \le L_n}|\sum_{t=1}^h c_{\tau^*(t)}| = \mathcal{O}_{\Prob^*}(L_n^{1/2})$ (and identically for the reverse tail sum). Summing \eqref{eq:exact_recentering_identity} against $w_{L_n}(h)$ yields $|\hat{\omega}_n^{*2} - \tilde{\omega}_n^{*2}| = \mathcal{O}_{\Prob^*}(L_n / n + L_n^{3/2} / n^{3/2}) = o_{\Prob^*}(1)$. Combining Parts~(ii)--(iv) with $\hat{\omega}_n^2 \xrightarrow{p} \omega^2$ \citep{newey1987simple} and finiteness of $\mathcal{H}_0$ completes the proof.
+\end{proof}
+
+\subsection{Gaussian AR(1) Block Variance, KL Mixing, and Asymptotic Crossover}
+
+\begin{lemma}[Gaussian AR(1) Block Variance, Markov KL Mixing, and Asymptotic Crossover]
+\label{lem:gaussian_ar1_kl}
+Let $Z_t = \rho Z_{t-1} + \sqrt{1 - \rho^2}\,\varepsilon_t$ ($|\rho| < 1$, $\varepsilon_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$) be a stationary unit-variance Gaussian AR(1) sequence. For every integer $a \ge 1$,
+\begin{equation}
+\label{eq:ar1_exact_blk_var_kl}
+  \sigma_{\bar{Z}, a}^2 := \Var\!\left(\frac{1}{a}\sum_{t=1}^a Z_t\right) = \frac{1}{a}\left(\frac{1 + \rho}{1 - \rho} - \frac{2\rho(1 - \rho^a)}{a(1 - \rho)^2}\right), \qquad
+  \beta(a) \le \sqrt{-\frac{1}{4}\log\big(1 - \rho^{2a}\big)}.
+\end{equation}
+For $T$-round single-bit sign search at $\mathrm{SNR} = 0$ in Proposition~\ref{prop:adaptive_lower_and_ensemble}(a), the \emph{asymptotic} scaled bias limit satisfies
+\begin{equation}
+\label{eq:rho_crit}
+  \lim_{n \to \infty}\sqrt{\frac{n}{T}}\,\E\big[R(W_T) - \hat{R}_n(W_T)\big] = \sqrt{\frac{2}{\pi}\frac{1+\rho}{1-\rho}} > \sqrt{2\log 2}
+  \quad \Longleftrightarrow \quad
+  \rho > \rho_{\mathrm{crit}} := \frac{\pi \log 2 - 1}{\pi \log 2 + 1} \approx 0.37059.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding $\Var(a^{-1}\sum_{t=1}^a Z_t) = a^{-2}(a + 2\sum_{h=1}^{a-1}(a - h)\rho^h)$ yields the first formula in \eqref{eq:ar1_exact_blk_var_kl}. By the Markov property and Pinsker's inequality, $\beta(a) = \E[\TV(P_{Z_a \mid Z_0}, P_{Z_a})] \le \sqrt{\frac{1}{2}\KL(P_{Z_0, Z_a} \,\|\, P_{Z_0}\otimes P_{Z_a})} = \sqrt{-\frac{1}{4}\log(1 - \rho^{2a})}$. Solving $\frac{2}{\pi}\frac{1 + \rho}{1 - \rho} > 2\log 2$ gives \eqref{eq:rho_crit} (note this threshold is asymptotic: at finite $n = 2, \rho = 0.40$, finite-sample $\sqrt{\frac{2}{\pi}(1 + \rho)} \approx 0.9441 < \sqrt{2\log 2} \approx 1.1774$).
+\end{proof}
+
+\subsection{Generalized \texorpdfstring{$k$}{k}-FWER and FDP-StepM Extensions}
+\label{app:kfwer_fdp}
+
+We extend Theorem~\ref{thm:post_search_fwer} to $k\text{-}\mathrm{FWER}_n(M; \Prob) := \Prob(|\mathcal{R}_{n,B}^{(k)}(M) \cap \mathcal{I}_0(\Prob)| \ge k)$ and $\mathrm{FDP}(\mathcal{R}_{n,B}^{\mathrm{FDP}}(M)) := \frac{|\mathcal{R}_{n,B}^{\mathrm{FDP}}(M) \cap \mathcal{I}_0(\Prob)|}{\max(|\mathcal{R}_{n,B}^{\mathrm{FDP}}(M)|, 1)}$ \citep{lehmann2005generalizations,romano2007control,romano2008formalized} using the \emph{exact same plus-one rank convention} as \eqref{eq:rw_adjusted_p} (recall that unadjusted empirical $(1 - \alpha)$-quantiles do not guarantee finite-$B$ super-uniformity: at $B = 20, \alpha = 0.05$, exceeding the $19$th order statistic has rank probability $2/21 \approx 0.0952 > 0.05$, whereas plus-one ranks give $\lfloor 21\times 0.05\rfloor / 21 = 1/21 \le 0.05$). At stage $s \in \{1, \dots, m'\}$ with prefix $P_s = \{(1), \dots, (s - 1)\}$ and suffix $K_s = \{(s), \dots, (m')\}$, define the exact subset-maximum raw $p$-value \citep[Algorithms~2.1--2.2; see Remark~3.3 for their restricted-subset operative variant]{romano2007control} by
+\begin{equation}
+\label{eq:kfwer_pvals}
+  \tilde{p}_{k,n,(s)}^{\mathrm{sub}}(M) :=
+  \begin{cases}
+    \dfrac{1 + \sum_{r=1}^B \ind\{k\text{-}\max_{j \in M} T_{n,j}^{*(r)} \ge T_{n,(s)}\}}{B + 1} & (s < k), \\[8pt]
+    \max\limits_{\substack{I \subseteq P_s \\ |I| = k - 1}} \dfrac{1 + \sum_{r=1}^B \ind\{k\text{-}\max_{j \in I \cup K_s} T_{n,j}^{*(r)} \ge T_{n,(s)}\}}{B + 1} & (s \ge k),
+  \end{cases}
+\end{equation}
+and define our separately derived conservative per-draw pointwise upper envelope $\tilde{M}_{k,n}^{*(r)}(s) := k\text{-}\max_{j \in M} T_{n,j}^{*(r)}$ for $s < k$ and $\tilde{M}_{k,n}^{*(r)}(s) := \max_{I \subseteq P_s, |I|=k-1} k\text{-}\max_{j \in I \cup K_s} T_{n,j}^{*(r)} = \min\{\max_{j \in K_s} T_{n,j}^{*(r)},\, k\text{-}\max_{j \in M} T_{n,j}^{*(r)}\}$ for $s \ge k$ (evaluatable in $\mathcal{O}(B)$ operations per stage after sorting each bootstrap draw once in $\mathcal{O}(B m'\log m')$), with $\tilde{p}_{k,n,(s)}^{\mathrm{env}}(M) := \frac{1 + \sum_{r=1}^B \ind\{\tilde{M}_{k,n}^{*(r)}(s) \ge T_{n,(s)}\}}{B + 1} \ge \tilde{p}_{k,n,(s)}^{\mathrm{sub}}(M)$. Setting $p_{k,n,(s)}^{\mathrm{adj}} := \max_{1 \le u \le s}\tilde{p}_{k,n,(u)}$ (for either choice, keeping one consistent choice across all $k$) yields nested sets $\mathcal{R}_{n,B}^{(1)}(M) \subseteq \dots \subseteq \mathcal{R}_{n,B}^{(m')}(M)$; iterating $k = 1, 2, \dots$ until $N_k := |\mathcal{R}_{n,B}^{(k)}(M)| < \frac{k}{\gamma} - 1$ or $N_k = m'$ defines $\mathcal{R}_{n,B}^{\mathrm{FDP}}(M) := \mathcal{R}_{n,B}^{(\hat{k})}(M)$ \citep[Algorithm~4.1]{romano2007control}.
+
+\begin{proposition}[Post-Search $k$-FWER and FDP-StepM Control]
+\label{prop:kfwer_fdp_extensions}
+Under Assumption~\ref{assump:stepdown_reg}, for any single-touch embargoed shortlist $\hat{\mathcal{M}} = \Psi(S_{\mathrm{tr}}, \xi_{\mathrm{tr}}) \in \mathfrak{M}_m$ and fixed $B \ge 1$: (i) $\limsup_{n_{\mathrm{hold}}, g_n \to \infty} \Prob(|\mathcal{R}_{n_{\mathrm{hold}}, B}^{(k)}(\hat{\mathcal{M}}) \cap \mathcal{I}_0(\Prob)| \ge k) \le \frac{\lfloor (B + 1)\alpha\rfloor}{B + 1} \le \alpha$; and (ii) if $(B + 1)\alpha \ge 1$ and every $j \in \mathcal{H}_0 \setminus \mathcal{I}_0(\Prob)$ has fixed drift $\mu_j > 0$, then for any $\gamma \in (0, 1)$, $\limsup_{n_{\mathrm{hold}}, g_n \to \infty}\Prob(\mathrm{FDP}(\mathcal{R}_{n_{\mathrm{hold}}, B}^{\mathrm{FDP}}(\hat{\mathcal{M}})) > \gamma) \le \frac{\lfloor (B + 1)\alpha\rfloor}{B + 1} \le \alpha$.
+\end{proposition}
+
+\begin{proof}
+Fix $M \in \mathfrak{M}_m$ and $M_0 := M \cap \mathcal{I}_0(\Prob)$. For~(i), if $|M_0| < k$ then $k\text{-}\mathrm{FWER}_n(M; \Prob) = 0$; if $|M_0| \ge k$, $\Prob(k\text{-}\max_{j \in M_0} Z_j = x) \le \sum_{j \in M_0}\Prob(Z_j = x) = 0$ ensures $k\text{-}\max_{j \in M_0} Z_j$ is continuous on $\R$ without any non-collinearity restriction. At the rank $\hat{s}_k \ge k$ of the $k$-th largest statistic in $\{T_{n,j} : j \in M_0\}$, $I_0^* := M_0 \cap P_{\hat{s}_k}$ has $|I_0^*| = k - 1$ and $M_0 \subseteq I_0^* \cup K_{\hat{s}_k}$, so $\tilde{p}_{k,n,(\hat{s}_k)}^{\mathrm{env}}(M) \ge \tilde{p}_{k,n,(\hat{s}_k)}^{\mathrm{sub}}(M) \ge \frac{1 + \sum_{r=1}^B \ind\{k\text{-}\max_{j \in M_0} T_{n,j}^{*(r)} \ge k\text{-}\max_{j \in M_0} Z_{n,j}^0\}}{B + 1}$, yielding fixed-$M$ $\limsup \le \lfloor(B+1)\alpha\rfloor/(B+1)$. For~(ii), let $F_M := |M \setminus M_0|$ and $k_0 := \lfloor \frac{\gamma F_M}{1 - \gamma}\rfloor + 1$. On the event $\mathcal{E}_{\mathrm{det}, n} := \{M \setminus M_0 \subseteq \mathcal{R}_{n,B}^{(1)}(M)\}$ ($\Prob(\mathcal{E}_{\mathrm{det}, n}) \to 1$), if $k_0 > |M_0|$ then $V_{\hat{k}} := |\mathcal{R}_{n,B}^{(\hat{k})}(M) \cap M_0| \le |M_0| \le k_0 - 1 \le \frac{\gamma F_M}{1 - \gamma}$, making $\mathrm{FDP} = \frac{V_{\hat{k}}}{V_{\hat{k}} + F_M} \le \gamma$ deterministically; if $1 \le k_0 \le |M_0|$, $\mathrm{FDP} > \gamma$ forces $V_{\hat{k}} \ge k_0$ and hence $V_{k_0} \ge k_0$ (otherwise $N_{k_0} = V_{k_0} + F_M \le k_0 - 1 + F_M < \frac{k_0}{\gamma} - 1$ terminates the loop at $\hat{k} \le k_0$ with $V_{\hat{k}} \le V_{k_0} < k_0$). Coupling across embargo gap $g_n + 1$ and taking the finite maximum over $\mathfrak{M}_m$ as in Theorem~\ref{thm:post_search_fwer}(b)--(c) completes the proof.
+\end{proof}
+
+\section{Reproducibility and Computer-Algebra Sanity Checks (\texorpdfstring{\texttt{SymPy}}{SymPy})}
+\label{app:sympy}
+
+To complement the analytical proofs of stochastic limit theorems in Section~\ref{sec:theory} and Appendix~\ref{app:proofs}, the script \texttt{verify\_\allowbreak proofs\_\allowbreak wp01.py} executes ten deterministic symbolic and finite-grid computer-algebra sanity checks in \texttt{SymPy}~1.14.0 (using explicit fail-closed exceptions under \texttt{python -O} and storing the full verification report and runtime versions inside \texttt{results\_\allowbreak wp01.json}):
+\begin{enumerate}[leftmargin=2.0em]
+  \item \emph{Sub-Gaussian Dual (symbolic calculus):} Unique positive stationary point, second-derivative positivity, and closed-form minimum in Lemma~\ref{lem:legendre_duals}(a).
+  \item \emph{Sub-Gamma Dual (symbolic calculus):} Positive-branch root $\lambda_{\mathrm{S\Gamma}}^* \in (0, 1/c)$, strict convexity, block rescaling, and $c \to 0^+$ limit in Lemma~\ref{lem:legendre_duals}(b).
+  \item \emph{Parity Cauchy--Schwarz Slack and Mixing Exponent (symbolic algebra):} Algebraic identity $\frac{\sigma^2}{n}(\sqrt{I_1} - \sqrt{I_2})^2$ and threshold evaluation of \eqref{eq:exact_mixing_exponent} in Remark~\ref{rem:lrv_scaling}.
+  \item \emph{Lower Bound and Ensemble Sum (symbolic integral \& finite grid $T = 1,\dots,200$):} Half-normal integral $\sqrt{2/\pi}\,\sigma_{\bar{X},n}$, segment integral of $\sqrt{x}$, and finite-grid check of \eqref{eq:chain_rule_ensemble}.
+  \item \emph{Sparse Transcript Universe (finite combinatorial grid \& exact rationals):} Verification of $N(T, B_0, q) \le (qT + 1)^{B_0}$ and exact counts $N(60, 2, 1) = 1{,}831$, $N(100, 2, 1) = 5{,}051$, $N(196, 2, 1) = 19{,}307$.
+  \item \emph{Gaussian AR(1) Variance, KL, and Crossover (symbolic all-$a$ \& finite-$n$ contrast):} Symbolic equivalence of \eqref{eq:ar1_exact_blk_var_kl} for arbitrary integer $a \ge 1$, bivariate Gaussian KL divergence, asymptotic root $\rho_{\mathrm{crit}}$, and finite-$n = 2, \rho = 0.40$ non-underestimation check (Lemma~\ref{lem:gaussian_ar1_kl}).
+  \item \emph{Bootstrap Centering (symbolic finite matrices $n \in \{6, 10\}$):} Doubly-stochastic stationarity of circular resampling versus exact algebraic equivalence of \eqref{eq:mbb_boundary_bias} (Proposition~\ref{prop:circular_centering}).
+  \item \emph{HAC Identities, GARCH-$t_6$ Moments, and Correlation Attenuation (symbolic algebra \& quadrature):} Geometric survival sum, Bernoulli polynomial decomposition, Bartlett linear sum $L(L+2)/6$, truncated Abel summation by parts and exact re-centering identity \eqref{eq:exact_recentering_identity} (Lemma~\ref{lem:boot_hac_consistency}), exact GARCH-$t_6$ stationary kurtosis $291/41 \approx 7.0976$, order-$4.5$ moment contraction $0.898404 < 1$ ($\delta = 0.25$), and symbolic Student-$t_6$ correlation factor $\frac{9\pi}{32}$.
+  \item \emph{Plus-One Rank Grid, $k$-Max Envelope, and FDP Stopping Index (exact rationals \& exhaustive finite sets):} Plus-one rank super-uniformity contrasted with the $B = 20$ ordinary-quantile counterexample ($2/21 > 0.05$), integer Bonferroni grids at $B \in \{1{,}199, 2{,}999, 29{,}999\}$, exhaustive $6$-element subset checks of $k$-max superset monotonicity and $\tilde{M}_k(s) = \min\{m_s, z_{[k]}\}$, and $\gamma(k_0 + F) < k_0$ (Appendix~\ref{app:kfwer_fdp}).
+  \item \emph{Signed-Weight Prefix Sharpness, Sign-Reuse Witness, and History-Erasure CMI (symbolic $\chi_d$ recurrence \& exact $8$-cell Sheppard orthants):} Gaussian square-MGF integral $\sqrt{2}$, symbolic $\chi_d$ mean recurrence $\mu_{d+2} = \frac{d+1}{d}\mu_d$ evaluated on $\kappa = (0, 0.3, 0, 0.85, 0)$, $a = (2, 0, -1, 3, -1)$, $v = 1$ (upper bound $6.84089702448$, attainment ratio $0.9988676$ at $d = 512$), scalar odd/even sign-reuse witness at $n = 252, m = 64$ ($\E[A] = 17.346958$), and exact $8$-cell trivariate Gaussian sign CMI $I(\mathrm{sign}\,X; W_2 \mid W_1) \approx 6.4960 \times 10^{-5} > 64\,k_{\mathrm{hist}}$ at $a = 1/2, \varepsilon = 10^{-6}$ (Proposition~\ref{prop:signed_prefix_sharpness} and Remark~\ref{rem:sign_reuse_history_erasure}).
+\end{enumerate}
+
+\medskip\noindent\emph{Research and Verification Disclosure.} This institutional technical report was prepared with AI-assisted mathematical drafting, symbolic verification, and code synthesis. All theorems, proofs, Monte Carlo experiments, and empirical replications were verified through deterministic simulation scripts, computer-algebra and numerical checks, and independent technical review.
+
+\FloatBarrier
+\footnotesize
+\bibliographystyle{abbrvnat}
+\bibliography{references_wp01}
+
+\end{document}

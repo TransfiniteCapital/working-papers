@@ -1,0 +1,50 @@
+{
+  "paper_id": "TC-WP-2026-03",
+  "series": "Transfinite Capital Working Paper Series",
+  "version": "2.1.0",
+  "date": "2026-12",
+  "title": "Finite-Sample Risk Bounds for Robust Maronna-Tyler Spectral Shrinkage under Heavy-Tailed Elliptical Innovations and Serial Dependence",
+  "authors": [
+    {
+      "name": "Transfinite Capital Research",
+      "affiliation": "Transfinite Capital",
+      "email": "contact@transfinitecapital.com",
+      "url": "https://transfinitecapital.com"
+    }
+  ],
+  "abstract": "Classical sample covariance matrices and fourth-moment linear shrinkage estimators degrade severely in high-dimensional and singular concentration regimes (p/n in [0.08, 1.51]) when return innovations exhibit heavy-tailed elliptical distributions and persistent volatility clustering. First, under exogenously scale-modulated multivariate Student-t_nu processes, we derive the exact finite-sample Frobenius quadratic risk of the sample covariance matrix in terms of the marginal kurtosis factor kappa_nu = 3(nu - 2)/(nu - 4) and squared-volatility lag autocovariances, establishing infinite quadratic risk for nu <= 4 and infinite Monte Carlo loss variance for nu in (4, 8]. Second, we strictly separate the unnormalized penalized Maronna-Tyler negative log-likelihood---proving necessary and sufficient Hadamard-determinant coercivity on (max(0, 1 - n/p), 1]---from the trace-normalized eigen-ray operator Phi_alpha on the scatter manifold M_p, which admits a unique positive-definite fixed point for all alpha in (0, 1] with pathwise radial invariance and deterministic condition-number envelopes. Building on the normalized fixed-point iteration and oracle surrogate risk minimization of Chen, Wiesel, and Hero (2011), we show that the oracle surrogate optimum generally differs from the true fixed-point Frobenius and portfolio-variance optima, establish finite-sample bias of heuristic pilot-whitened moment plug-in rules, and compare vanishing-floor pilot calibration against five-fold cross-validated Global Minimum-Variance (GMV) calibration (RT-CV-GMV). Third, using Birkhoff-Hilbert projective geometry, we derive both conditioned-subcone and global geometric contraction bounds, prove a population fixed-point spectral sandwich, and establish a distribution-free relative-whitening finite-sample concentration bound E[||hat{Sigma}_{RT}(alpha) - Sigma^*_{RT}(alpha)||_F^2] = O((1 - alpha)^2 p^2 / (alpha^2 n)) for fixed alpha in the large-sample regime. Fourth, we prove an exact whitened Pythagorean GMV excess-variance identity, a bias-plus-variance perturbation bound under finite second moments, and a sharp dimension-free Kantorovich gross-leverage inequality 1 <= ||hat{w}||_1 <= (kappa + 1)/(2*sqrt(kappa)) with an explicit nontrivial high-dimensional equality construction. Seeded Monte Carlo ablations and a 24-year rolling out-of-sample GMV empirical study on 49 U.S. industry portfolios and 95 complete Size x Book-to-Market portfolios (2001-2024, spanning singular p > n windows, transaction costs, and 2008-2009 and 2020 crisis subperiods) demonstrate that Frobenius-calibrated robust scatter recovery does not automatically minimize singular portfolio variance, whereas directly targeting portfolio risk via RT-CV-GMV delivers competitive out-of-sample volatility, controlled gross leverage, and robust crisis stability.",
+  "jel_classification": [
+    "C13",
+    "C55",
+    "C58",
+    "G11"
+  ],
+  "msc_2020_classification": [
+    "62H12",
+    "62F35",
+    "62M10",
+    "91G10"
+  ],
+  "keywords": [
+    "high-dimensional covariance estimation",
+    "Maronna-Tyler M-estimator",
+    "spectral shrinkage",
+    "Hilbert projective metric",
+    "elliptical distributions",
+    "cross-validated shrinkage",
+    "global minimum-variance portfolio"
+  ],
+  "license": "CC-BY-4.0",
+  "files": {
+    "manuscript_tex": "TC-WP-2026-03.tex",
+    "manuscript_pdf": "TC-WP-2026-03.pdf",
+    "bibliography_bib": "references_wp03.bib",
+    "tables_tex": "tables_wp03.tex",
+    "figures_tex": "figures_wp03.tex",
+    "results_json": "results_wp03.json",
+    "simulation_script": "simulate_wp03.py",
+    "symbolic_verification_script": "verify_proofs_wp03.py",
+    "public_data_fetcher": "fetch_public_data_wp03.py",
+    "public_data_manifest": "data/manifest_wp03.json"
+  }
+}

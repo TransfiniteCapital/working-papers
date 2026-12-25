@@ -1,0 +1,60 @@
+{
+  "paper_id": "TC-WP-2026-01",
+  "version": "2.2.0",
+  "date": "2026-12",
+  "title": "Familywise Error Control After Adaptive Strategy Search in Dependent, Conditionally Heteroskedastic Time Series",
+  "authors": [
+    {
+      "name": "Transfinite Capital Research",
+      "affiliation": "Transfinite Capital",
+      "email": "contact@transfinitecapital.com",
+      "url": "https://transfinitecapital.com"
+    }
+  ],
+  "abstract": "Empirical strategy discovery in financial econometrics and stochastic signal processing routinely screens a library of candidate rules through sequential, feedback-driven backtests on an exploration window before forwarding a shortlisted subset to a confirmatory test. When return series exhibit serial dependence, conditional heteroskedasticity, and heavy tails, post-search inference faces three coupled distortions: adaptive overfitting during exploration, temporal boundary leakage across the exploration-confirmation split, and joint serial plus cross-sectional dependence among shortlisted candidates. We analyze an explicit exploration-embargo-confirmation architecture for strictly stationary beta-mixing time series. On the exploration side, Theorem 3.2 combines interleaved block disintegration with a chain-rule parity mutual-information inequality to derive finite-sample generalization bounds under sub-Gaussian and sub-Gamma block tails without introducing an artificial root-two parity penalty at even-sample serial independence, while clarifying how misspecified i.i.d.-variance plug-in bounds fail relative to justified full-sample sub-Gaussian bounds. Propositions 3.4 and 3.5 establish a constructive linear-in-T sample-complexity lower bound for unregularized sign-alignment search, derive simultaneously sharp signed-weight prefix-optimism and second-moment bounds with an exact (T - 1):1 information-timing separation, and Proposition 3.7 bounds holdout generalization across an explicit temporal embargo gap g >= 1 under sparse thresholded feedback. On the confirmatory side, Proposition 3.9 proves finite-sample centering unbiasedness of the circular stationary bootstrap against an exact algebraic boundary-deficit formula in non-circular moving-block resampling. Paired with a self-contained proof of uniform bootstrap Bartlett HAC consistency (Appendix Lemmas A.2-A.3), Theorem 3.11 establishes fixed-subset strong asymptotic Familywise Error Rate (FWER) control (for both fixed B and B_n -> infinity) and an end-to-end post-search FWER inequality showing that single-touch Romano-Wolf stepdown confirmation after arbitrary exploration over a finite candidate pool incurs at most an additive beta(g + 1) mixing penalty, whereas Proposition 3.12 provides a sufficient subset- and transcript-count level deflation for reusable holdout selection. Ten symbolic and finite-grid computer-algebra sanity checks in SymPy, Monte Carlo benchmarks (B = 2,999, M = 3,000) reporting nominal and size-matched power alongside high-persistence breakdown boundaries, and a retrospective empirical audit of 196 daily industry timing rules on the Kenneth R. French 49 Industry Portfolios (2000-2024, B = 29,999, including 127-day full-memory purge, double-cost, and execution-delay sensitivities) evaluate finite-sample FWER calibration and detection power.",
+  "jel_classification": [
+    "C12",
+    "C15",
+    "C44",
+    "C58"
+  ],
+  "msc_2020_classification": [
+    "62M10",
+    "62G09",
+    "62J15",
+    "94A17"
+  ],
+  "keywords": [
+    "Post-search inference",
+    "Familywise error rate",
+    "Adaptive data analysis",
+    "Mutual information",
+    "Beta-mixing time series",
+    "Temporal embargo",
+    "Stationary bootstrap",
+    "Romano-Wolf stepdown",
+    "HAC estimation",
+    "Conditional heteroskedasticity"
+  ],
+  "license": "CC-BY-4.0",
+  "companion_software": {
+    "package": "stationary-stepdown",
+    "version": "0.1.0",
+    "repository": "https://github.com/TransfiniteCapital/stationary-stepdown"
+  },
+  "reproduction": {
+    "fetch_data_command": "python fetch_ken_french_49.py",
+    "verify_data_command": "python fetch_ken_french_49.py --verify-existing",
+    "symbolic_verification_command": "python -O verify_proofs_wp01.py",
+    "simulation_and_empirical_command": "python simulate_wp01.py",
+    "latex_compile_command": "tectonic TC-WP-2026-01.tex",
+    "outputs": [
+      "data/kf49_daily_2000_2024.csv",
+      "data/kf49_manifest.json",
+      "results_wp01.json",
+      "tables_wp01.tex",
+      "figures_wp01.tex",
+      "TC-WP-2026-01.pdf"
+    ]
+  }
+}

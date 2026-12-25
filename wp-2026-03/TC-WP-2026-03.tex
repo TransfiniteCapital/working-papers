@@ -1,0 +1,843 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.85in,top=0.88in,bottom=0.88in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,enumitem,caption,fancyhdr,placeins,graphicx}
+\usepackage[round,authoryear]{natbib}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={Finite-Sample Risk Bounds for Robust Maronna-Tyler Spectral Shrinkage under Heavy-Tailed Elliptical Innovations and Serial Dependence},
+  pdfauthor={Transfinite Capital Research},
+  pdfsubject={Transfinite Capital Working Paper Series TC-WP-2026-03},
+  pdfkeywords={High-dimensional covariance estimation, Maronna-Tyler M-estimator, spectral shrinkage, Hilbert projective metric, elliptical distributions, cross-validated shrinkage, global minimum-variance portfolio}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Transfinite Capital Research $\cdot$ TC-WP-2026-03}}
+\fancyhead[R]{\footnotesize\textsc{Maronna--Tyler Spectral Shrinkage}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}{Assumption}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+
+\input{tables_wp03.tex}
+\input{figures_wp03.tex}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\footnotesize\textsc{Transfinite Capital Research $\cdot$ Working Paper Series $\cdot$ TC-WP-2026-03 $\cdot$ Version 2.1}}\\[0.80em]
+  {\LARGE\bfseries Finite-Sample Risk Bounds for Robust Maronna--Tyler Spectral Shrinkage under Heavy-Tailed Elliptical Innovations and Serial Dependence}\\[0.80em]
+  {\large Transfinite Capital Research}\\[0.28em]
+  {\small \texttt{contact@transfinitecapital.com} $\cdot$ \url{https://transfinitecapital.com}}\\[0.28em]
+  {\small December 2026}
+\end{center}
+
+\vspace{0.45em}
+\begin{abstract}
+\noindent Classical sample covariance matrices and fourth-moment linear shrinkage estimators degrade severely in high-dimensional and singular concentration regimes ($p / n \in [0.08, 1.51]$) when return innovations exhibit heavy-tailed elliptical distributions and persistent volatility clustering. First, under exogenously scale-modulated multivariate Student-$t_\nu$ processes, we derive the exact finite-sample Frobenius quadratic risk of the sample covariance matrix in terms of the marginal kurtosis factor $\kappa_\nu = 3(\nu - 2) / (\nu - 4)$ and squared-volatility lag autocovariances, establishing infinite quadratic risk for $\nu \le 4$ and infinite Monte Carlo loss variance for $\nu \in (4, 8]$. Second, we strictly separate the unnormalized penalized Maronna--Tyler negative log-likelihood---proving necessary and sufficient Hadamard-determinant coercivity on $(\max(0, 1 - n/p), 1]$---from the trace-normalized eigen-ray operator $\Phi_\alpha$ on the scatter manifold $\mathcal{M}_p$, which admits a unique positive-definite fixed point $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$ for all $\alpha \in (0, 1]$ with pathwise radial invariance and deterministic condition-number envelopes. Building on the normalized fixed-point iteration and oracle surrogate risk minimization of \citet{chen2011}, we prove that the oracle surrogate minimizer $\alpha_{\mathrm{ora}}^\star$ generally differs from the true fixed-point Frobenius and portfolio-variance minimizers, establish exact finite-sample bias counterexamples for heuristic pilot-whitened plug-in rules, and develop both a vanishing-floor pilot rule (\texttt{RT-Pilot}) and five-fold cross-validated Global Minimum-Variance calibration (\texttt{RT-CV-GMV}). Third, using Birkhoff--Hilbert projective geometry, we derive both conditioned-subcone and global $(1 - \eta_\alpha)$ geometric contraction bounds, prove a population fixed-point spectral sandwich, and establish a distribution-free relative-whitening finite-sample concentration bound $\mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\|_F^2] = \mathcal{O}((1 - \alpha)^2 p^2 / (\alpha^2 n))$ for fixed $\alpha$ in the large-sample regime. Fourth, we prove an exact whitened Pythagorean GMV excess-variance identity, a bias-plus-variance perturbation bound under finite second moments, and a sharp dimension-free Kantorovich gross-leverage envelope $1 \le \|\hat{w}\|_1 \le (\kappa + 1)/(2\sqrt{\kappa})$ with an explicit nontrivial high-dimensional equality construction. Matched-sample Monte Carlo ablations and a 24-year rolling out-of-sample GMV empirical study on 49 U.S.\ industry portfolios and 95 complete Size $\times$ Book-to-Market portfolios (2001--2024) show that Frobenius-calibrated scatter recovery does not automatically minimize singular portfolio variance, whereas targeting portfolio risk directly via \texttt{RT-CV-GMV} delivers competitive out-of-sample volatility, controlled gross leverage, and crisis resilience.
+
+\vspace{0.55em}
+\noindent\textbf{JEL Classification:} C13, C55, C58, G11.\par
+\noindent\textbf{MSC 2020 Classification:} 62H12, 62F35, 62M10, 91G10.\par
+\noindent\textbf{Keywords:} High-dimensional covariance estimation; Maronna--Tyler M-estimator; spectral shrinkage; Hilbert projective metric; elliptical distributions; cross-validated shrinkage; global minimum-variance portfolio.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Estimating a well-conditioned $p \times p$ covariance or scatter shape matrix $\Sigma \in \mathcal{S}_{++}^p$ from $n$ observations $x_1, \dots, x_n \in \mathbb{R}^p$ when the dimension-to-sample concentration ratio $c_n := p / n$ is non-negligible or exceeds unity is a central problem in multivariate statistics, array signal processing, and portfolio optimization \citep{marchenko1967,ledoit2004,elkaroui2010,fan2013}. Under light-tailed independent observations possessing finite fourth or eighth moments, eigenvalue spreading of the sample covariance matrix $\hat{S}_n = n^{-1}\sum_{t=1}^n x_t x_t^\top$ is effectively regularized by linear convex shrinkage toward a scaled identity or factor target \citep{ledoit2003,ledoit2004}, Gaussian minimum mean-squared error Oracle Approximating Shrinkage (OAS) \citep{chen2010}, or Stieltjes-transform and Epanechnikov-kernel analytical nonlinear shrinkage \citep{ledoit2012,ledoit2017,ledoit2020}. Norm-constrained and no-short-sale portfolio allocations likewise damp extreme inverse sample eigenvalues implicitly \citep{jagannathan2003,demiguel2009}.
+
+Financial and macroeconomic return series, however, depart systematically from light-tailed i.i.d.\ sampling along two distinct dimensions:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Heavy-tailed cross-sectional co-movement.} Daily and weekly equity and factor returns exhibit tail indices $\nu \in [2.5, 5]$, naturally modeled by elliptical scale mixtures \citep{fang1990} in which fourth moments either diverge ($\nu \le 4$) or inflate hyperbolically as $(\nu - 4)^{-1}$, while eighth moments---required for finite variance of the quadratic loss $\|\hat{S}_n - \Sigma\|_F^2$---diverge throughout $\nu \le 8$. Single extreme radial realizations $\|x_{t^\star}\|_2$ rotate leading sample eigenvectors toward rank-one outlier rays and simultaneously distort fourth-moment and trace-squared linear shrinkage intensities.
+  \item \emph{Conditional volatility clustering and common scale persistence.} Autoregressive conditional heteroskedasticity \citep{engle1982,bollerslev1986} introduces persistent serial correlation in radial return scales. When a common volatility factor modulates cross-sectional dispersion, both its unconditional fourth moment and its squared-volatility autocovariance structure alter the finite-sample quadratic risk of $\hat{S}_n$.
+\end{enumerate}
+
+In low-dimensional settings ($p$ fixed, $n \to \infty$), robust scatter M-estimators introduced by \citet{maronna1976} and \citet{huber1981} attenuate radial outliers via decreasing Mahalanobis weights. In particular, \citet{tyler1987} introduced the distribution-free scatter M-estimator solving $\Sigma = \frac{p}{n}\sum_{t=1}^n \frac{x_t x_t^\top}{x_t^\top \Sigma^{-1} x_t}$ up to positive scalars, eliminating radial multipliers across all continuous elliptical laws \citep[see also][]{kent1991,frahm2010}. Yet unregularized Tyler estimation breaks down altogether when $n \le p$: for $n < p$ (or $n - 1 < p$ after sample-mean centering), the observations lie in a proper linear subspace so the sample covariance is rank-deficient, while even at $n = p$ (where uncentered continuous observations have full rank almost surely) unregularized Tyler loses uniqueness and boundary coercivity on general-position rays \citep{tyler1987,zhang2016}. Even in nonsingular high-concentration regimes $p / n \in [0.4, 0.99]$, unregularized Maronna and Tyler estimators suffer severe Marchenko--Pastur spectral spreading \citep{couillet2015,zhang2016}, although non-asymptotic recovery guarantees for unregularized Tyler exist when $n \gg p$ \citep{soloveychik2015,franks2020}.
+
+To extend distribution-free scatter estimation to $p \ge n$, \citet{chen2011} introduced the trace-normalized regularized Tyler fixed-point iteration together with a closed-form oracle surrogate shrinkage coefficient, while \citet{pascal2014}, \citet{ollila2014}, and \citet{sun2014} established existence and uniqueness criteria for fixed-scale penalized likelihoods and trace-normalized iterations via Riemannian geodesic convexity on $\mathcal{S}_{++}^p$ \citep{bhatia2007,wiesel2012,zhang2013,sra2015}. Subsequent random-matrix analyses characterized proportional-limit ($p, n \to \infty$, $p/n \to c$) asymptotics for Frobenius scatter loss \citep{couillet2014}, minimum-variance portfolio risk optimization \citep{yang2015}, and fixed-$p$ Gaussian fluctuations \citep{kammoun2016}. On the non-asymptotic side, \citet{goes2020} analyzed sparse thresholded regularized Tyler estimation for $p > n$, \citet{aboumoustafa2023} proposed leave-one-out log-likelihood shrinkage selection, and \citet{romanov2023} proved non-asymptotic concentration of regularized Tyler and Maronna estimators around a scaled sample covariance under sub-Gaussian or convex-concentration models.
+
+\subsection{Positioning and Summary of Contributions}
+
+Table~\ref{tab:wp03_novelty} provides a proposition-by-proposition comparison of our theoretical, algorithmic, and empirical scope against the eleven closest precedents in the robust scatter and shrinkage literature.
+
+\begin{table}[htbp]
+\centering
+\caption{Proposition-by-Proposition Comparison with Closest Prior Literature on Regularized Tyler Shrinkage}
+\label{tab:wp03_novelty}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.40cm}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{2.10cm}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{6.65cm}}
+\toprule
+Reference & Regime & Radial Model & Target / Metric & Relationship to Present Manuscript \\
+\midrule
+\citet{chen2011} & Any $p/n$ & i.i.d.\ Elliptical & Normalized $\Phi_\alpha$, $R_{\mathrm{ora}}$ & Derived normalized iteration \eqref{eq:rt_operator}, convergence, and oracle surrogate $\alpha_{\mathrm{ora}}^\star$ \eqref{eq:alpha_star}; we attribute these directly, prove $\alpha_{\mathrm{ora}}^\star \neq \alpha_{\mathrm{RT}}^\star$, and replace biased plug-ins. \\
+\citet{ollila2014} & Any $p/n$ & i.i.d.\ Elliptical & Fixed-scale $\mathcal{L}_{\alpha,\tau}$ & Proved subspace coercivity $(1{-}\alpha)p N(V)/n < \dim V$; we separate $\tilde{\Sigma}_{\mathrm{PL}}$ from $\hat{\Sigma}_{\mathrm{RT}}$ and give a direct Cauchy--Binet/Hadamard proof. \\
+\citet{sun2014} & Any $p/n$ & Arbitrary nonzero & $\tilde{\Sigma}_{\mathrm{PL}}$ vs.\ $\Phi_\alpha$ & Distinguished fixed-scale $(1{-}n/p)$ barrier from all-$\alpha$ existence of $\Phi_\alpha$; we derive explicit conditioned and global $(1{-}\eta_\alpha)$ contraction rates. \\
+\citet{soloveychik2015} & $n > p$ & i.i.d.\ Elliptical & Unregularized Tyler & Non-asymptotic inverse-scatter bounds for $\alpha = 0$, $n > p$; breaks down for $p \ge n$ where ridge $\alpha > 0$ is required. \\
+\citet{yang2015} & $p/n \to c$ & i.i.d.\ Elliptical & RMT GMV risk & Proportional-limit RMT portfolio calibration and equity tests; we provide finite-sample Pythagorean/Kantorovich bounds and 5-fold \texttt{RT-CV-GMV}. \\
+\citet{kammoun2016} & Fixed $p$, $n\to\infty$ & i.i.d.\ Elliptical & Asymptotic CLT & Fixed-dimension Gaussian fluctuations around population RT limit; we prove non-asymptotic concentration with explicit $(p, \kappa, \alpha, n)$ constants. \\
+\citet{zhang2016} & $p/n \to c < 1$ & i.i.d.\ Elliptical & Tyler MP law & Proved Marchenko--Pastur spectral limit for unregularized Tyler ($c < 1$); motivates ridge regularization as $c \uparrow 1$ and $c > 1$. \\
+\citet{franks2020} & $n \gtrsim p$ & Elliptical / Frame & Unregularized Tyler & Quantum-expansion sample and iteration bounds for $\alpha = 0$; does not address ridge operator $\Phi_\alpha$ or portfolio leverage. \\
+\citet{goes2020} & $p > n$ (sparse) & i.i.d.\ Elliptical & Thresholded RT & Sparse entrywise thresholding under isotropic-target assumptions; we analyze unthresholded anisotropic $\Sigma_{\mathrm{RT}}^\star(\alpha)$ and factor GMV portfolios. \\
+\citet{aboumoustafa2023} & Any $p/n$ & i.i.d.\ Elliptical & LOO RT likelihood & Approximate leave-one-out Tyler log-likelihood calibration; we compare 5-fold geodesic likelihood CV against direct out-of-fold GMV variance CV. \\
+\citet{romanov2023} & $p/n$ bounded & Sub-Gaussian / LC & RT vs.\ scaled $\hat{S}_n$ & Concentrates RT around scaled $\hat{S}_n$ under light-tailed/log-concave laws; fails when $\nu \le 4$ where $\hat{S}_n$ has infinite quadratic risk. \\
+\midrule
+\textbf{This Paper (v2.1)} & Any $p/n$ (exist.); large $n$ (conc.) & Arbitrary pathwise $r_t \neq 0$ & $\Phi_\alpha$, $\Sigma_{\mathrm{RT}}^\star(\alpha)$, GMV VR \& $\|\hat{w}\|_1$ & Exogenous-scale sample breakdown + $t_{10}$-GARCH lag verification; strict $\tilde{\Sigma}_{\mathrm{PL}}$ vs.\ $\Phi_\alpha$ separation; explicit local/global projective contraction; population spectral sandwich; relative-whitening $\mathcal{O}((1{-}\alpha)^2 p^2/(\alpha^2 n))$ fixed-point bound; Kantorovich GMV leverage bound + $p{=}1000$ attainment; radial-ambiguity \& estimated-origin qualifications; singular floor ablations and 2001--2024 KF49/KF95 rolling OOS GMV study. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically, our contributions are organized along five results:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exogenous-Scale Sample Covariance Risk and Lag Diagnostics (Proposition~\ref{prop:breakdown} and Remark~\ref{rem:lw_oas_failure}):} Under covariance-standardized Student-$t_\nu$ innovations ($\nu > 2$) modulated by an exogenous stationary common volatility sequence $\{\sigma_t\}$ independent of the directional and heavy-tail innovations, we derive the exact finite-sample Frobenius MSE of $\hat{S}_n$, explain why finite-variance Monte Carlo estimation of Frobenius MSE requires $\nu > 8$, and establish the exact single-outlier shrinkage limits of linear Ledoit--Wolf and OAS.
+  \item \textbf{Strict Variational Separation, Hadamard Coercivity Proof, and Calibration Analysis (Theorem~\ref{thm:tyler} and Remarks~\ref{rem:separation}--\ref{rem:cv_calibration}):} We maintain distinct formulations for the fixed-scale penalized likelihood $\tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau)$---proving necessary and sufficient coercivity on $(\max(0, 1 - n/p), 1]$ via Cauchy--Binet and Hadamard determinant inequalities---and the trace-normalized eigen-ray operator $\Phi_\alpha$, which admits a unique fixed point $\hat{\Sigma}_{\mathrm{RT}}(\alpha) \in \mathcal{M}_p$ for \emph{all} $\alpha \in (0, 1]$ without a $1 - n/p$ barrier \citep{sun2014}. Explicitly crediting \citet{chen2011} for the oracle surrogate coefficient $\alpha_{\mathrm{ora}}^\star$, we prove by exact finite-sample counterexamples that (i) $\alpha_{\mathrm{ora}}^\star$ differs from the actual fixed-point Frobenius minimizer $\alpha_{\mathrm{RT}}^\star$, and (ii) heuristic pilot-whitened moment inversion is biased in finite samples. We introduce a vanishing floor $\alpha_{\min}(n) = \min(0.99, 10^{-3}/\sqrt{n})$ for unclipped pilot calibration (\texttt{RT-Pilot}) alongside five-fold cross-validated GMV calibration (\texttt{RT-CV-GMV}).
+  \item \textbf{Projective Contraction Rates, Population Spectral Sandwich, and Relative-Whitening Concentration (Proposition~\ref{prop:contraction}):} Using Birkhoff--Thompson projective geometry \citep{birkhoff1957,thompson1963}, we prove both conditioned-subcone $\mathcal{O}(\alpha^{-1}\log(1/\varepsilon))$ iteration complexity and a global $(1 - \eta_{\mathrm{glob}}(\alpha))$ contraction bound on $e^{d_H} - 1$ across all of $\mathcal{M}_p$. We prove that the population fixed point $\Sigma_{\mathrm{RT}}^\star(\alpha)$ is simultaneously diagonalizable with $\Sigma_S$ and satisfies $\lambda_{\min}(\Sigma_S) \le \lambda_{\min}(\Sigma_{\mathrm{RT}}^\star(\alpha)) \le \lambda_{\max}(\Sigma_{\mathrm{RT}}^\star(\alpha)) \le \lambda_{\max}(\Sigma_S)$, and we establish a relative-whitening finite-sample concentration bound $\mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\|_F^2] \le C_{\mathrm{RT}}^{\mathrm{sharp}}(\Sigma_S)(1 - \alpha)^2 p^2 / (\alpha^2 n)$ for fixed $\alpha$ when $n \ge C_\star(\Sigma_S)p/\alpha^2$, requiring zero radial moment assumptions.
+  \item \textbf{Whitened GMV Excess-Variance Identity and Dimension-Free Gross-Leverage Attainment (Theorem~\ref{thm:gmv} and Corollary~\ref{cor:leverage}):} Distinguishing the deterministic scatter dispersion ratio from second-moment conditional variance ($\nu > 2$) and qualifying fixed-$\alpha$ regularization bias honestly, we establish an exact whitened Pythagorean GMV representation and prove the dimension-free Kantorovich gross-leverage inequality $1 \le \|\hat{w}(\hat{\Sigma})\|_1 \le [\kappa(\hat{\Sigma}) + 1]/[2\sqrt{\kappa(\hat{\Sigma})}]$, demonstrating nontrivial exact attainment at $p = 1000, \kappa = 4$ ($\|\hat{w}\|_1 = 1.25$).
+  \item \textbf{Expanded Competitive Monte Carlo Ablations and 2001--2024 Public Equity Empirical Study (Sections~\ref{sec:mc}--\ref{sec:empirical}):} Using unit-direction pre-normalization and real Cholesky solves converged to $10^{-10}$ relative residual tolerance, we benchmark ten competitive estimators---including \citet{ledoit2020} analytical nonlinear shrinkage (with Appendix~C singular zero-eigenvalue regularization), spatial-sign linear shrinkage, regularized Student-$t_5$ M-estimation, \citet{chen2011} RT, \texttt{RT-Pilot}, and \texttt{RT-CV-GMV}---across synthetic ablations and rolling out-of-sample U.S.\ equity portfolios from the \citet{french2026} Data Library ($p = 49$ industries and $p = 95$ complete Size $\times$ Book-to-Market portfolios, spanning singular windows $n = 40$ and $n = 63$).
+\end{itemize}
+
+\subsection{Notation}
+
+Let $\mathcal{S}^p$ denote the space of $p \times p$ real symmetric matrices with Frobenius inner product $\langle A, B \rangle_F := \tr(AB)$ and norm $\|A\|_F := \sqrt{\tr(A^2)}$. Let $\mathcal{S}_{++}^p \subset \mathcal{S}^p$ denote the open cone of symmetric positive-definite matrices ordered by $A \preceq B \iff B - A \succeq 0$, and define the bounded (non-closed) trace-normalized scatter manifold
+\begin{equation}
+  \mathcal{M}_p := \big\{ M \in \mathcal{S}_{++}^p : \tr(M) = p \big\},
+  \label{eq:mp_def}
+\end{equation}
+whose positive-semidefinite closure $\overline{\mathcal{M}}_p = \{M \succeq 0 : \tr(M) = p\}$ is compact with Frobenius diameter $\sup_{A, B \in \mathcal{M}_p}\|A - B\|_F \le 2p$ (in fact $\sqrt{2p(p-1)} < 2p$). Ordered eigenvalues of $A \in \mathcal{S}_{++}^p$ are $\lambda_{\max}(A) = \lambda_1(A) \ge \dots \ge \lambda_p(A) = \lambda_{\min}(A) > 0$, $\|A\|_{\mathrm{op}} = \lambda_{\max}(A)$, and $\kappa(A) := \lambda_{\max}(A)/\lambda_{\min}(A) \ge 1$. Hilbert's projective metric and Thompson's part metric on $\mathcal{S}_{++}^p$ are $d_H(A, B) := \log\kappa(B^{-1/2} A B^{-1/2})$ and $d_T(A, B) := \|\log(B^{-1/2} A B^{-1/2})\|_{\mathrm{op}}$. Finally, $\mathbb{S}^{p-1} := \{u \in \mathbb{R}^p : \|u\|_2 = 1\}$ carries uniform Haar probability measure $\Unif(\mathbb{S}^{p-1})$, and $\mathbf{1}_p := (1, \dots, 1)^\top \in \mathbb{R}^p$.
+
+\section{Exogenously Scale-Modulated Elliptical Processes and Sample Risk Breakdown}
+\label{sec:breakdown}
+
+Let $\Sigma \in \mathcal{S}_{++}^p$ denote the cross-sectional dispersion matrix and define its trace-normalized scatter shape
+\begin{equation}
+  \Sigma_S := \frac{p}{\tr(\Sigma)}\, \Sigma \in \mathcal{M}_p.
+  \label{eq:sigma_shape}
+\end{equation}
+To obtain an exact closed-form characterization of sample second-moment breakdown under heavy tails and volatility persistence, we state the exogenous common-scale Gaussian mixture model explicitly.
+
+\begin{assumption}[Exogenously Scale-Modulated Elliptical Process]
+\label{ass:dgp}
+Observations $x_1, \dots, x_n \in \mathbb{R}^p$ satisfy
+\begin{equation}
+  x_t = \sigma_t \, s_t \, \Sigma^{1/2} g_t, \qquad t = 1, \dots, n,
+  \label{eq:elliptical_dgp}
+\end{equation}
+where $\{g_t\}_{t=1}^n \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_p)$, $\{s_t\}_{t=1}^n$ are i.i.d.\ positive heavy-tail scalars independent of $\{g_t\}_{t=1}^n$, and $\{\sigma_t\}_{t=1}^n$ is an \emph{exogenous} strictly stationary positive common volatility process independent of the entire innovation sequence $\{(g_t, s_t)\}_{t=1}^n$. When unconditional second moments exist, $\mathbb{E}[\sigma_t^2] = 1$, and covariance-standardized Student-$t_\nu$ radial multipliers ($\nu > 2$) are parameterized via $w_t \stackrel{\mathrm{i.i.d.}}{\sim} \chi_\nu^2$ by
+\begin{equation}
+  s_t := \sqrt{\frac{\nu - 2}{w_t}}, \qquad \nu > 2,
+  \label{eq:student_scale}
+\end{equation}
+so that $\Cov(x_t) = \Sigma$ for all $\nu > 2$. (For canonical unstandardized Student-$t_\nu$ laws with $0 < \nu \le 2$, $s_t := \sqrt{\nu / w_t}$ has $\mathbb{E}[s_t^2] = +\infty$, so population second moments themselves do not exist.)
+\end{assumption}
+
+Two scope boundaries of Assumption~\ref{ass:dgp} merit emphasis. First, full independence between $\{\sigma_t\}$ and $\{(g_t, s_t)\}$ describes an exogenous stochastic-volatility or common-factor volatility multiplier; in a conventional return-driven endogenous GARCH recursion where $\sigma_t^2$ is measurable with respect to past return norms $\|x_{t-1}\|_2^2$, lagged inner products couple $\sigma_t^2$ with past $s_{t-h}^2 \|g_{t-h}\|_2^2$ and require separate fourth-moment recursions (whereas the pathwise radial cancellation of Section~\ref{sec:tyler} holds equally for endogenous and exogenous scales). Second, any finite-fourth-moment Gaussian scale mixture satisfies $\mathbb{E}[r_t^4] \ge (\mathbb{E}[r_t^2])^2$ by Cauchy--Schwarz and therefore exhibits marginal kurtosis at least $3$, whereas general non-mixture elliptical distributions may be platykurtic \citep{fang1990}.
+
+\begin{proposition}[Exact Sample Frobenius Risk under Heavy Tails and Exogenous Volatility Persistence]
+\label{prop:breakdown}
+Let $\hat{S}_n := \frac{1}{n}\sum_{t=1}^n x_t x_t^\top$ be formed from $x_1, \dots, x_n$ satisfying Assumption~\ref{ass:dgp}.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{i.i.d.\ Student-$t_\nu$ Innovations ($\sigma_t \equiv 1$):} Under \eqref{eq:student_scale} ($\nu > 2$), $\mathbb{E}[\hat{S}_n] = \Sigma$. If $\nu > 4$, every nonzero linear projection $a^\top x_t$ has marginal kurtosis
+  \begin{equation}
+    \kappa_\nu := \frac{\mathbb{E}[(a^\top x_t)^4]}{\big(\mathbb{E}[(a^\top x_t)^2]\big)^2}
+    = \frac{3(\nu - 2)}{\nu - 4} > 3,
+    \label{eq:kappa_nu}
+  \end{equation}
+  and the exact finite-sample Frobenius MSE of $\hat{S}_n$ is
+  \begin{equation}
+    \mathbb{E}\big[\|\hat{S}_n - \Sigma\|_F^2\big]
+    = \frac{1}{n}\left[ \frac{\kappa_\nu}{3}\big(\tr\Sigma\big)^2 + \left(\frac{2\kappa_\nu}{3} - 1\right)\tr(\Sigma^2) \right],
+    \label{eq:sample_fro_risk}
+  \end{equation}
+  converging to $n^{-1}[(\tr\Sigma)^2 + \tr(\Sigma^2)]$ as $\nu \to \infty$ and diverging to $+\infty$ as $\nu \downarrow 4$. For every $\nu \in (2, 4]$ and $n \ge 1$, $\mathbb{E}[\|\hat{S}_n - \Sigma\|_F^2] = +\infty$ (and for unstandardized $0 < \nu \le 2$, $\mathbb{E}[\|\hat{S}_n - A\|_F^2] = +\infty$ for every $A \in \mathcal{S}^p$). Moreover, $\Var(\|\hat{S}_n - \Sigma\|_F^2) < \infty$ if and only if $\nu > 8$.
+  \item \textbf{Exogenous Common Volatility Scaling:} Suppose $\{\sigma_t\}_{t=1}^n$ in Assumption~\ref{ass:dgp} satisfies $\mathbb{E}[\sigma_t^2] = 1$, $\gamma_\sigma := \mathbb{E}[\sigma_t^4] \in [1, \infty)$, and squared-volatility autocovariance $c_h := \Cov(\sigma_t^2, \sigma_{t+h}^2)$ for lags $h \ge 1$. Then for every $\nu > 4$,
+  \begin{equation}
+    \mathbb{E}\big[\|\hat{S}_n - \Sigma\|_F^2\big]
+    = \frac{1}{n}\left[ \frac{\gamma_\sigma \kappa_\nu}{3}\big(\tr\Sigma\big)^2 + \left(\frac{2\gamma_\sigma \kappa_\nu}{3} - 1\right)\tr(\Sigma^2) \right]
+    + \frac{2\,\tr(\Sigma^2)}{n^2}\sum_{h=1}^{n-1} (n - h) c_h.
+    \label{eq:garch_fro_risk}
+  \end{equation}
+  The cross-lag term strictly increases Frobenius MSE whenever $\sum_{h=1}^{n-1}(n - h)c_h > 0$ (as in persistent positive-autocovariance ARCH/GARCH volatility processes with $c_h > 0$, though stationary processes with alternating sign such as $\sigma_t^2 = 1 + d U (-1)^t$, $0 < d < 1$, $\mathbb{P}(U = \pm 1) = 1/2$, can yield $c_1 = -d^2 < 0$). Whenever $\nu \in (2, 4]$ or $\gamma_\sigma = +\infty$, $\mathbb{E}[\|\hat{S}_n - \Sigma\|_F^2] = +\infty$ for all $n \ge 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $w \sim \chi_\nu^2$, $\mathbb{E}[w^{-k}] = \Gamma(\nu/2 - k)/[2^k\Gamma(\nu/2)] < \infty$ if and only if $\nu > 2k$, and $+\infty$ for $\nu \le 2k$. Setting $k = 1$ ($\nu > 2$) gives $\mathbb{E}[w_t^{-1}] = (\nu - 2)^{-1}$ and $\mathbb{E}[s_t^2] = 1$; setting $k = 2$ ($\nu > 4$) gives $\mathbb{E}[w_t^{-2}] = [(\nu - 2)(\nu - 4)]^{-1}$, $\mathbb{E}[s_t^4] = (\nu - 2)/(\nu - 4)$, and $\kappa_\nu = 3\mathbb{E}[s_t^4]$, proving \eqref{eq:kappa_nu}. Setting $k = 4$ shows $\mathbb{E}[\|\hat{S}_n - \Sigma\|_F^4] < \infty \iff \mathbb{E}[s_t^8] < \infty \iff \nu > 8$.
+
+With $z_t := \Sigma^{1/2} g_t$ and $r_t := \sigma_t s_t$, orthogonal invariance yields $\mathbb{E}[\|z_t z_t^\top\|_F^2] = \mathbb{E}[(z_t^\top z_t)^2] = (\tr\Sigma)^2 + 2\,\tr(\Sigma^2)$. Expanding $\|\hat{S}_n - \Sigma\|_F^2 = n^{-2}\sum_{t=1}^n \|x_t x_t^\top - \Sigma\|_F^2 + n^{-2}\sum_{s \neq t}\langle x_s x_s^\top - \Sigma, x_t x_t^\top - \Sigma \rangle_F$, the diagonal expectation equals $\frac{\gamma_\sigma \kappa_\nu}{3}[(\tr\Sigma)^2 + 2\,\tr(\Sigma^2)] - \tr(\Sigma^2)$. For $s \neq t$, independence of the exogenous path $\{\sigma_1, \dots, \sigma_n\}$ from $\{(g_u, s_u)\}_{u=1}^n$ yields $\mathbb{E}[x_s x_s^\top - \Sigma \mid \{\sigma_u\}] = (\sigma_s^2 - 1)\Sigma$ and $\mathbb{E}[\langle x_s x_s^\top - \Sigma, x_t x_t^\top - \Sigma \rangle_F] = \Cov(\sigma_s^2, \sigma_t^2)\,\tr(\Sigma^2)$. Counting $2(n - h)$ pairs at lag $h = |t - s|$ proves \eqref{eq:garch_fro_risk} and its specialization \eqref{eq:sample_fro_risk}. Finally, when $\mathbb{E}[r_1^4] = +\infty$ (including $\nu \in (2, 4]$, unstandardized $0 < \nu \le 2$, or $\gamma_\sigma = +\infty$), $\hat{S}_n \succeq n^{-1} x_1 x_1^\top \succeq 0$ implies $\|\hat{S}_n\|_F \ge n^{-1}\|x_1\|_2^2$ pointwise, so $\mathbb{E}[\|\hat{S}_n\|_F^2] = +\infty$ and $\|\hat{S}_n - A\|_F \ge \|\hat{S}_n\|_F - \|A\|_F$ forces $\mathbb{E}[\|\hat{S}_n - A\|_F^2] = +\infty$.
+\end{proof}
+
+\begin{remark}[Exact Single-Outlier Asymptotics of Linear Ledoit--Wolf and OAS]
+\label{rem:lw_oas_failure}
+Suppose one observation experiences an extreme radial shock $\|x_1\|_2 = R \to \infty$ while $\{x_t\}_{t=2}^n$ remain bounded ($p, n \ge 2$). Then $\hat{S}_n = n^{-1} R^2 e_1 e_1^\top + O(1)$, so $\tr(\hat{S}_n) = R^2/n + O(1)$, $\tr(\hat{S}_n^2) = R^4/n^2 + O(R^2)$, and $\sum_{t=1}^n \|x_t\|_2^4 = R^4 + O(1)$. Both the numerator $\hat{b}_n^2 = [n^{-1}\sum_{t=1}^n \|x_t\|_2^4 - \tr(\hat{S}_n^2)]/(pn)$ and the denominator $\hat{d}_n^2 = [\tr(\hat{S}_n^2) - (\tr\hat{S}_n)^2/p]/p$ of \citet{ledoit2004} grow at identical fourth-power order $R^4$, converging to the deterministic limit
+\[
+  \lim_{R \to \infty} \hat{\delta}_{\mathrm{LW}}
+  = \min\!\left(1,\; \frac{1 - 1/n}{1 - 1/p}\right),
+  \qquad\text{whereas}\qquad
+  \lim_{R \to \infty} \hat{\delta}_{\mathrm{OAS}}
+  = \min\!\left(1,\; \frac{2}{n + 1 - 2/p}\right)
+\]
+for \citet{chen2010}. For example, at $(p, n) = (150, 100)$, a single large outlier drives $\hat{\delta}_{\mathrm{LW}} \to 0.9966$ (collapsing $\hat{\Sigma}_{\mathrm{LW}}$ almost entirely onto scaled $I_p$), whereas $\hat{\delta}_{\mathrm{OAS}} \to 0.0198$ (retaining $98\%$ weight on the corrupted rank-one spike).
+\end{remark}
+
+\section{Regularized Maronna--Tyler Spectral Shrinkage: Two Distinct Estimators}
+\label{sec:tyler}
+
+A foundational structural distinction in robust regularized scatter estimation---emphasized by \citet[Theorem~11, Remark~12, and Proposition~13]{sun2014}---separates the fixed-scale penalized negative log-likelihood estimator on $\mathcal{S}_{++}^p$ from the trace-normalized eigen-ray fixed-point estimator on $\mathcal{M}_p$. Maintaining distinct notation and domains for these two objects resolves several subtle existence and calibration questions.
+
+For observations $x_1, \dots, x_n \in \mathbb{R}^p \setminus \{0\}$ and shrinkage parameter $\alpha \in (0, 1]$, define the $1$-homogeneous Tyler scatter operator $\mathcal{G}_n : \mathcal{S}_{++}^p \to \mathcal{S}^p$, the trace-homogeneous cone map $\mathcal{T}_\alpha : \mathcal{S}_{++}^p \to \mathcal{S}_{++}^p$, and the trace-normalized operator $\Phi_\alpha : \mathcal{M}_p \to \mathcal{M}_p$ \citep{chen2011,sun2014}:
+\begin{equation}
+  \mathcal{G}_n(\Sigma) := \frac{p}{n}\sum_{t=1}^n \frac{x_t x_t^\top}{x_t^\top \Sigma^{-1} x_t},
+  \qquad
+  \mathcal{T}_\alpha(\Sigma) := (1 - \alpha)\,\mathcal{G}_n(\Sigma) + \alpha \frac{\tr(\Sigma)}{p} I_p,
+  \qquad
+  \Phi_\alpha(\Sigma) := \frac{p}{\tr(\mathcal{T}_\alpha(\Sigma))}\, \mathcal{T}_\alpha(\Sigma).
+  \label{eq:rt_operator}
+\end{equation}
+Separately, for a fixed penalty scale $\tau > 0$, define the fixed-scale penalized negative log-likelihood functional on $\mathcal{S}_{++}^p$ \citep{wiesel2012,ollila2014}:
+\begin{equation}
+  \mathcal{L}_{\alpha,\tau}(\Sigma)
+  := \frac{(1 - \alpha)p}{n}\sum_{t=1}^n \log\big(x_t^\top \Sigma^{-1} x_t\big) + \alpha \tau\,\tr(\Sigma^{-1}) + \log\det(\Sigma).
+  \label{eq:penalized_nll}
+\end{equation}
+
+\begin{remark}[Variational Separation of $\tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau)$ and $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$]
+\label{rem:separation}
+Differentiating \eqref{eq:penalized_nll} with respect to $K = \Sigma^{-1} \in \mathcal{S}_{++}^p$ yields the fixed-scale stationary equation
+\begin{equation}
+  \tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau)
+  = (1 - \alpha)\,\mathcal{G}_n\big(\tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau)\big) + \alpha \tau I_p,
+  \qquad
+  \tr\big(\tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau)^{-1}\big) = \frac{p}{\tau}.
+  \label{eq:pl_stationary}
+\end{equation}
+By contrast, a fixed point $\hat{\Sigma}_{\mathrm{RT}}(\alpha) \in \mathcal{M}_p$ of $\Phi_\alpha$ in \eqref{eq:rt_operator} satisfies $\tr(\hat{\Sigma}_{\mathrm{RT}}(\alpha)) = p$ and solves the eigen-ray equation
+\begin{equation}
+  \mathcal{T}_\alpha\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha)\big)
+  = (1 - \alpha)\,\mathcal{G}_n\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha)\big) + \alpha I_p
+  = \hat{\mu}_n(\alpha)\,\hat{\Sigma}_{\mathrm{RT}}(\alpha),
+  \qquad
+  \hat{\mu}_n(\alpha) := 1 - \alpha + \frac{\alpha}{p}\tr\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha)^{-1}\big) \ge 1,
+  \label{eq:eigenray_eq}
+\end{equation}
+where $\tr(\hat{\Sigma}_{\mathrm{RT}}(\alpha))\tr(\hat{\Sigma}_{\mathrm{RT}}(\alpha)^{-1}) \ge p^2$ ensures $\hat{\mu}_n(\alpha) \ge 1$. Equations \eqref{eq:pl_stationary} and \eqref{eq:eigenray_eq} define \emph{different} estimators unless $\hat{\mu}_n(\alpha) = 1$ (i.e., $\hat{\Sigma}_{\mathrm{RT}}(\alpha) = I_p$). They are linked by two exact variational identities: (i) at fixed weight $\mu = \hat{\mu}_n(\alpha)$, $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$ is the stationary point of the weighted log-determinant functional $\frac{(1-\alpha)p}{n}\sum_{t=1}^n \log(x_t^\top \Sigma^{-1} x_t) + \alpha\,\tr(\Sigma^{-1}) + \mu\log\det(\Sigma)$ with $\tau = 1$; equivalently, (ii) dividing \eqref{eq:eigenray_eq} by $\hat{\mu}_n(\alpha)$ shows that $\hat{\Sigma}_{\mathrm{RT}}(\alpha) = \tilde{\Sigma}_{\mathrm{PL}}(\alpha', \tau')$ solves the standard penalized problem \eqref{eq:pl_stationary} at reparameterized parameters
+\[
+  \alpha' = 1 - \frac{1 - \alpha}{\hat{\mu}_n(\alpha)},
+  \qquad
+  \tau' = \frac{\alpha}{\hat{\mu}_n(\alpha) - 1 + \alpha}.
+\]
+Crucially, as $\alpha \downarrow 0$ when $p > n$, $\hat{\mu}_n(\alpha)$ adjusts endogenously so that $\alpha' > 1 - n/p$ automatically. Consequently, $\Phi_\alpha$ possesses a unique fixed point on $\mathcal{M}_p$ for \emph{every} $\alpha \in (0, 1]$, whereas $\mathcal{L}_{\alpha,\tau}$ is coercive if and only if $\alpha > \max(0, 1 - n/p)$ \citep{sun2014}.
+\end{remark}
+
+\subsection{Pathwise Radial Invariance, Hadamard Coercivity, and Oracle Surrogate Risk}
+
+\begin{theorem}[Pathwise Invariance, Penalized-Likelihood Coercivity, All-$\alpha$ Fixed Point, and Oracle Surrogate]
+\label{thm:tyler}
+Let $x_1, \dots, x_n \in \mathbb{R}^p \setminus \{0\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Pathwise Radial Invariance:} For every pathwise realization of nonzero scalars $r_1, \dots, r_n \in \mathbb{R} \setminus \{0\}$, every $\alpha \in (0, 1]$, and every $\Sigma' \in \mathcal{S}_{++}^p$, replacing each $x_t$ by $\tilde{x}_t = r_t x_t$ (in particular, normalizing $x_t \mapsto u_t^{\mathrm{obs}} := x_t / \|x_t\|_2 \in \mathbb{S}^{p-1}$) leaves $\mathcal{G}_n(\Sigma')$, $\mathcal{T}_\alpha(\Sigma')$, and $\Phi_\alpha(\Sigma')$ algebraically identical. Under $x_t = r_t \Sigma^{1/2} g_t$ with $g_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_p)$ and arbitrary almost-surely nonzero random scalars $\{r_t\}_{t=1}^n$ (requiring zero moment conditions and allowing arbitrary serial or endogenous dependence), these operators are measurable functions solely of $\Sigma_S$ and the i.i.d.\ Haar directions $u_t := g_t / \|g_t\|_2 \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\mathbb{S}^{p-1})$.
+  \item \textbf{Hadamard Coercivity of $\mathcal{L}_{\alpha,\tau}$ vs.\ All-$\alpha$ Existence of $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$:} Suppose $x_1, \dots, x_n$ are drawn from an elliptical distribution with continuous angular density (so any $k \le p$ observations are linearly independent almost surely). For every $\alpha \in (0, 1]$ and $\tau > 0$, $\mathcal{L}_{\alpha,\tau}$ in \eqref{eq:penalized_nll} is geodesically strictly convex on $\mathcal{S}_{++}^p$, and is coercive on $\mathcal{S}_{++}^p$---admitting a unique global minimizer $\tilde{\Sigma}_{\mathrm{PL}}(\alpha, \tau) \in \mathcal{S}_{++}^p$---\emph{if and only if}
+  \begin{equation}
+    \alpha \in \big(\max(0, 1 - n/p),\, 1\big].
+    \label{eq:alpha_domain}
+  \end{equation}
+  By contrast, for \emph{every} $\alpha \in (0, 1]$ and arbitrary nonzero observations $x_1, \dots, x_n \in \mathbb{R}^p \setminus \{0\}$ (with no $1 - n/p$ restriction), $\Phi_\alpha$ maps $\mathcal{M}_p$ in one step into the compact invariant subcone
+  \begin{equation}
+    \mathcal{K}_\alpha := \left\{ \Sigma' \in \mathcal{M}_p : \frac{\alpha}{1 + (1 - \alpha)(p - 1)} I_p \preceq \Sigma' \preceq p\, I_p \right\},
+    \label{eq:invariant_subcone}
+  \end{equation}
+  and $\Sigma^{(k+1)} = \Phi_\alpha(\Sigma^{(k)})$ converges globally from any $\Sigma^{(0)} \in \mathcal{M}_p$ to a unique fixed point $\hat{\Sigma}_{\mathrm{RT}}(\alpha) \in \mathcal{K}_\alpha$ satisfying
+  \begin{equation}
+    \lambda_{\min}\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha)\big) \ge \frac{\alpha}{1 + (1 - \alpha)(p - 1)},
+    \qquad
+    \kappa\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha)\big) \le \frac{p\big[1 + (1 - \alpha)(p - 1)\big]}{\alpha}.
+    \label{eq:cond_bound}
+  \end{equation}
+  \item \textbf{Closed-Form Oracle Surrogate Coefficient \citep[Theorem~2, eq.~(12)]{chen2011}:} Under the elliptical directional model of Part~(a) ($p \ge 2$), define the oracle-whitened linear shrinkage surrogate $\hat{\Sigma}_{\mathrm{ora}}(\alpha) := (1 - \alpha)\hat{M}_{\mathrm{ora}} + \alpha I_p$, where $\hat{M}_{\mathrm{ora}} := \frac{p}{n}\sum_{t=1}^n \frac{x_t x_t^\top}{x_t^\top \Sigma_S^{-1} x_t}$. Then $\mathbb{E}[\hat{M}_{\mathrm{ora}}] = \Sigma_S$,
+  \begin{equation}
+    V_{\mathrm{ora}} := \mathbb{E}\big[\|\hat{M}_{\mathrm{ora}} - \Sigma_S\|_F^2\big]
+    = \frac{p^3 + (p - 2)\,\tr(\Sigma_S^2)}{n(p + 2)},
+    \label{eq:m_ora_var}
+  \end{equation}
+  and the unique minimizer $\alpha_{\mathrm{ora}}^\star$ of the surrogate risk $R_{\mathrm{ora}}(\alpha) := \mathbb{E}[\|\hat{\Sigma}_{\mathrm{ora}}(\alpha) - \Sigma_S\|_F^2]$ over $\alpha \in [0, 1]$ is
+  \begin{equation}
+    \alpha_{\mathrm{ora}}^\star
+    = \frac{p^2 + \left(1 - \frac{2}{p}\right)\tr(\Sigma_S^2)}{\left(p^2 - n p - 2n\right) + \left(n + 1 + \frac{2(n - 1)}{p}\right)\tr(\Sigma_S^2)},
+    \label{eq:alpha_star}
+  \end{equation}
+  attaining $R_{\mathrm{ora}}(\alpha_{\mathrm{ora}}^\star) = (1 - \alpha_{\mathrm{ora}}^\star) V_{\mathrm{ora}} < \frac{2p^2}{n}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} For each $t$ and $\Sigma' \in \mathcal{S}_{++}^p$, pathwise positivity $r_t^2 > 0$ gives
+\[
+  \frac{\tilde{x}_t \tilde{x}_t^\top}{\tilde{x}_t^\top (\Sigma')^{-1} \tilde{x}_t}
+  = \frac{r_t^2\, x_t x_t^\top}{r_t^2\, x_t^\top (\Sigma')^{-1} x_t}
+  = \frac{x_t x_t^\top}{x_t^\top (\Sigma')^{-1} x_t}.
+\] Under $x_t = r_t \Sigma^{1/2} g_t$, setting $\tilde{r}_t := r_t \sqrt{\tr(\Sigma)/p}\,\|g_t\|_2 \neq 0$ a.s.\ reduces $x_t$ pathwise to $\Sigma_S^{1/2} u_t$ with $u_t \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\mathbb{S}^{p-1})$ \citep{fang1990}. (Note that if $r_t$ itself depends measurably on $u_t$, the estimator is algebraically invariant to removing $r_t$, though not statistically independent of $r_t$.)
+
+\emph{Part~(b).} Along any non-constant affine-invariant geodesic $\Sigma(s) = \Sigma_0^{1/2}\exp(sH)\Sigma_0^{1/2}$ ($H \in \mathcal{S}^p \setminus \{0\}$) on $\mathcal{S}_{++}^p$ \citep{bhatia2007,wiesel2012,sra2015}, $\log\det\Sigma(s)$ is affine in $s$, each term $\log(x_t^\top \Sigma(s)^{-1} x_t)$ is convex in $s$ by log-sum-exp convexity, and $\frac{d^2}{ds^2}[\alpha\tau\,\tr(\Sigma(s)^{-1})]\big|_{s=0} \ge \alpha\tau\lambda_{\min}(\Sigma_0^{-1})\|H\|_F^2 > 0$, proving geodesic strict convexity and uniqueness of any critical point.
+
+For coercivity of $\mathcal{L}_{\alpha,\tau}(K^{-1}) = \frac{(1-\alpha)p}{n}\sum_{t=1}^n \log(x_t^\top K x_t) + \alpha\tau\,\tr(K) - \log\det(K)$ in $K = \Sigma^{-1} \in \mathcal{S}_{++}^p$, general-position subspace coercivity requires $(1 - \alpha)p \frac{N(V)}{n} < \dim(V)$ for every proper nonzero subspace $V \subset \mathbb{R}^p$, where $N(V) := |\{t : x_t \in V\}| \le \min(n, \dim V)$ a.s.\ \citep[Theorem~3]{ollila2014}. To prove necessity and sufficiency directly:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \emph{Necessity when $p > n$:} $\mathcal{W} := \Span\{x_1, \dots, x_n\}$ has $\dim\mathcal{W} = n < p$ a.s. Along $K(\varepsilon) := \varepsilon P_{\mathcal{W}} + P_{\mathcal{W}^\perp}$ as $\varepsilon \downarrow 0$, $x_t^\top K(\varepsilon) x_t = \varepsilon\|x_t\|_2^2$ and $\log\det K(\varepsilon) = n\log\varepsilon$, so $\mathcal{L}_{\alpha,\tau}(K(\varepsilon)^{-1}) = [(1 - \alpha)p - n]\log\varepsilon + O(1)$, which fails to diverge to $+\infty$ whenever $\alpha \le 1 - n/p$.
+  \item \emph{Sufficiency via Cauchy--Binet and Hadamard:} Diagonalize $K = U \diag(k_1, \dots, k_p) U^\top$ with ordered eigenvalues $0 < k_1 \le \dots \le k_p$. If $n \le p$, let $X = [x_1, \dots, x_n] \in \mathbb{R}^{p \times n}$ ($\rank(X) = n$ a.s., so $c_X := \det(X^\top X) > 0$) and $B := U^\top X$. By the Cauchy--Binet formula and $k_{j_r} \ge k_r$ for $1 \le j_1 < \dots < j_n \le p$,
+  \[
+    \det(X^\top K X)
+    = \sum_{|J| = n} (\det B_{J,:})^2 \prod_{j \in J} k_j
+    \ge \left(\prod_{i=1}^n k_i\right)\sum_{|J| = n} (\det B_{J,:})^2
+    = \det(X^\top X)\prod_{i=1}^n k_i = c_X \prod_{i=1}^n k_i,
+  \]
+  where $c_X > 0$ is independent of $U$ and $K$. By Hadamard's determinant inequality on the positive-definite Gram matrix $X^\top K X$, $\prod_{t=1}^n (x_t^\top K x_t) \ge \det(X^\top K X) \ge c_X \prod_{i=1}^n k_i$. Taking logarithms yields
+  \[
+    \mathcal{L}_{\alpha,\tau}(K^{-1})
+    \ge \sum_{i=1}^n \left[\alpha\tau k_i - \left(1 - \frac{(1 - \alpha)p}{n}\right)\log k_i\right]
+    + \sum_{i=n+1}^p \big(\alpha\tau k_i - \log k_i\big) + \frac{(1 - \alpha)p}{n}\log c_X.
+  \]
+  When $\alpha > 1 - n/p$, every logarithmic weight $a_i$ is strictly positive; since $k \mapsto \alpha\tau k - a_i \log k$ is bounded below on $(0, \infty)$ and diverges to $+\infty$ as $k \downarrow 0$ or $k \to +\infty$, $\mathcal{L}_{\alpha,\tau}(K_m^{-1}) \to +\infty$ whenever $k_1(K_m) \to 0$ or $k_p(K_m) \to +\infty$ (including mixed boundary sequences). If $n > p$, every $p$-subset $I \subset \{1, \dots, n\}$ has $c_I := (\det X_I)^2 > 0$ a.s., and Hadamard's inequality gives $\prod_{t \in I}(x_t^\top K x_t) \ge \det(X_I^\top K X_I) = c_I \det K$; averaging $\log$ over all $\binom{n}{p}$ subsets gives $\mathcal{L}_{\alpha,\tau}(K^{-1}) \ge \sum_{i=1}^p (\alpha\tau k_i - \alpha\log k_i) + C_X \to +\infty$ for every $\alpha \in (0, 1]$.
+\end{itemize}
+
+For $\Phi_\alpha$ on $\mathcal{M}_p$ at arbitrary $\alpha \in (0, 1]$, any $\Sigma' \in \mathcal{M}_p$ satisfies $(\Sigma')^{-1} \succeq p^{-1} I_p$, so $\tr(\frac{x_t x_t^\top}{x_t^\top (\Sigma')^{-1} x_t}) \le p$, $\mathcal{T}_\alpha(\Sigma') \succeq \alpha I_p$, and $\tr(\mathcal{T}_\alpha(\Sigma')) \le p[1 + (1 - \alpha)(p - 1)]$. Hence $\Phi_\alpha(\mathcal{M}_p) \subseteq \mathcal{K}_\alpha$ in \eqref{eq:invariant_subcone}. Global convergence from any $\Sigma^{(0)} \in \mathcal{M}_p$ to a unique fixed point $\hat{\Sigma}_{\mathrm{RT}}(\alpha) \in \mathcal{K}_\alpha$ follows from Proposition~\ref{prop:contraction}(a), and $\lambda_{\max} \le p$ divided by $\lambda_{\min}$ yields \eqref{eq:cond_bound} (noting that \eqref{eq:cond_bound} is conservative near $\alpha = 1$, where $\hat{\Sigma}_{\mathrm{RT}}(1) = I_p$ has $\kappa = 1$).
+
+\emph{Part~(c).} Following \citet{chen2011}, Part~(a) and Lemma~\ref{lem:spherical}(a)--(b) yield $\mathbb{E}[\hat{M}_{\mathrm{ora}}] = \Sigma_S$ and \eqref{eq:m_ora_var}. With $B_S^2 := \|\Sigma_S - I_p\|_F^2 = \tr(\Sigma_S^2) - p$, $R_{\mathrm{ora}}(\alpha) = (1 - \alpha)^2 V_{\mathrm{ora}} + \alpha^2 B_S^2$ has unique minimizer $\alpha_{\mathrm{ora}}^\star = V_{\mathrm{ora}}/(V_{\mathrm{ora}} + B_S^2)$, yielding \eqref{eq:alpha_star}. Since $\tr(\Sigma_S^2) \le p^2$ for $p \ge 2$, $p^3 + (p - 2)\tr(\Sigma_S^2) \le p^3 + (p - 2)p^2 = 2p^2(p - 1) < 2p^2(p + 2)$ (with exact gap $2p^2/n - V_{\mathrm{ora}} = [6p^2 + (p - 2)(p^2 - \tr(\Sigma_S^2))]/[n(p + 2)] > 0$), so $R_{\mathrm{ora}}(\alpha_{\mathrm{ora}}^\star) < 2p^2/n$.
+\end{proof}
+
+\subsection{Surrogate vs.\ Fixed-Point Targets, Finite-Sample Plug-In Bias, and Cross-Validation}
+\label{subsec:calibration}
+
+Two critical distinctions govern practical shrinkage selection for $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$:
+
+\begin{remark}[Distinction Between $\alpha_{\mathrm{ora}}^\star$ and Fixed-Point Optima, and Finite-Sample Pilot Bias]
+\label{rem:adaptive_alpha}
+First, $\alpha_{\mathrm{ora}}^\star$ in \eqref{eq:alpha_star} minimizes the linear oracle surrogate risk $R_{\mathrm{ora}}(\alpha)$, \emph{not} the actual fixed-point Frobenius risk $R_{\mathrm{RT}}(\alpha) := \mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_S\|_F^2]$ or out-of-sample GMV variance \citep{yang2015}. Second, while linear inversion of the unavailable oracle expectation $\mathbb{E}[\tr(\hat{M}_{\mathrm{ora}}^2)] = \frac{p^3}{n(p+2)} + [1 + \frac{p-2}{n(p+2)}]\tr(\Sigma_S^2)$ is algebraically unbiased for $\tr(\Sigma_S^2)$, any practical plug-in rule that substitutes a same-sample pilot, normalizes by a random trace, and clips at $p$ is \emph{biased} in finite samples.
+
+To see both facts simultaneously by an exact counterexample, let $p = 2, n = 1$, and $\Sigma_S = \diag(\frac{9}{5}, \frac{1}{5}) \in \mathcal{M}_2$, so $\tr(\Sigma_S^2) = \frac{82}{25} = 3.28$ and \eqref{eq:alpha_star} gives $\alpha_{\mathrm{ora}}^\star = \frac{25}{41} \approx 0.6098$. For \emph{any} positive-definite pilot $\Sigma_{\mathrm{pilot}} \succ 0$, a single observation $x_1 \neq 0$ produces trace-normalized pilot-whitened scatter $\hat{M}_0 = 2 v v^\top$ ($v = x_1 / \|x_1\|_2$), so $\tr(\hat{M}_0^2) = 4$ deterministically, yielding $\widehat{\tr(\Sigma_S^2)} = \frac{4 - 8/4}{1 + 0} = 2 \neq 3.28$ and plug-in shrinkage $\hat{\alpha} = 1 \neq \frac{25}{41}$. Furthermore, the actual fixed point takes the form $\hat{\Sigma}_{\mathrm{RT}}(\alpha) = I_2 + h(2 v v^\top - I_2)$ with $1 - \alpha = h / (1 + h - h^2)$; integrating over the elliptical direction ($\mathbb{E}[v_1^2] = \frac{\sqrt{9/5}}{\sqrt{9/5} + \sqrt{1/5}} = \frac{3}{4}$) gives exact fixed-point Frobenius risk $R_{\mathrm{RT}}(h) = 2h^2 - \frac{8}{5}h + \frac{32}{25}$, which is minimized at $h^\star = \frac{2}{5}$ corresponding to
+\[
+  \alpha_{\mathrm{RT}}^\star = \frac{21}{31} \approx 0.6774 \neq \frac{25}{41} = \alpha_{\mathrm{ora}}^\star.
+\]
+(Similarly, for $p, n \ge 2$ under isotropy $\Sigma_S = I_p$, any estimator clipped below at $p$ that exceeds $p$ with positive probability satisfies $\mathbb{E}[\widehat{\tr(\Sigma_S^2)}] > p$.)
+\end{remark}
+
+\begin{remark}[Practical Data-Driven Calibrations: \texttt{RT-CWH}, \texttt{RT-Pilot}, and \texttt{RT-CV-GMV}]
+\label{rem:cv_calibration}
+Because $\Phi_\alpha$ has a unique fixed point on $\mathcal{M}_p$ for all $\alpha \in (0, 1]$ (Theorem~\ref{thm:tyler}(b)), imposing the likelihood floor $\max(0, 1 - n/p) + 0.02$ on $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$ is both unnecessary (freezing singular selections at the floor whenever true optimal shrinkage is smaller) and invalid in domain when $p > 50n$ (where $1 - n/p + 0.02 > 1$), while a fixed $0.02$ floor prevents $\hat{\alpha} \to 0$ as $n \to \infty$ for fixed nonspherical $\Sigma_S$. Instead, we define the valid vanishing numerical safeguard
+\begin{equation}
+  \alpha_{\min}(n_{\mathrm{eff}}) := \min\!\left(0.99,\; \frac{10^{-3}}{\sqrt{n_{\mathrm{eff}}}}\right) \in (0, 0.99],
+  \label{eq:vanishing_floor}
+\end{equation}
+and evaluate three distinct data-driven calibrations on unit-normalized directions $u_t^{\mathrm{obs}} = x_t / \|x_t\|_2$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Spatial-Sign Plug-In (\texttt{RT-CWH}, \citealp[eq.~(13)]{chen2011}):} Substitutes $\tr(\hat{S}_{\mathrm{sign}}^2)$ ($\hat{S}_{\mathrm{sign}} = \frac{p}{n}\sum_{t=1}^n u_t^{\mathrm{obs}}(u_t^{\mathrm{obs}})^\top$) directly into \eqref{eq:alpha_star}, clipped to $[\alpha_{\min}(n_{\mathrm{eff}}), 1]$.
+  \item \emph{Unclipped Heuristic Pilot-Whitened Plug-In (\texttt{RT-Pilot}):} Computes a pilot $\Sigma_{\mathrm{pilot}} = \hat{\Sigma}_{\mathrm{RT}}(\alpha_0)$ at $\alpha_0 = \max(\alpha_{\min}(n_{\mathrm{eff}}), \min(0.25, \frac{p}{2 n_{\mathrm{eff}}}))$, forms trace-normalized $\hat{M}_0 = \frac{p}{\tr(\tilde{M}_0)}\tilde{M}_0$ with $\tilde{M}_0 = \frac{p}{n}\sum_{t=1}^n \frac{u_t^{\mathrm{obs}}(u_t^{\mathrm{obs}})^\top}{(u_t^{\mathrm{obs}})^\top \Sigma_{\mathrm{pilot}}^{-1} u_t^{\mathrm{obs}}}$, sets
+  \begin{equation}
+    \widehat{\tr(\Sigma_S^2)} := \max\!\left(p,\; \frac{\tr(\hat{M}_0^2) - \frac{p^3}{n_{\mathrm{eff}}(p + 2)}}{1 + \frac{p - 2}{n_{\mathrm{eff}}(p + 2)}}\right),
+    \label{eq:tr_ss2_hat}
+  \end{equation}
+  and substitutes \eqref{eq:tr_ss2_hat} into \eqref{eq:alpha_star} clipped only to $[\alpha_{\min}(n_{\mathrm{eff}}), 1]$.
+  \item \emph{Five-Fold Cross-Validated GMV Calibration (\texttt{RT-CV-GMV}):} Because Frobenius-optimal and GMV-optimal shrinkage weights diverge substantially in high concentration \citep{yang2015}, \texttt{RT-CV-GMV} partitions the window into $K_{\mathrm{cv}} = 5$ contiguous time-ordered folds $\{\mathcal{I}_f\}_{f=1}^5$. For each candidate $\alpha$ on a warm-started grid $\mathcal{A}_{\mathrm{grid}} \subset [\alpha_{\min}, 1]$, it fits $\hat{\Sigma}_{\mathrm{RT}}^{(-f)}(\alpha)$ on the training folds, forms plug-in GMV weights $\hat{w}^{(-f)}(\alpha)$, and minimizes realized out-of-fold portfolio variance $\sum_{f=1}^5 \sum_{t \in \mathcal{I}_f} (\hat{w}^{(-f)}(\alpha)^\top \tilde{x}_{t,f})^2$ (contrasted in Section~\ref{sec:mc} against five-fold held-out Tyler geodesic log-likelihood CV, \texttt{RT-CV-Tyler}, cf.\ \citealp{aboumoustafa2023}). Using Cholesky factorization $\Sigma^{(k)} = L_k L_k^\top$ and a single forward triangular solve $L_k V_k = U_{\mathrm{obs}}^\top$ to evaluate $u_t^\top (\Sigma^{(k)})^{-1} u_t = \|v_{k,t}\|_2^2$, each fixed-point step costs $\frac{1}{3}p^3 + 2 n p^2$ floating-point operations.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[Fold-Training Centering, Estimated-Origin Radial Non-Cancellation, and Overlapping CV Scope]
+\label{rem:fold_centering}
+When the location parameter $\mu \in \mathbb{R}^p$ is unknown (as on real asset returns in Section~\ref{sec:empirical}), whole-window pre-centering $x_t - \bar{x}$ prior to cross-validation leaks validation-fold shocks into training-fold sample directions and fitted GMV weights. Instead, inside each fold $f \in \{1, \dots, 5\}$, \texttt{RT-CV-GMV} computes the training-only mean $\hat{\mu}_{\mathrm{tr}, f} := |\mathcal{I}_{\mathrm{tr}, f}|^{-1}\sum_{s \in \mathcal{I}_{\mathrm{tr}, f}} x_s$, centers training directions via $x_s - \hat{\mu}_{\mathrm{tr}, f}$ ($s \in \mathcal{I}_{\mathrm{tr}, f}$), and evaluates out-of-fold residuals $\tilde{x}_{t, f} := x_t - \hat{\mu}_{\mathrm{tr}, f}$ ($t \in \mathcal{I}_f$) using strictly $\hat{\mu}_{\mathrm{tr}, f}$, ensuring zero shift in training weights under arbitrary validation-fold perturbations before refitting on the full historical window at $\hat{\alpha}_{\mathrm{CV}}$. Two theoretical boundaries apply in this unknown-origin setting: (i) scoring held-out vectors around an estimated center $c \neq \mu$ does not preserve exact pathwise radial cancellation around the true origin $\mu$---for instance, at $\mu = (0, 0)^\top$, training center $c = (1, 0)^\top$, held-out observation $x = r(0, 1)^\top$ ($r > 0$), and pilot $I_2$, the shifted unit direction $u(r) = (-1, r)^\top / \sqrt{1 + r^2}$ assigns squared directional losses $\frac{1}{1 + r^2}$ and $\frac{r^2}{1 + r^2}$ to candidate portfolios $e_1$ and $e_2$, reversing preference between $r = 1/2$ ($\frac{4}{5} > \frac{1}{5}$) and $r = 2$ ($\frac{1}{5} < \frac{4}{5}$); and (ii) single-split holdout concentration bounds (Remark~\ref{rem:conc_scope}) do not automatically yield non-asymptotic risk bounds for pooled overlapping five-fold cross-validation followed by full-window post-selection refitting.
+\end{remark}
+
+\subsection{Projective Contraction Rates and Relative-Whitening Concentration}
+
+Define the population counterparts of \eqref{eq:rt_operator} for $\Sigma' \in \mathcal{S}_{++}^p$ and $\alpha \in (0, 1]$:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{G}_{\mathrm{pop}}(\Sigma') &:= p\,\mathbb{E}_{u \sim \Unif(\mathbb{S}^{p-1})}\!\left[\frac{\Sigma_S^{1/2} u u^\top \Sigma_S^{1/2}}{u^\top \Sigma_S^{1/2} (\Sigma')^{-1} \Sigma_S^{1/2} u}\right],\\
+    \mathcal{T}_\alpha^{\mathrm{pop}}(\Sigma') &:= (1 - \alpha)\mathcal{G}_{\mathrm{pop}}(\Sigma') + \alpha\frac{\tr(\Sigma')}{p}I_p,
+    \qquad
+    \Phi_\alpha^{\mathrm{pop}}(\Sigma') := \frac{p\,\mathcal{T}_\alpha^{\mathrm{pop}}(\Sigma')}{\tr(\mathcal{T}_\alpha^{\mathrm{pop}}(\Sigma'))}.
+  \end{aligned}
+  \label{eq:pop_operator}
+\end{equation}
+
+\begin{proposition}[Projective Contraction Rates, Population Sandwich, and Relative-Whitening Concentration]
+\label{prop:contraction}
+Let $\Sigma_S \in \mathcal{M}_p$ and $\alpha \in (0, 1]$, with $L := \lambda_{\max}(\Sigma_S) \ge 1$, $m := \lambda_{\min}(\Sigma_S) \le 1$, and $\kappa := \kappa(\Sigma_S) = L / m \ge L \ge 1$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Conditioned-Subcone and Global Projective Contraction Bounds:} For arbitrary nonzero observations and any conditioned subcone $\mathcal{C}(\lambda_{\min}, \lambda_{\max}) := \{\Sigma' \in \mathcal{M}_p : \lambda_{\min} I_p \preceq \Sigma' \preceq \lambda_{\max} I_p\}$ ($0 < \lambda_{\min} \le 1 \le \lambda_{\max} < \infty$), let $s_{\max} := \lambda_{\max}(\hat{S}_{\mathrm{sign}}) \in [1, p]$. Then for all $A, B \in \mathcal{C}(\lambda_{\min}, \lambda_{\max})$,
+  \begin{equation}
+    d_H(\Phi_\alpha(A), \Phi_\alpha(B))
+    \le \rho_H(\alpha; \lambda_{\min}, \lambda_{\max})\, d_H(A, B),
+    \;\;
+    \rho_H(\alpha; \lambda_{\min}, \lambda_{\max})
+    := 1 - \frac{\alpha}{\alpha + (1 - \alpha) s_{\max}\lambda_{\max}^2 / \lambda_{\min}} < 1.
+    \label{eq:hilbert_modulus}
+  \end{equation}
+  Along any trajectory $\{\Sigma^{(k)}\}_{k \ge 0} \subset \mathcal{C}(\lambda_{\min}, \lambda_{\max})$ with $\alpha$-uniform constant $C_0 := s_{\max}\lambda_{\max}^2 / \lambda_{\min}$, $\|\Sigma^{(k)} - \hat{\Sigma}_{\mathrm{RT}}(\alpha)\|_F \le \varepsilon$ holds within $K_{\mathrm{loc}}(\varepsilon) = 0$ steps if $\|\Sigma^{(0)} - \hat{\Sigma}_{\mathrm{RT}}(\alpha)\|_F \le \varepsilon$, and otherwise within
+  \begin{equation}
+    K_{\mathrm{loc}}(\varepsilon) = \left\lceil \frac{C_0}{\alpha}\log\!\left(\frac{\sqrt{p}\,\lambda_{\max}\big(e^{d_H(\Sigma^{(0)}, \hat{\Sigma}_{\mathrm{RT}}(\alpha))} - 1\big)}{\varepsilon}\right) \right\rceil
+    \label{eq:iter_complexity}
+  \end{equation}
+  steps. Globally across \emph{all} $A, B \in \mathcal{M}_p$ (without conditioning assumptions), the transformed projective metric contracts at every step according to
+  \begin{equation}
+    e^{d_H(\Phi_\alpha(A), \Phi_\alpha(B))} - 1
+    \le \big(1 - \eta_{\mathrm{glob}}(\alpha)\big)\big(e^{d_H(A, B)} - 1\big),
+    \qquad
+    \eta_{\mathrm{glob}}(\alpha) := \frac{\alpha}{\alpha + (1 - \alpha)p^2} \in (0, 1],
+    \label{eq:global_eta_contraction}
+  \end{equation}
+  guaranteeing $\|\Sigma^{(k)} - \hat{\Sigma}_{\mathrm{RT}}(\alpha)\|_F \le \varepsilon$ globally from any $\Sigma^{(0)} \in \mathcal{M}_p$ in $K_{\mathrm{glob}}(\varepsilon) = 0$ steps if $\|\Sigma^{(0)} - \hat{\Sigma}_{\mathrm{RT}}(\alpha)\|_F \le \varepsilon$ and at most $\big\lceil \eta_{\mathrm{glob}}(\alpha)^{-1}\log\big(p^{3/2}[e^{d_H(\Sigma^{(0)}, \hat{\Sigma}_{\mathrm{RT}}(\alpha))} - 1]/\varepsilon\big)\big\rceil$ steps otherwise.
+  \item \textbf{Population Spectral Sandwich and Relative-Whitening $\mathcal{O}((1 - \alpha)^2 p^2 / (\alpha^2 n))$ Concentration:} Under the elliptical directional model of Theorem~\ref{thm:tyler}(a), $\Phi_\alpha^{\mathrm{pop}}$ admits a unique fixed point $\Sigma_{\mathrm{RT}}^\star(\alpha) \in \mathcal{M}_p$ that is simultaneously diagonalizable with $\Sigma_S$ (with $\Sigma_{\mathrm{RT}}^\star(\alpha) = I_p$ when $\Sigma_S = I_p$ or $\alpha = 1$) and satisfies
+  \begin{equation}
+    \lambda_{\min}(\Sigma_S) \le \lambda_{\min}\big(\Sigma_{\mathrm{RT}}^\star(\alpha)\big) \le \lambda_{\max}\big(\Sigma_{\mathrm{RT}}^\star(\alpha)\big) \le \lambda_{\max}(\Sigma_S),
+    \qquad
+    \kappa\big(\Sigma_{\mathrm{RT}}^\star(\alpha)\big) \le \kappa(\Sigma_S).
+    \label{eq:pop_sandwich}
+  \end{equation}
+  At $\Sigma_S = I_p$, every realization with $\lambda_{\max}(\hat{\Sigma}_{\mathrm{RT}}(\alpha)) \le \lambda_+$ satisfies $\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - I_p\|_F \le \lambda_+^2 \alpha^{-1}(1 - \alpha)\|\mathcal{G}_n(I_p) - I_p\|_F$, where $\mathbb{E}[\|\mathcal{G}_n(I_p) - I_p\|_F^2] = p(p - 1)/n$. For general $\Sigma_S \in \mathcal{M}_p$, fixed $\alpha \in (0, 1]$, and sample size $n \ge C_\star(\Sigma_S)\, p / \alpha^2$ where $C_\star(\Sigma_S) := 65536\,\kappa^4 \log 18$, the empirical fixed point satisfies
+  \begin{equation}
+    \mathbb{E}\Big[\big\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\big\|_F^2\Big]
+    \le \frac{C_{\mathrm{RT}}^{\mathrm{sharp}}(\Sigma_S)\,(1 - \alpha)^2\, p^2}{\alpha^2\, n}
+    \le \frac{C_{\mathrm{RT}}(\Sigma_S)\,(1 - \alpha)^2\, p^2}{\alpha^2\, n},
+    \label{eq:rt_concentration}
+  \end{equation}
+  where $C_{\mathrm{RT}}^{\mathrm{sharp}}(\Sigma_S) := \kappa^2 L^2\big(27648\log(18)\,L^2 + 65536\big)$ and $C_{\mathrm{RT}}(\Sigma_S) := 2^{18}\,\kappa^6 L^4 \log 18$, while $\mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\|_F^2] \le 4p^2$ holds unconditionally for all $n \ge 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(a).} By scale invariance $d_H(\Phi_\alpha(A), \Phi_\alpha(B)) = d_H(\mathcal{T}_\alpha(A), \mathcal{T}_\alpha(B))$ and Lemma~\ref{lem:birkhoff}(b), \eqref{eq:hilbert_modulus} holds on $\mathcal{C}(\lambda_{\min}, \lambda_{\max})$, and $\rho_H \le e^{-\alpha / C_0}$ combined with $e^{\rho x} - 1 \le \rho(e^x - 1)$ and Lemma~\ref{lem:birkhoff}(a) gives \eqref{eq:iter_complexity} whenever $\|\Sigma^{(0)} - \hat{\Sigma}_{\mathrm{RT}}(\alpha)\|_F > \varepsilon$ (which forces $d_H(\Sigma^{(0)}, \hat{\Sigma}_{\mathrm{RT}}(\alpha)) > 0$). For the global bound \eqref{eq:global_eta_contraction} across all $A, B \in \mathcal{M}_p$, let $\gamma = \lambda_{\min}(B^{-1/2} A B^{-1/2}) \le 1 \le \beta = \lambda_{\max}(B^{-1/2} A B^{-1/2})$, so $e^{d_H(A, B)} - 1 = \beta/\gamma - 1$. Lemma~\ref{lem:birkhoff}(b)'s sandwich \eqref{eq:loewner_sandwich} gives
+\[
+  e^{d_H(\Phi_\alpha(A), \Phi_\alpha(B))} - 1
+  \le \frac{(1 - \eta_\alpha)\beta + \eta_\alpha}{(1 - \eta_\alpha)\gamma + \eta_\alpha} - 1
+  = \frac{(1 - \eta_\alpha)\gamma}{(1 - \eta_\alpha)\gamma + \eta_\alpha}\left(\frac{\beta}{\gamma} - 1\right)
+  \le (1 - \eta_\alpha)\big(e^{d_H(A, B)} - 1\big),
+\]
+because $\gamma \le 1$ and $\eta_\alpha > 0$ imply $(1 - \eta_\alpha)\gamma + \eta_\alpha \ge \gamma$. Since $\|\mathcal{G}_n(B)\|_{\mathrm{op}} \le \tr(\mathcal{G}_n(B)) \le p\lambda_{\max}(B) \le p^2$ for every $B \in \mathcal{M}_p$, we have $\eta_\alpha = \frac{\alpha}{\alpha + (1-\alpha)\|\mathcal{G}_n(B)\|_{\mathrm{op}}} \ge \eta_{\mathrm{glob}}(\alpha)$, proving \eqref{eq:global_eta_contraction}; iterating from $\Sigma^{(0)}$ against $B = \hat{\Sigma}_{\mathrm{RT}}(\alpha)$ (which satisfies $\lambda_{\max}(B) \le p$) yields $K_{\mathrm{glob}}(\varepsilon)$.
+
+\emph{Part~(b).} $\Phi_\alpha^{\mathrm{pop}}$ maps $\mathcal{M}_p$ into $\mathcal{K}_\alpha$ and satisfies \eqref{eq:global_eta_contraction}, yielding a unique population fixed point $D := \Sigma_{\mathrm{RT}}^\star(\alpha) \in \mathcal{M}_p$. Writing $\Sigma_S = Q \Lambda_S Q^\top$ with $\Lambda_S = \diag(\lambda_{S,1}, \dots, \lambda_{S,p})$, coordinate sign symmetry of $u \sim \Unif(\mathbb{S}^{p-1})$ implies $\Phi_\alpha^{\mathrm{pop}}$ preserves $\{Q \tilde{D} Q^\top : \tilde{D} \succ 0, \tr(\tilde{D}) = p\}$, so $D = Q D^\star Q^\top$ ($D^\star = \diag(d_1^\star, \dots, d_p^\star)$) is simultaneously diagonalizable with $\Sigma_S$ for all $\alpha \in (0, 1]$ (collapsing to $I_p$ at $\alpha = 1$ or $\Sigma_S = I_p$).
+
+For $\alpha \in (0, 1)$, set $c_j := \lambda_{S,j}/d_j^\star > 0$ so $\mu_\star d_i^\star = (1 - \alpha)p\lambda_{S,i}\mathbb{E}[u_i^2 / \sum_{j=1}^p c_j u_j^2] + \alpha$ with $\mu_\star := p^{-1}\tr(\mathcal{T}_\alpha^{\mathrm{pop}}(D)) \ge 1$. Symmetrizing over any exchangeable pair $(u_a, u_b)$ with $c_a > c_b$ and remainder $R := \sum_{j \notin \{a, b\}} c_j u_j^2 \ge 0$ gives
+\[
+  \mathbb{E}\!\left[\frac{c_a u_a^2 - c_b u_b^2}{c_a u_a^2 + c_b u_b^2 + R}\right]
+  = \frac{1}{2}\,\mathbb{E}\!\left[\frac{2(c_a^2 - c_b^2) u_a^2 u_b^2 + (c_a - c_b)(u_a^2 + u_b^2)R}{(c_a u_a^2 + c_b u_b^2 + R)(c_a u_b^2 + c_b u_a^2 + R)}\right] > 0,
+\]
+whence $c_a > c_b \implies \mu_\star - \alpha/d_a^\star > \mu_\star - \alpha/d_b^\star \implies d_a^\star > d_b^\star$. Choosing $i_- \in \arg\max_j c_j$ ($c_{i_-} \ge 1$) and $i_+ \in \arg\min_j c_j$ ($c_{i_+} \le 1$) gives $d_i^\star \le \max(\lambda_{S,i}, d_{i_-}^\star) \le L$ and $d_i^\star \ge \min(\lambda_{S,i}, d_{i_+}^\star) \ge m$ for all $i$, proving \eqref{eq:pop_sandwich}. Crucially, this ordering implies a sharp relative-whitening condition bound: if $c_{i_-} = c_{i_+}$ then $c_{\max}/c_{\min} = 1 \le \kappa$, whereas if $c_{i_-} > c_{i_+}$ then $d_{i_-}^\star > d_{i_+}^\star$ and therefore
+\begin{equation}
+  \frac{c_{\max}}{c_{\min}}
+  = \frac{\lambda_{S, i_-}}{\lambda_{S, i_+}}\cdot\frac{d_{i_+}^\star}{d_{i_-}^\star}
+  < \frac{\lambda_{S, i_-}}{\lambda_{S, i_+}}
+  \le \frac{L}{m} = \kappa.
+  \label{eq:c_ratio_kappa}
+\end{equation}
+(The isotropic geodesic bound at $\Sigma_S = I_p$ follows identically by integrating $\tilde{g}''(s) \ge \alpha\,\tr(H^2 e^{-sH})$ along $\Sigma(s) = e^{sH}$ from $0$ to $1$ and using the Chebyshev-sum identity $\sum_{i=1}^p \theta_i(1 - e^{-\theta_i}) - \frac{1}{p}(\sum_i \theta_i)(\sum_j (1 - e^{-\theta_j})) = \frac{1}{2p}\sum_{i,j}(\theta_i - \theta_j)(e^{-\theta_j} - e^{-\theta_i})$.)
+
+To prove \eqref{eq:rt_concentration} for $\alpha \in (0, 1)$ ($\alpha = 1$ being trivial since $\hat{\Sigma}_{\mathrm{RT}}(1) = D = I_p$), let $\hat{\Sigma} := \hat{\Sigma}_{\mathrm{RT}}(\alpha)$ be the empirical fixed point of $\Phi_\alpha$. Because $\hat{\Sigma} = \Phi_\alpha(\hat{\Sigma})$ and $D = \Phi_\alpha^{\mathrm{pop}}(D)$, the projective triangle inequality gives
+\[
+  d_H(\hat{\Sigma}, D)
+  \le d_H\big(\Phi_\alpha(\hat{\Sigma}), \Phi_\alpha(D)\big) + \delta_n,
+  \qquad
+  \delta_n := d_H\big(\mathcal{T}_\alpha(D), \mathcal{T}_\alpha^{\mathrm{pop}}(D)\big).
+\]
+Applying Lemma~\ref{lem:birkhoff}(b)--(c) specifically to the empirical fixed point $\hat{\Sigma} = \hat{\Sigma}_{\mathrm{RT}}(\alpha)$ against $B = D$ with $\hat{\eta}_\alpha := \frac{\alpha}{\alpha + (1 - \alpha)\|\mathcal{G}_n(D)\|_{\mathrm{op}}} = \frac{\alpha}{\|\mathcal{T}_\alpha(D)\|_{\mathrm{op}}}$ (since $\mathcal{G}_n(D) \succeq 0$) yields
+\begin{equation}
+  \Big[\hat{\eta}_\alpha - \big(e^{\delta_n} - 1\big)(1 - \hat{\eta}_\alpha)\Big]\Big(e^{d_H(\hat{\Sigma}, D)} - 1\Big)
+  \le e^{\delta_n} - 1.
+  \label{eq:resolvent_application}
+\end{equation}
+Now concentrate the empirical perturbation in the whitened geometry of $D$: define $C := D^{-1/2}\Sigma_S D^{-1/2} = Q\,\diag(c_1, \dots, c_p)\,Q^\top$ and
+\[
+  F_n := D^{-1/2}\big(\mathcal{G}_n(D) - \mathcal{G}_{\mathrm{pop}}(D)\big)D^{-1/2}
+  = \frac{1}{n}\sum_{t=1}^n \big(p \tilde{Y}_t - \mathbb{E}[p \tilde{Y}_t]\big),
+  \qquad
+  p \tilde{Y}_t := \frac{p\, C^{1/2} u_t u_t^\top C^{1/2}}{u_t^\top C u_t}.
+\]
+For every deterministic unit vector $v \in \mathbb{S}^{p-1}$, $\tilde{v}(v) := C^{1/2} v / \|C^{1/2} v\|_2 \in \mathbb{S}^{p-1}$ is deterministic and \eqref{eq:c_ratio_kappa} gives
+\[
+  0 \le v^\top (p \tilde{Y}_t) v
+  = \frac{\|C^{1/2} v\|_2^2}{u_t^\top C u_t}\, p\big(\tilde{v}(v)^\top u_t\big)^2
+  \le \frac{c_{\max}}{c_{\min}}\, p\big(\tilde{v}(v)^\top u_t\big)^2
+  \le \kappa\, p\big(\tilde{v}(v)^\top u_t\big)^2.
+\]
+Hence Lemma~\ref{lem:spherical}(c) applies directly to $F_n$ with sub-exponential scale $\kappa$ (in place of $\kappa L$): for all $t \ge 0$,
+\begin{equation}
+  \mathbb{P}\big(\|F_n\|_{\mathrm{op}} \ge t\big)
+  \le 2\cdot 9^p \exp\!\left(-n \min\!\left\{\frac{t^2}{256 \kappa^2},\, \frac{t}{8\sqrt{2}\, \kappa}\right\}\right).
+  \label{eq:fn_tail}
+\end{equation}
+When $n \ge C_\star(\Sigma_S) p / \alpha^2$ (so $n > 2 p \log 18$), integrating $\mathbb{E}[\|F_n\|_{\mathrm{op}}^2] = \int_0^\infty 2t\,\mathbb{P}(\|F_n\|_{\mathrm{op}} \ge t)\,dt$ split at $t_0^2 := \frac{256 \kappa^2 p \log 18}{n} \le (8\sqrt{2}\,\kappa)^2$ gives $\mathbb{E}[\|F_n\|_{\mathrm{op}}^2] \le \frac{768 \kappa^2 p \log 18}{n}$.
+
+Set $r := (1 - \alpha)\|F_n\|_{\mathrm{op}}$ and define the good event $\mathcal{A} := \{r \le \frac{\alpha}{8 L}\}$. Because $\mathcal{T}_\alpha^{\mathrm{pop}}(D) = \mu_\star D$ ($\mu_\star \ge 1$) and $\mathcal{T}_\alpha(D) = D^{1/2}(\mu_\star I_p + (1 - \alpha)F_n)D^{1/2}$, congruence by $D^{1/2}$ gives $(\mu_\star - r)D \preceq \mathcal{T}_\alpha(D) \preceq (\mu_\star + r)D$. On $\mathcal{A}$, $r \le \frac{\alpha}{8L} \le \frac{1}{8} < \mu_\star$, so $e^{\delta_n} - 1 \le \frac{\mu_\star + r}{\mu_\star - r} - 1 = \frac{2r}{\mu_\star - r}$. Moreover, $\lambda_{\max}(D) \le L$ implies $\|\mathcal{T}_\alpha(D)\|_{\mathrm{op}} \le (\mu_\star + r)L$, so $\hat{\eta}_\alpha \ge \frac{\alpha}{L(\mu_\star + r)}$ and
+\[
+  \frac{e^{\delta_n} - 1}{\hat{\eta}_\alpha}
+  \le \frac{2 r L}{\alpha}\cdot\frac{\mu_\star + r}{\mu_\star - r}
+  \le \frac{1}{4}\cdot\frac{1 + 1/8}{1 - 1/8}
+  = \frac{9}{28} < \frac{1}{2}.
+\]
+Therefore $\hat{\eta}_\alpha - (e^{\delta_n} - 1)(1 - \hat{\eta}_\alpha) \ge \frac{19}{28}\hat{\eta}_\alpha$ on $\mathcal{A}$, and \eqref{eq:resolvent_application} yields
+\[
+  e^{d_H(\hat{\Sigma}, D)} - 1
+  \le \frac{28}{19}\,\frac{e^{\delta_n} - 1}{\hat{\eta}_\alpha}
+  \le \frac{28}{19}\cdot\frac{2 r L}{\alpha}\cdot\frac{9}{7}
+  = \frac{72}{19}\,\frac{L r}{\alpha}
+  \le \frac{6 L r}{\alpha}.
+\]
+Applying Lemma~\ref{lem:birkhoff}(a) with $\lambda_{\max}(D) \le L$ gives $\|\hat{\Sigma} - D\|_F^2 \mathbf{1}_{\mathcal{A}} \le 36 p L^4 \alpha^{-2}(1 - \alpha)^2 \|F_n\|_{\mathrm{op}}^2$, whose expectation is at most $27648\log(18)\,\kappa^2 L^4 \frac{(1 - \alpha)^2 p^2}{\alpha^2 n}$.
+
+On the complementary event $\mathcal{A}^c = \{\|F_n\|_{\mathrm{op}} > t_1\}$ with $t_1 := \frac{\alpha}{8 L (1 - \alpha)}$, set $q := p \log 18$ (noting $2 \cdot 9^p \le 18^p = e^q$) and $z := \frac{\sqrt{n}\,\alpha}{128 \kappa L (1 - \alpha)}$. In \eqref{eq:fn_tail}, the quadratic exponent at $t_1$ equals $z^2$ and the linear exponent equals $\sqrt{2n}\,z$. Because $L / \kappa = m \le 1$ implies $L \le \kappa$ and $1 - \alpha \le 1$, the hypothesis $n \ge \frac{65536 \kappa^4 q}{\alpha^2} = \frac{256^2 \kappa^4 q}{\alpha^2}$ guarantees both $z \ge \frac{256 \kappa^2 \sqrt{q}}{128 \kappa^2} = 2\sqrt{q}$ and $\sqrt{2n} \ge 256\sqrt{2}\,\kappa^2\sqrt{q} > 2\sqrt{q}$. Hence $\min(z^2, \sqrt{2n}\,z) \ge 2\sqrt{q}\,z$ across both branches simultaneously, and $q \le \frac{1}{2}\sqrt{q}\,z$ gives
+\[
+  \mathbb{P}(\mathcal{A}^c)
+  \le e^{q - 2\sqrt{q}\,z}
+  \le e^{-\sqrt{q}\,z}.
+\]
+Since $\sup_{x > 0} x^2 e^{-x} = 4 e^{-2} \approx 0.5413 < \log 18 \le q$ for all $p \ge 1$, we have $z^2 e^{-\sqrt{q}\,z} = q^{-1}(\sqrt{q}\,z)^2 e^{-\sqrt{q}\,z} \le 4 e^{-2} / q < 1$, whence $\mathbb{P}(\mathcal{A}^c) \le z^{-2}$. Using $\|\hat{\Sigma} - D\|_F^2 \le 4p^2$ everywhere on $\mathcal{M}_p$ yields $4p^2 \mathbb{P}(\mathcal{A}^c) \le 4p^2 z^{-2} = 65536\,\kappa^2 L^2 \frac{(1 - \alpha)^2 p^2}{\alpha^2 n}$. Adding the $\mathcal{A}$ and $\mathcal{A}^c$ contributions proves \eqref{eq:rt_concentration}.
+\end{proof}
+
+\begin{remark}[Scope of Non-Asymptotic Concentration Constants and Extension to Split-Sample $\hat{\alpha}$]
+\label{rem:conc_scope}
+Theorem~\ref{thm:tyler}(a)--(b), Proposition~\ref{prop:contraction}(a), the population sandwich \eqref{eq:pop_sandwich}, and the diameter bound $4p^2$ hold for \emph{every} sample size $n \ge 1$, including singular $p > n$ panels. By contrast, \eqref{eq:rt_concentration} requires $n \ge 65536\,\kappa^4 \log(18) p / \alpha^2$ (at least $n/p \ge 189{,}424$), reflecting conservative sphere-covering and projective-resolvent constants; it therefore operates in a large-$n$ ($p < n$) theoretical regime and does not furnish numerical bounds for moderate-sample or singular panels. Its mathematical role is establishing the completely distribution-free $\mathcal{O}((1 - \alpha)^2 p^2 / (\alpha^2 n))$ fixed-point scaling law under arbitrary heavy-tailed radial processes where sample covariance approximations \citep{romanov2023} have infinite risk. Finally, \eqref{eq:rt_concentration} is a \emph{fixed-$\alpha$} theorem: extending it to data-dependent shrinkage requires either uniform-in-$\alpha$ net concentration or independent sample splitting. Specifically, if $\hat{\alpha}_1 \in [\alpha_{\min}, 1]$ is calibrated on an independent holdout split $X^{(1)}$ and $\hat{\Sigma}_{\mathrm{RT}}^{(2)}(\hat{\alpha}_1)$ is evaluated on $X^{(2)}$ of size $n_2 \ge C_\star(\Sigma_S) p / \alpha_{\min}^2$, conditioning on $X^{(1)}$ immediately yields $\mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}^{(2)}(\hat{\alpha}_1) - \Sigma_{\mathrm{RT}}^\star(\hat{\alpha}_1)\|_F^2 \mid X^{(1)}] \le C_{\mathrm{RT}}^{\mathrm{sharp}}(\Sigma_S)(1 - \hat{\alpha}_1)^2 p^2 / (\hat{\alpha}_1^2 n_2)$.
+\end{remark}
+
+\section{Out-of-Sample Minimum-Variance Portfolio Risk and Leverage Theory}
+\label{sec:gmv}
+
+For any positive-definite dispersion matrix $\Sigma \in \mathcal{S}_{++}^p$ ($\Sigma_S = \frac{p}{\tr(\Sigma)}\Sigma$) and estimator $\hat{\Sigma} \in \mathcal{S}_{++}^p$, the oracle and plug-in Global Minimum-Variance (GMV) portfolio weight vectors solving $\min_{w^\top \mathbf{1}_p = 1} w^\top \Sigma w$ are
+\begin{equation}
+  w^\star := \frac{\Sigma^{-1}\mathbf{1}_p}{\mathbf{1}_p^\top \Sigma^{-1}\mathbf{1}_p}
+  = \frac{\Sigma_S^{-1}\mathbf{1}_p}{\mathbf{1}_p^\top \Sigma_S^{-1}\mathbf{1}_p},
+  \qquad
+  \hat{w}(\hat{\Sigma}) := \frac{\hat{\Sigma}^{-1}\mathbf{1}_p}{\mathbf{1}_p^\top \hat{\Sigma}^{-1}\mathbf{1}_p}.
+  \label{eq:gmv_weights}
+\end{equation}
+Define the deterministic out-of-sample scatter dispersion ratio
+\begin{equation}
+  \mathrm{VR}(\hat{\Sigma}; \Sigma_S)
+  := \frac{\hat{w}(\hat{\Sigma})^\top \Sigma_S \hat{w}(\hat{\Sigma})}{V_S^\star} \ge 1,
+  \qquad
+  V_S^\star := \big(\mathbf{1}_p^\top \Sigma_S^{-1}\mathbf{1}_p\big)^{-1}.
+  \label{eq:vr_def}
+\end{equation}
+Under an out-of-sample return $x_{n+1} = r_{n+1}\Sigma^{1/2} g_{n+1}$ with $g_{n+1} \sim \mathcal{N}(0, I_p)$ independent of $(\mathcal{F}_n, r_{n+1})$, $\hat{w}^\top x_{n+1} \mid \mathcal{F}_n \stackrel{d}{=} \sqrt{\hat{w}^\top \Sigma \hat{w}}\, r_{n+1} \zeta$ ($\zeta \sim \mathcal{N}(0, 1)$), so $\sqrt{\mathrm{VR}(\hat{\Sigma}; \Sigma_S)}$ scales every conditional quantile and median absolute deviation of portfolio return even when $\mathbb{E}[r_{n+1}^2] = +\infty$ ($\nu \le 2$). Interpreting $\mathrm{VR}(\hat{\Sigma}; \Sigma_S)$ literally as the conditional second-moment variance ratio $\Var(\hat{w}^\top x_{n+1} \mid \mathcal{F}_n) / \Var((w^\star)^\top x_{n+1} \mid \mathcal{F}_n)$, however, requires both finite second moments and independence between radial magnitudes and angular directions.
+
+\begin{remark}[Scatter Recovery vs.\ Return-Variance Ranking under Radial--Directional Ambiguity]
+\label{rem:radial_ambiguity}
+Scatter shape recovery around a known origin must be distinguished conceptually from second-moment return-variance minimization when non-elliptical radial--directional dependence is allowed \citep{koshevoy1998,yang2015}. Specifically, consider two zero-mean bivariate return distributions $X^{(\pm)} = R_\pm(\theta)\,Z$ with identical uniform angular direction $Z = (\cos\theta, \sin\theta)^\top$ ($\theta \sim \Unif([0, 2\pi))$) and bounded conditional radial second moments $\mathbb{E}[R_\pm^2 \mid \theta] = 1 \pm a\cos(2\theta)$ ($0 < a < 1$). Every direction-only estimator sees the exact same angular sample $\{Z_t\}_{t=1}^n$ under both laws, yet integrating over $\theta$ yields $\Sigma^{(+)} = \diag(\frac{2+a}{4}, \frac{2-a}{4})$ versus $\Sigma^{(-)} = \diag(\frac{2-a}{4}, \frac{2+a}{4})$, with common oracle minimum variance $V_\star = \frac{4 - a^2}{16}$ and opposite optimal GMV weights $w^{\star(+)} = (\frac{2-a}{4}, \frac{2+a}{4})^\top$ versus $w^{\star(-)} = (\frac{2+a}{4}, \frac{2-a}{4})^\top$---giving $(0.3, 0.7)^\top$ versus $(0.7, 0.3)^\top$ at $a = 0.8$. Consequently, any direction-only portfolio rule $\hat{w}(Z_{1:n})$ incurs worst-case relative variance regret at least
+\[
+  \inf_{\hat{w}(Z_{1:n})} \max_{s \in \{+, -\}} \frac{\mathbb{E}_s\big[\hat{w}^\top \Sigma^{(s)} \hat{w}\big] - V_\star}{V_\star}
+  = \frac{a^2}{4 - a^2}
+  = \frac{4}{21} \approx 19.05\% \quad (a = 0.8).
+\]
+In empirical settings where radial magnitudes may co-vary with cross-sectional return directions, calibrating $\alpha$ directly against realized out-of-fold return variance (\texttt{RT-CV-GMV}) partially adapts shrinkage toward $1/p$ when angular anisotropy diverges from second-moment covariance anisotropy.
+\end{remark}
+
+\begin{theorem}[Whitened Pythagorean GMV Identity and Qualified Perturbation Risk Bound]
+\label{thm:gmv}
+Let $\Sigma_S \in \mathcal{M}_p$ have unit oracle direction $e_\star := \sqrt{V_S^\star}\,\Sigma_S^{-1/2}\mathbf{1}_p \in \mathbb{S}^{p-1}$ and orthogonal projector $P_\perp := I_p - e_\star e_\star^\top$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact Whitened Pythagorean Identity and Sharp Kantorovich Envelope:} For every $\hat{\Sigma} \in \mathcal{S}_{++}^p$ and whitened ratio $A := \Sigma_S^{-1/2}\hat{\Sigma}\Sigma_S^{-1/2} \succ 0$,
+  \begin{equation}
+    \mathrm{VR}(\hat{\Sigma}; \Sigma_S) - 1
+    = \frac{\big\|\Sigma_S^{1/2}\big(\hat{w}(\hat{\Sigma}) - w^\star\big)\big\|_2^2}{V_S^\star}
+    = \frac{\|P_\perp A^{-1} e_\star\|_2^2}{\big(e_\star^\top A^{-1} e_\star\big)^2}
+    \le \frac{\big(\kappa(A) - 1\big)^2}{4\,\kappa(A)},
+    \label{eq:gmv_identity}
+  \end{equation}
+  and the Kantorovich bound is attained whenever $e_\star$ lies in the harmonic-mean span of extreme eigenvectors of $A^{-1}$.
+  \item \textbf{Bias-Plus-Variance Perturbation Bound:} For every $\hat{\Sigma} \in \mathcal{M}_p$,
+  \begin{equation}
+    \mathrm{VR}(\hat{\Sigma}; \Sigma_S) - 1
+    \le \kappa(A)^2 \, \frac{\|\hat{\Sigma} - \Sigma_S\|_{\mathrm{op}}^2}{\lambda_{\min}(\Sigma_S)^2}
+    \le \left(\frac{\kappa(\hat{\Sigma})\,\kappa(\Sigma_S)}{\lambda_{\min}(\Sigma_S)}\right)^{2} \|\hat{\Sigma} - \Sigma_S\|_F^2.
+    \label{eq:gmv_perturbation}
+  \end{equation}
+  Consequently, under Theorem~\ref{thm:tyler}(a), for fixed $\alpha \in (0, 1]$ and $n \ge C_\star(\Sigma_S) p / \alpha^2$,
+  \begin{equation}
+    \mathbb{E}\big[\mathrm{VR}\big(\hat{\Sigma}_{\mathrm{RT}}(\alpha); \Sigma_S\big) - 1\big]
+    \le \frac{2\,p^2\big[1 + (1 - \alpha)(p - 1)\big]^2\kappa(\Sigma_S)^2}{\alpha^2\,\lambda_{\min}(\Sigma_S)^2}
+         \!\left(\frac{C_{\mathrm{RT}}^{\mathrm{sharp}}(\Sigma_S)(1 - \alpha)^2 p^2}{\alpha^2 n}
+               + \big\|\Sigma_{\mathrm{RT}}^\star(\alpha) - \Sigma_S\big\|_F^2\right).
+    \label{eq:rt_gmv_bound}
+  \end{equation}
+  For fixed $\alpha > 0$ and nonspherical $\Sigma_S \neq I_p$, the deterministic shrinkage bias $\|\Sigma_{\mathrm{RT}}^\star(\alpha) - \Sigma_S\|_F^2 > 0$ generally persists as $n \to \infty$ (for instance, at $\Sigma_S = \diag(1.8, 0.2)$ and $\alpha = 1$, $\mathrm{VR}(I_2; \Sigma_S) - 1 = \frac{16}{9}$ for all $n$); vanishing excess GMV risk requires either $\Sigma_S = I_p$ or $\alpha_n \downarrow 0$ sufficiently slowly that $p^2 / (\alpha_n^4 n) \to 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} Since $\Sigma_S w^\star = V_S^\star \mathbf{1}_p$ and $\mathbf{1}_p^\top(\hat{w} - w^\star) = 0$, $(\hat{w} - w^\star)^\top \Sigma_S w^\star = 0$, giving the first equality in \eqref{eq:gmv_identity}. Writing $(V_S^\star)^{-1/2}\Sigma_S^{1/2}\hat{w} = (A^{-1} e_\star)/(e_\star^\top A^{-1} e_\star)$ and subtracting $e_\star$ yields $(P_\perp A^{-1} e_\star)/(e_\star^\top A^{-1} e_\star)$, whose squared norm equals $\frac{e_\star^\top A^{-2} e_\star}{(e_\star^\top A^{-1} e_\star)^2} - 1 \le \frac{(\kappa(A) - 1)^2}{4\kappa(A)}$ by Lemma~\ref{lem:kantorovich}.
+
+\emph{Part~(b).} Using $P_\perp e_\star = 0$, $P_\perp A^{-1} e_\star = -P_\perp A^{-1}(A - I_p)e_\star$, so $\|P_\perp A^{-1} e_\star\|_2 \le \lambda_{\min}(A)^{-1}\lambda_{\min}(\Sigma_S)^{-1}\|\hat{\Sigma} - \Sigma_S\|_{\mathrm{op}}$, while $e_\star^\top A^{-1} e_\star \ge \lambda_{\max}(A)^{-1}$, proving \eqref{eq:gmv_perturbation}. Combining $\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_S\|_F^2 \le 2\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\|_F^2 + 2\|\Sigma_{\mathrm{RT}}^\star(\alpha) - \Sigma_S\|_F^2$ with \eqref{eq:cond_bound} and \eqref{eq:rt_concentration} gives \eqref{eq:rt_gmv_bound}.
+\end{proof}
+
+\begin{corollary}[Dimension-Free Kantorovich Envelope on GMV Gross Leverage and High-Dimensional Attainment]
+\label{cor:leverage}
+For every $\hat{\Sigma} \in \mathcal{S}_{++}^p$, the plug-in GMV portfolio $\hat{w}(\hat{\Sigma})$ satisfies the dimension-free bound
+\begin{equation}
+  1 \le \big\|\hat{w}(\hat{\Sigma})\big\|_1
+  \le \sqrt{p}\,\big\|\hat{w}(\hat{\Sigma})\big\|_2
+  \le \frac{\kappa(\hat{\Sigma}) + 1}{2\sqrt{\kappa(\hat{\Sigma})}}.
+  \label{eq:gross_leverage_bound}
+\end{equation}
+Moreover, \eqref{eq:gross_leverage_bound} is nontrivially attainable in high dimensions: for example, at $p = 1000$ and $\kappa = 4$, let $u = p^{-1/2}\mathbf{1}_p$, let $s \in \{\pm p^{-1/2}\}^p$ have $900$ positive and $100$ negative entries ($u^\top s = \frac{4}{5}$), and set $v = \frac{5s - 4u}{3} \in \mathbb{S}^{p-1}$, $q = \frac{u + 2v}{\sqrt{5}} \in \mathbb{S}^{p-1}$, and $\hat{\Sigma} = I_p - \frac{3}{4} q q^\top \succ 0$. Then $\kappa(\hat{\Sigma}) = 4$, $\hat{\Sigma}^{-1} u = (I_p + 3 q q^\top)u = 2s$, and $\hat{w}(\hat{\Sigma})$ places $+1/800$ on $900$ coordinates and $-1/800$ on $100$ coordinates, achieving exact equality $\|\hat{w}(\hat{\Sigma})\|_1 = \frac{5}{4} = 1.25 = \frac{4 + 1}{2\sqrt{4}}$.
+\end{corollary}
+
+\begin{proof}
+Since $\mathbf{1}_p^\top \hat{w} = 1$, $\|\hat{w}\|_1 \ge 1$ and Cauchy--Schwarz gives $\|\hat{w}\|_1 \le \sqrt{p}\,\|\hat{w}\|_2$. With $u = p^{-1/2}\mathbf{1}_p \in \mathbb{S}^{p-1}$ and $B = \hat{\Sigma}^{-1}$, $p\|\hat{w}\|_2^2 = \frac{u^\top B^2 u}{(u^\top B u)^2} \le 1 + \frac{(\kappa - 1)^2}{4\kappa} = \frac{(\kappa + 1)^2}{4\kappa}$ by Lemma~\ref{lem:kantorovich}; taking square roots proves \eqref{eq:gross_leverage_bound}, and direct rational substitution verifies the $p = 1000, \kappa = 4$ construction.
+\end{proof}
+
+\section{Monte Carlo Experiments and Singular Floor Ablations}
+\label{sec:mc}
+
+We evaluate scatter recovery, conditioning, fixed-point convergence, shrinkage-floor ablations, fixed-$\alpha$ concentration scaling, and GMV portfolio risk across deterministic \texttt{PCG64}-seeded Monte Carlo experiments (\texttt{simulate\_wp03.py}, master seed $202603$).
+
+\subsection{Experimental Design, Numerical Solver, and Ten Competitive Benchmarks}
+
+To ensure exact orthogonality of factor loadings, the ground-truth scatter $\Sigma \in \mathcal{M}_p$ is constructed by sequentially Gram--Schmidt orthonormalizing $v_{1,i} = 0.25 + 1.80\frac{i-1}{p-1}$, $v_{2,i} = \cos(\pi(i - 0.5)/p)$, and $v_{3,i} = \sin(2\pi(i - 0.5)/p)$ into unit vectors $b_1, b_2, b_3 \in \mathbb{S}^{p-1}$ ($b_j^\top b_k = \delta_{jk}$), combined with heteroskedastic Toeplitz residuals $\sigma_{\varepsilon,i} = 0.35 + 1.35(\frac{i-1}{p-1})^{1.2}$ and normalized to $\tr(\Sigma) = p$:
+\begin{equation}
+  \Sigma_{\mathrm{raw}} = (0.50 p) b_1 b_1^\top + (0.20 p) b_2 b_2^\top + (0.10 p) b_3 b_3^\top + \big[\sigma_{\varepsilon,i}\sigma_{\varepsilon,j}\, 0.40^{|i - j|}\big]_{i,j=1}^p,
+  \qquad
+  \Sigma = \frac{p}{\tr(\Sigma_{\mathrm{raw}})}\,\Sigma_{\mathrm{raw}}.
+  \label{eq:mc_sigma}
+\end{equation}
+Innovations follow Assumption~\ref{ass:dgp}: Gaussian ($\nu = \infty$), Student-$t_{10}$ ($\kappa_{10} = 4$, finite eighth moment), Student-$t_5$ ($\kappa_5 = 9$), Student-$t_{3.2}$ ($\nu < 4$, infinite fourth moment), and exogenous GARCH(1,1) common volatility ($\sigma_t^2 = 0.08 + (0.22\eta_{t-1}^2 + 0.70)\sigma_{t-1}^2$ with $\eta_t \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, initialized with a $500$-step stationary burn-in so $0.9432^{500} < 2 \times 10^{-13}$) paired with Gaussian, $t_{10}$, or $t_4$ radial shocks.
+
+Every Regularized Tyler solver first normalizes nonzero observations to unit directions $u_t^{\mathrm{obs}} = x_t / \|x_t\|_2$ (guaranteeing exact floating-point radial invariance even under $10^{-10}$ coordinate rescaling) and iterates Cholesky forward-triangular solves until relative Frobenius residual $\|\Phi_\alpha(\Sigma^{(k)}) - \Sigma^{(k)}\|_F / \|\Sigma^{(k)}\|_F \le 10^{-10}$ (maximum $250$ iterations; zero nonconvergent runs occur across the entire archive). Positive-definite GMV linear systems $\hat{\Sigma} y = \mathbf{1}_p$ are solved by exact Cholesky factorization with zero artificial diagonal ridge. We compare eleven configurations across ten estimator classes:
+\begin{enumerate}[leftmargin=2em,itemsep=1.2pt]
+  \item \emph{Equal Weight ($1/p$):} $\hat{\Sigma} = I_p$, $\hat{w} = p^{-1}\mathbf{1}_p$ ($\|\hat{w}\|_1 = 1$).
+  \item \emph{Sample Covariance / Range-Restricted $\hat{S}_n^+$:} $\hat{S}_n = n^{-1} X^\top X$; when $p > n$ ($\rank(\hat{S}_n) = n < p$), $\hat{w}_+ = \hat{S}_n^+ \mathbf{1}_p / (\mathbf{1}_p^\top \hat{S}_n^+ \mathbf{1}_p)$ uses spectral cutoff $\lambda_i > 10^{-8}\lambda_{\max}(\hat{S}_n)$, which defines a range-restricted allocation distinct from zero-in-sample-variance nullspace portfolios $P_{\ker(\hat{S}_n)}\mathbf{1}_p$.
+  \item \emph{Linear Ledoit--Wolf (\texttt{LW}):} Fourth-moment linear shrinkage toward $\frac{\tr(\hat{S}_n)}{p}I_p$ \citep{ledoit2004}.
+  \item \emph{Oracle Approximating Shrinkage (\texttt{OAS}):} Gaussian MMSE shrinkage \citep{chen2010}.
+  \item \emph{Analytical Nonlinear Shrinkage (\texttt{LW-NL}):} Epanechnikov-kernel and analytical Hilbert-transform eigenvalue shrinkage \citep{ledoit2020}, implementing both nonsingular ($p \le n$) and Appendix~C singular ($p > n$) zero-eigenvalue regularization $\tilde{d}_0 = [\pi(p/n - 1)\tilde{H}_0]^{-1}$.
+  \item \emph{Spatial-Sign Linear Shrinkage (\texttt{Sign-LW} and \texttt{Sign-OAS}):} Applies \texttt{LW} or \texttt{OAS} directly to unit-sphere-projected observations $\tilde{x}_t = \sqrt{p}\,x_t / \|x_t\|_2$ \citep{kent1991}.
+  \item \emph{Regularized Student-$t_5$ M-Estimator (\texttt{Reg-$t_5$}):} Geodesically convex ridge-regularized Student-$t_5$ M-estimator \citep{ollila2014} on median-trace-standardized observations with spatial-sign OAS ridge weight, iterated to $10^{-10}$ relative tolerance.
+  \item \emph{Chen--Wiesel--Hero RT (\texttt{RT-CWH}):} Spatial-sign plug-in \citep[eq.~(13)]{chen2011} with vanishing floor \eqref{eq:vanishing_floor}.
+  \item \emph{Unclipped Pilot RT (\texttt{RT-Pilot}):} Heuristic pilot-whitened rule \eqref{eq:tr_ss2_hat} with vanishing floor \eqref{eq:vanishing_floor} and no $1 - n/p$ barrier.
+  \item \emph{Cross-Validated GMV RT (\texttt{RT-CV-GMV}):} Five-fold contiguous out-of-fold GMV variance calibration (contrasted in Table~\ref{tab:wp03_singular_ablation} against five-fold Tyler geodesic log-likelihood CV, \texttt{RT-CV-Tyler}).
+\end{enumerate}
+
+\WPThreeRenderMCTables
+
+\WPThreeRenderMCFigures
+
+\subsection{Discussion of Monte Carlo and Ablation Findings}
+\label{subsec:mc_discussion}
+
+Tables~\ref{tab:wp03_prop1}--\ref{tab:wp03_singular_ablation} and Figures~\ref{fig:wp03_risk_gmv}--\ref{fig:wp03_conv_alpha} reveal four sharp statistical lessons:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Honest Fourth- vs.\ Eighth-Moment Diagnostics and Exogenous-GARCH Lag Verification (Table~\ref{tab:wp03_prop1} and Figure~\ref{fig:wp03_risk_gmv}a):} In Panel~A of Table~\ref{tab:wp03_prop1} ($p = 20, n = 250, M = 1{,}000$), empirical sample Frobenius MSE matches Proposition~\ref{prop:breakdown}(a) within $1\%$ when $\nu > 8$ ($1.90$ vs.\ $1.89$ at $\nu = \infty$; $2.59$ vs.\ $2.62$ at $\nu = 10$), where finite eighth moments ensure low Monte Carlo variance. For $\nu \in (4, 8]$, population MSE remains finite, but $\Var(\|\hat{S}_n - \Sigma\|_F^2) = +\infty$ induces severe right-skewness and downward finite-$M$ sample-mean discrepancy near the $\nu = 4$ pole (at $\nu = 4.2$, theory is $23.69$ versus sample mean $11.64$ and median $4.73$), while for $\nu \le 4$ population MSE is $+\infty$ and Figure~\ref{fig:wp03_risk_gmv}(a)'s unclipped logarithmic axis displays the full blow-up across $\nu \in [2.6, 16]$. Panel~B examines Proposition~\ref{prop:breakdown}(b)'s lag-amplification term under Gaussian and Student-$t_{10}$ innovations modulated by exogenous GARCH(1,1) volatility ($\omega = 0.08, a = 0.22, b = 0.70$, $\gamma_\sigma = \frac{192}{71} \approx 2.704$, $c_h = \frac{121}{71}(0.92)^h$): because $\mathbb{E}[(a\eta^2 + b)^2] = 0.9432 < 1$ whereas $\mathbb{E}[(a\eta^2 + b)^4] = 1.6620 > 1$, population Frobenius MSE is finite ($16.39$ and $18.36$) while $\mathbb{E}[\sigma_t^8] = +\infty$, so empirical sample MSE ($25.87$ with SE $14.09$ under Gaussian; $13.06$ with SE $1.53$ under $t_{10}$) decisively exceeds the lag-free $\gamma_\sigma\kappa_\nu$ diagonal approximations ($5.60$ and $7.57$) while exhibiting heavy-tailed sampling dispersion, whereas \texttt{RT-Pilot} remains invariant across every row ($1.76$--$1.80$, SE $0.02$).
+  \item \textbf{Frobenius Scatter Recovery vs.\ Singular GMV Portfolio Variance (Tables~\ref{tab:wp03_grid}--\ref{tab:wp03_distributions}):} Across heavy-tailed nonsingular and singular panels, \texttt{RT-CWH} and \texttt{RT-Pilot} achieve the lowest Relative Frobenius Error ($0.156$--$0.313$) by wide margins over linear and nonlinear sample-based shrinkage (\texttt{LW}, \texttt{OAS}, \texttt{LW-NL}), and outperform spatial-sign linear shrinkage (\texttt{Sign-LW}, \texttt{Sign-OAS}) in Frobenius scatter recovery because iterative Mahalanobis whitening corrects the eigenvalue compression of raw spatial signs. However, Table~\ref{tab:wp03_grid} demonstrates a crucial portfolio distinction \citep{yang2015}: in high-concentration ($p/n = 0.833$) and singular ($p/n \in \{1.20, 1.50\}$) regimes, Frobenius-calibrated \texttt{RT-Pilot} selects small shrinkage intensities ($\bar{\hat{\alpha}} \in [0.089, 0.110]$, tracking true $\alpha_{\mathrm{ora}}^\star = 0.087$ at $(100, 120)$ and $0.104$--$0.106$ at $(120, 100)$ and $(150, 100)$), which optimizes scatter Frobenius accuracy but under-regularizes inverse eigenvalues for GMV allocation ($\mathrm{VR} \in [1.670, 1.967]$, $\|\hat{w}\|_1 \in [4.76, 6.17]$) relative to heavy-tail-inflated linear \texttt{LW}, \texttt{Sign-LW}, and $1/p$. Directly calibrating $\alpha$ for out-of-fold portfolio variance via \texttt{RT-CV-GMV} resolves this mismatch, selecting stronger portfolio-appropriate shrinkage ($\bar{\hat{\alpha}} \in [0.858, 0.888]$), improving GMV variance ratio to $1.067$--$1.091$ (well below \texttt{LW}, \texttt{LW-NL}, and $1/p$), and restraining gross leverage to $\|\hat{w}\|_1 \in [1.15, 1.30]$ in accordance with Corollary~\ref{cor:leverage}.
+  \item \textbf{Singular Floor Ablation and Penalized-Likelihood Separation (Table~\ref{tab:wp03_singular_ablation} Panel~A):} Matched-sample ablations at $(120, 100)$ and $(150, 100)$ confirm that imposing the fixed-scale penalized-likelihood floor $(1 - n/p) + 0.02$ ($0.187$ and $0.353$) causes $100\%$ of replications to hit the floor---producing output identical to a deterministic constant rule because true $\alpha_{\mathrm{ora}}^\star$ ($0.104$ and $0.106$) lies well below $1 - n/p$. At $(150, 100)$, where the legacy floor $0.353$ overshoots the independent-sample best fixed Frobenius intensity ($0.160$), removing that barrier allows \texttt{RT-Pilot} ($0\%$ floor hits at $\alpha_{\min}(100) = 10^{-4}$) to reduce Relative Frobenius Error from $0.332$ to $0.315$ (whereas at $(120, 100)$ the floor $0.187$ coincidentally lies near $0.160$, yielding $0.305$ vs.\ $0.309$), while \texttt{RT-CV-GMV} targets the portfolio-variance optimum directly ($\mathrm{VR} = 1.087$ and $1.096$). Independently, our $M = 100$ coercivity separation diagnostic at $(p = 150, n = 100)$ confirms Remark~\ref{rem:separation}: unnormalized fixed-scale iterates $\tilde{\Sigma}_{\mathrm{PL}}(\alpha, 1)$ blow up in condition number for $\alpha \le 1/3$ ($5.21 \times 10^{10}$ at $\alpha = 0.10$ and $1.42 \times 10^{4}$ at $\alpha = 1/3$) and stabilize for $\alpha > 1/3$, whereas trace-normalized $\hat{\Sigma}_{\mathrm{RT}}(\alpha)$ converges to $\le 10^{-10}$ relative residual across all tested $\alpha$ with mean condition number $673.4$ at $\alpha = 0.10$.
+  \item \textbf{Empirical $\mathcal{O}(1/n)$ Fixed-$\alpha$ Concentration and Surrogate Gap (Table~\ref{tab:wp03_singular_ablation} Panel~B, Figure~\ref{fig:wp03_risk_gmv}b, and Figure~\ref{fig:wp03_conv_alpha}):} Across $n \in [50, 3200]$ at controlled $(p = 20, \kappa(\Sigma_S) = 4.0)$ under Student-$t_{3.2}$, $n \cdot \mathbb{E}[\|\hat{\Sigma}_{\mathrm{RT}}(\alpha) - \Sigma_{\mathrm{RT}}^\star(\alpha)\|_F^2]$ stabilizes rapidly ($286.4$--$289.1$ for $n \ge 400$ at $\alpha = 0.20$; $158.7$--$161.2$ at $\alpha = 0.40$) with log-log OLS slopes of $-1.011$ ($\alpha = 0.20$) and $-1.019$ ($\alpha = 0.40$), directly corroborating Proposition~\ref{prop:contraction}(b)'s scaling rate. Figure~\ref{fig:wp03_conv_alpha}(a) confirms linear log-error decay in Cholesky iterations, and Figure~\ref{fig:wp03_conv_alpha}(b) visually confirms Remark~\ref{rem:adaptive_alpha}: \citet{chen2011}'s oracle surrogate $\alpha_{\mathrm{ora}}^\star = 0.330$ differs from the actual fixed-point Frobenius grid minimizer $\alpha_{\mathrm{RT}}^\star = 0.40$.
+\end{enumerate}
+
+\section{Real Public Rolling Out-of-Sample GMV Empirical Study}
+\label{sec:empirical}
+
+To test whether the distinction between Frobenius scatter shrinkage and portfolio-calibrated robust shrinkage holds on real equity markets exhibiting cross-sectional volatility heterogeneity, asymmetric crashes, and non-i.i.d.\ regime shifts, we conduct a prespecified 24-year rolling out-of-sample GMV study on daily U.S.\ equity portfolios from the \citet{french2026} Data Library.
+
+\subsection{Public Datasets, Hygiene Protocol, Rolling Centering, and Transaction-Cost Accounting}
+\label{subsec:emp_protocol}
+
+Two daily value-weighted U.S.\ equity universes spanning January~3, 2000 through December~31, 2024 ($6{,}289$ trading days; provenance digests recorded in \texttt{data/manifest\_wp03.json}) are analyzed:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{49 Industry Portfolios (\texttt{KF49}, $p = 49$):} Complete panel with zero missing entries across all $49$ industries and $6{,}289$ trading days.
+  \item \emph{95 Complete Size $\times$ Book-to-Market Portfolios (\texttt{KF95}, $p = 95$):} Extracted from the $10 \times 10$ Size $\times$ Book-to-Market daily archive by retaining the $95$ portfolios with complete non-missing daily records (values $> -99.0$) across 2000--2024, excluding five sparse extreme-corner bins (\texttt{ME7~BM10}, \texttt{ME9~BM10}, \texttt{ME10~BM8}, \texttt{ME10~BM9}, and \texttt{BIG~HiBM}). We emphasize transparently that this fixed-dimension universe definition is a \emph{whole-sample panel-completeness rule} over 2000--2024, distinct from the strictly causal rolling estimation window $\{t_k - n + 1, \dots, t_k\}$ applied to return observations at each rebalance date $t_k$.
+\end{enumerate}
+
+Calendar year 2000 ($252$ trading days, \texttt{2000-01-03} through \texttt{2000-12-29}) serves as the initial estimation burn-in so that all five $(p, n)$ regimes are evaluated over the \emph{exact same} out-of-sample window from January~2, 2001 through December~31, 2024 ($T_{\mathrm{OOS}} = 6{,}037$ trading days):
+\begin{itemize}[leftmargin=2em,itemsep=1.5pt]
+  \item \texttt{KF49} ($p = 49$) with $n \in \{252, 120, 40\}$ ($p/n \in \{0.194, 0.408, 1.225\}$); and
+  \item \texttt{KF95} ($p = 95$) with $n \in \{252, 63\}$ ($p/n \in \{0.377, 1.508\}$).
+\end{itemize}
+
+At each rebalance date $t_k$ (every $H = 21$ trading days for primary monthly rebalancing, $288$ rebalances; and every $H = 5$ trading days for weekly sensitivity, $1{,}208$ rebalances), the strictly lagged return window $\{r_{t_k - n + 1}, \dots, r_{t_k}\}$ available at the close of day $t_k$ is centered by its rolling historical mean $\bar{r}_k = n^{-1}\sum_{s = t_k - n + 1}^{t_k} r_s$ for full-window estimators, whereas inside \texttt{RT-CV-GMV} each cross-validation split centers both training directions and out-of-fold validation returns strictly by that split's training-fold mean $\hat{\mu}_{\mathrm{tr}, f}$ (Remark~\ref{rem:fold_centering}) prior to refitting on the centered historical window at $\hat{\alpha}_{\mathrm{CV}}$. Because sample-mean centering consumes one degree of freedom ($n_{\mathrm{eff}} = n - 1$), $\hat{S}_k = (n - 1)^{-1} X_{c,k}^\top X_{c,k}$ has rank at most $\min(p, n - 1)$---at most $39 < 49$ in \texttt{KF49} ($n = 40$) and at most $62 < 95$ in \texttt{KF95} ($n = 63$). Target weights $\hat{w}_k$ ($\mathbf{1}_p^\top \hat{w}_k = 1$) are held over days $s \in \{t_k + 1, \dots, t_{k+1}\}$ with exact daily compounding weight drift
+\begin{equation}
+  R_{p,s}^{\mathrm{gross}} = \sum_{i=1}^p w_{s,i}^{\mathrm{start}}\, r_{s,i},
+  \qquad
+  w_{s,i}^{\mathrm{end}} = \frac{w_{s,i}^{\mathrm{start}}(1 + r_{s,i})}{1 + R_{p,s}^{\mathrm{gross}}}.
+  \label{eq:weight_drift}
+\end{equation}
+At rebalance $k \ge 2$, one-way portfolio turnover is $\tau_k^{(1)} := \frac{1}{2}\|\hat{w}_k - w_{t_k}^{\mathrm{end}}\|_1$ (two-sided traded notional $\|\hat{w}_k - w_{t_k}^{\mathrm{end}}\|_1 = 2\tau_k^{(1)}$), and a proportional transaction cost of $c_{\mathrm{leg}} = 10$~bps per dollar traded on each leg ($10^{-3}\|\hat{w}_k - w_{t_k}^{\mathrm{end}}\|_1$) is deducted on the first day of holding period $k$. Statistical significance of annualized variance differences $\hat{\sigma}_{\mathrm{est}}^2 - \hat{\sigma}_{\mathrm{LW}}^2$ relative to linear \citet{ledoit2004} is assessed via the two-sided studentized circular block bootstrap of \citet{ledoit2011} and \citet{politis1994} ($B = 2{,}000$ replications, block length $b = 21$ trading days, Bartlett HAC bandwidth $21$).
+
+\WPThreeRenderEmpiricalTables
+
+\WPThreeRenderEmpiricalFigure
+
+\subsection{Empirical Results Across Nonsingular, Singular, and Crisis Regimes}
+\label{subsec:emp_discussion}
+
+Tables~\ref{tab:wp03_emp_main}--\ref{tab:wp03_emp_weekly} and Figure~\ref{fig:wp03_empirical_oos} establish three practical empirical conclusions on U.S.\ equity returns:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Catastrophic Singular Instability of Range-Restricted $\hat{S}_n^+$ vs.\ Regularized Shrinkage:} Whenever $p > n - 1$ (\texttt{KF49} at $n = 40$ and \texttt{KF95} at $n = 63$), range-restricted Moore--Penrose $\hat{S}_n^+$ allocations suffer extreme gross leverage ($9.36$ and $11.34$), $632\%$--$706\%$ one-way monthly turnover, $94.6\%$--$95.4\%$ net drawdowns ($100\%$ wipeout under weekly rebalancing), and elevated out-of-sample volatility ($23.06\%$ and $17.20\%$), confirming that pseudoinverse projection without spectral shrinkage is uninvestable in short-window high-dimensional regimes.
+  \item \textbf{Real-Data Validation of Portfolio-Targeted vs.\ Surrogate-Targeted Robust Shrinkage:} Mirroring our Monte Carlo ablations, raw spatial-sign and Frobenius-surrogate plug-in rules (\texttt{RT-CWH} and unclipped \texttt{RT-Pilot}) remain completely stable across singular windows without any $1 - n/p$ barrier, yet carry higher gross leverage ($3.48$--$3.85$ in singular \texttt{KF49}; $6.83$--$7.45$ in singular \texttt{KF95}) and higher turnover than portfolio-calibrated estimators when cross-sectional asset volatilities are heterogeneous. By calibrating $\alpha$ directly against leak-free out-of-fold realized GMV variance, \texttt{RT-CV-GMV} achieves lower point-estimate annualized volatility than linear \texttt{LW} across all five monthly regimes ($12.27\%$ vs.\ $12.37\%$, $12.60\%$ vs.\ $12.69\%$, $13.25\%$ vs.\ $13.33\%$, $11.70\%$ vs.\ $11.94\%$, and $11.71\%$ vs.\ $11.82\%$), cuts gross leverage ($2.35$--$5.10$ vs.\ $3.08$--$6.87$) and one-way turnover ($35.0\%$--$156.1\%$ vs.\ $50.1\%$--$227.6\%$), and delivers higher net-of-10-bps Sharpe ratios than \texttt{LW} across all five monthly regimes ($0.49$--$0.94$ vs.\ $0.34$--$0.92$) and all three weekly sensitivity regimes ($0.18$--$0.46$ vs.\ $-0.03$--$0.43$). During the 2008--2009 Global Financial Crisis and 2020 COVID-19 shock, \texttt{RT-CV-GMV} reduces crisis volatility sharply relative to $1/p$ and $\hat{S}_n^+$, improves slightly on \texttt{LW} in singular \texttt{KF95} ($16.20\%$ vs.\ $16.57\%$ GFC; $30.07\%$ vs.\ $30.39\%$ COVID), and trades a modest $0.6$--$1.2$ percentage-point GFC volatility uptick relative to \texttt{LW} in \texttt{KF49} for substantially lower leverage and transaction drag.
+  \item \textbf{Complementary Strengths of Nonlinear and Radial-Invariant Shrinkage and Multiplicity Accounting:} Across all $45$ primary monthly estimator-versus-\texttt{LW} block-bootstrap variance contrasts ($9$ per regime), $15/45$ achieve raw $p_{\mathrm{boot}} \le 0.05$ ($1$ variance reduction and $14$ variance increases), of which $12/45$ survive Benjamini--Hochberg FDR control at $q = 0.05$ ($1$ variance reduction---\citet{ledoit2020} \texttt{LW-NL} in singular \texttt{KF95} $(n = 63)$ at $11.56\%$ vs.\ $11.82\%$, $p_{\mathrm{boot}} < 0.001$---and $11$ variance increases from $1/p$, $\hat{S}_n^+$, \texttt{Sign-LW}, \texttt{RT-CWH}, and \texttt{RT-Pilot}) and $11/45$ survive Bonferroni adjustment at $\alpha = 0.05$ ($1$ variance reduction and $10$ variance increases; within-regime $m = 9$ BH and Bonferroni totals are $13/45$ and $12/45$, with the same single variance-reduction survivor). Across the $27$ weekly contrasts in Table~\ref{tab:wp03_emp_weekly}, $10/27$ achieve raw $p_{\mathrm{boot}} \le 0.05$ and $7/27$ survive both BH ($q = 0.05$) and Bonferroni ($\alpha = 0.05$), all corresponding to higher variance than \texttt{LW}. Conversely, apart from \texttt{LW-NL} in singular \texttt{KF95} $(n = 63)$, variance differences between \texttt{LW} and the remaining regularized shrinkage estimators (\texttt{OAS}, \texttt{LW-NL}, \texttt{Reg-$t_5$}, and \texttt{RT-CV-GMV}, with \texttt{RT-CV-GMV} monthly $p_{\mathrm{boot}} \in [0.123, 0.602]$ and \texttt{Reg-$t_5$} $p_{\mathrm{boot}} \in [0.015, 0.706]$) do not reject $H_0: \sigma_{\mathrm{est}}^2 = \sigma_{\mathrm{LW}}^2$ after multiplicity correction---where non-rejection reflects finite-sample sampling uncertainty under GARCH volatility persistence rather than proof of exact variance equivalence, while \texttt{RT-CV-GMV}'s economic advantage manifests primarily through lower gross leverage and turnover-adjusted net performance.
+\end{enumerate}
+
+\FloatBarrier
+\section{Conclusion}
+\label{sec:conclusion}
+
+Heavy-tailed innovations and volatility persistence invalidate classical fourth-moment sample covariance guarantees in high-dimensional concentration regimes, yet careful mathematical separation is essential when analyzing robust regularized alternatives. By distinguishing fixed-scale penalized Maronna--Tyler likelihoods (coercive on $(\max(0, 1 - n/p), 1]$ via Hadamard determinant bounds) from trace-normalized eigen-ray operators on $\mathcal{M}_p$ (uniquely solvable for all $\alpha \in (0, 1]$ with global projective contraction), repairing non-asymptotic fixed-point concentration via relative whitening around $\Sigma_{\mathrm{RT}}^\star(\alpha)$, replacing biased plug-in claims with transparent vanishing-floor and cross-validated GMV calibrations, and establishing sharp Kantorovich GMV excess-variance and gross-leverage bounds, this paper provides a rigorous foundation for robust high-dimensional scatter and portfolio estimation across nonsingular and singular regimes.
+
+\FloatBarrier
+\appendix
+\section{Technical Proofs and Auxiliary Lemmas}
+\label{app:proofs}
+
+\begin{lemma}[Spherical Haar Moments and Sub-Chi-Squared Operator Tail Bound]
+\label{lem:spherical}
+Let $u = (u_1, \dots, u_p)^\top \sim \Unif(\mathbb{S}^{p-1})$ for $p \ge 2$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Coordinate Moments:} For all $i, j, k, \ell \in \{1, \dots, p\}$,
+  \begin{equation}
+    \mathbb{E}[u_i u_j] = \frac{1}{p}\,\delta_{ij},
+    \qquad
+    \mathbb{E}[u_i u_j u_k u_\ell] = \frac{1}{p(p + 2)}\big(\delta_{ij}\delta_{k\ell} + \delta_{ik}\delta_{j\ell} + \delta_{i\ell}\delta_{jk}\big).
+    \label{eq:haar_coords}
+  \end{equation}
+  \item \textbf{Quadratic-Form Expectations:} For any $A, B \in \mathcal{S}^p$,
+  \begin{equation}
+    \mathbb{E}\big[(u^\top A u)\, u u^\top\big] = \frac{(\tr A)I_p + 2A}{p(p + 2)},
+    \qquad
+    \mathbb{E}\big[(u^\top A u)(u^\top B u)\big] = \frac{(\tr A)(\tr B) + 2\,\tr(AB)}{p(p + 2)}.
+    \label{eq:haar_quad}
+  \end{equation}
+  \item \textbf{Sub-Chi-Squared Marginal Moments and Sub-Exponential Operator Norm Tail:} For every deterministic unit vector $\tilde{v} \in \mathbb{S}^{p-1}$ and integer $k \ge 1$,
+  \begin{equation}
+    \mathbb{E}\Big[\big(p(\tilde{v}^\top u)^2\big)^k\Big]
+    = \prod_{j=0}^{k-1} \frac{2j + 1}{1 + 2j / p}
+    \le (2k - 1)!!.
+    \label{eq:beta_subchi2}
+  \end{equation}
+  Consequently, if $Y_1, \dots, Y_n \in \mathcal{S}^p$ are i.i.d.\ random positive-semidefinite matrices such that for every deterministic $v \in \mathbb{S}^{p-1}$ there exists a deterministic unit vector $\tilde{v}(v) \in \mathbb{S}^{p-1}$ (independent of the sample $\{u_t\}$) satisfying $0 \le v^\top (p Y_t) v \le K_0\,p(\tilde{v}(v)^\top u_t)^2$ with $u_t \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\mathbb{S}^{p-1})$ and constant $K_0 > 0$, then $M_n := \frac{1}{n}\sum_{t=1}^n (p Y_t - \mathbb{E}[p Y_t])$ satisfies, for all $t \ge 0$,
+  \[
+    \mathbb{P}\big(\|M_n\|_{\mathrm{op}} \ge t\big)
+    \le 2\cdot 9^p \exp\!\left(-n\min\!\left\{\frac{t^2}{256 K_0^2},\, \frac{t}{8\sqrt{2}\,K_0}\right\}\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Parts~(a) and (b).} Writing $g = R u \sim \mathcal{N}(0, I_p)$ with $R = \|g\|_2$ independent of $u \sim \Unif(\mathbb{S}^{p-1})$ \citep{fang1990}, $\mathbb{E}[R^2] = p$, $\mathbb{E}[R^4] = p(p + 2)$, and Isserlis' theorem yield \eqref{eq:haar_coords}, whose contraction with $A, B \in \mathcal{S}^p$ gives \eqref{eq:haar_quad}.
+
+\emph{Part~(c).} By orthogonal invariance, $(\tilde{v}^\top u)^2 \stackrel{d}{=} u_1^2 \sim \mathrm{Beta}(\frac{1}{2}, \frac{p-1}{2})$, giving \eqref{eq:beta_subchi2}. Fixing deterministic $v \in \mathbb{S}^{p-1}$ and setting $Z_t := v^\top (p Y_t) v \in [0, K_0 \xi_t]$ with $\xi_t := p(\tilde{v}(v)^\top u_t)^2$ and independent copy $(Z_t', \xi_t')$, Jensen's inequality and $(Z_t - Z_t')^{2m} \le Z_t^{2m} + (Z_t')^{2m} \le K_0^{2m}(\xi_t^{2m} + (\xi_t')^{2m})$ together with $\frac{(4m-1)!!}{(2m)!} = 4^{-m}\binom{4m}{2m} \le 4^m$ give $\mathbb{E}[e^{\lambda(Z_t - \mathbb{E}Z_t)}] \le 1 + 2\sum_{m=1}^\infty (2\lambda K_0)^{2m} \le \exp(16 K_0^2 \lambda^2)$ for $|\lambda| \le (2\sqrt{2}\,K_0)^{-1}$. Chernoff optimization yields $\mathbb{P}(|v^\top M_n v| \ge s) \le 2\exp(-n\min\{\frac{s^2}{64 K_0^2}, \frac{s}{4\sqrt{2}\,K_0}\})$. A maximal $(1/4)$-separated net $\mathcal{N}_{1/4} \subset \mathbb{S}^{p-1}$ has $|\mathcal{N}_{1/4}| \le 9^p$ and $\|M_n\|_{\mathrm{op}} \le 2\max_{v \in \mathcal{N}_{1/4}}|v^\top M_n v|$; setting $s = t/2$ and taking a union bound completes the proof.
+\end{proof}
+
+\begin{lemma}[Birkhoff--Thompson Projective Geometry, Contraction of $\mathcal{T}_\alpha$, and Resolvent Inequality]
+\label{lem:birkhoff}
+On $\mathcal{S}_{++}^p$, $d_H(A, B) = \log\frac{\lambda_{\max}(B^{-1/2} A B^{-1/2})}{\lambda_{\min}(B^{-1/2} A B^{-1/2})}$ and $d_T(A, B) = \|\log(B^{-1/2} A B^{-1/2})\|_{\mathrm{op}}$ \citep{birkhoff1957,thompson1963,bhatia2007} satisfy:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Frobenius Comparison on $\mathcal{M}_p$:} $d_H$ is a pseudo-metric on $\mathcal{S}_{++}^p$ invariant to separate positive scalings, and for all $A, B \in \mathcal{M}_p$,
+  \begin{equation}
+    d_T(A, B) \le d_H(A, B) \le 2\,d_T(A, B),
+    \qquad
+    \|A - B\|_F \le \sqrt{p}\,\lambda_{\max}(B)\big(e^{d_H(A, B)} - 1\big).
+    \label{eq:dh_frob}
+  \end{equation}
+  \item \textbf{Order-Preserving Sandwich of $\mathcal{T}_\alpha$:} For any $A, B \in \mathcal{M}_p$, let $\beta := \lambda_{\max}(B^{-1/2} A B^{-1/2}) \ge 1$, $\gamma := \lambda_{\min}(B^{-1/2} A B^{-1/2}) \le 1$, $G := \mathcal{G}_n(B) \succeq 0$, $g_{\max} := \|G\|_{\mathrm{op}}$, and $\eta_\alpha := \frac{\alpha}{\alpha + (1 - \alpha)g_{\max}} \in (0, 1]$. Then
+  \begin{equation}
+    \big[(1 - \eta_\alpha)\gamma + \eta_\alpha\big]\mathcal{T}_\alpha(B)
+    \preceq \mathcal{T}_\alpha(A)
+    \preceq \big[(1 - \eta_\alpha)\beta + \eta_\alpha\big]\mathcal{T}_\alpha(B),
+    \label{eq:loewner_sandwich}
+  \end{equation}
+  and if $A, B \in \mathcal{C}(\lambda_{\min}, \lambda_{\max})$, then \eqref{eq:hilbert_modulus} holds.
+  \item \textbf{Nonlinear Projective Resolvent Perturbation Inequality:} If $u, v, \delta \ge 0$ and $\hat{\eta} \in (0, 1]$ satisfy $u + v \le \log\frac{(1 - \hat{\eta})e^u + \hat{\eta}}{(1 - \hat{\eta})e^{-v} + \hat{\eta}} + \delta$, then
+  \begin{equation}
+    \Big[\hat{\eta} - (e^\delta - 1)(1 - \hat{\eta})\Big]\big(e^{u + v} - 1\big) \le e^\delta - 1.
+    \label{eq:resolvent_lemma}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(a).} $M(A/C)M(C/B) \ge M(A/B)$ proves the triangle inequality. On $\mathcal{M}_p$, $\tr(A) = \tr(B) = p$ forces $\gamma \le 1 \le \beta$; setting $u = \log\beta \ge 0$ and $v = -\log\gamma \ge 0$ yields $d_T = \max(u, v) \le u + v = d_H \le 2 d_T$ and $\|A - B\|_F \le \sqrt{p}\,\lambda_{\max}(B)\|B^{-1/2}(A - B)B^{-1/2}\|_{\mathrm{op}} \le \sqrt{p}\,\lambda_{\max}(B)(e^{d_H(A,B)} - 1)$.
+
+\emph{Part~(b).} $\gamma B \preceq A \preceq \beta B \implies \beta^{-1} B^{-1} \preceq A^{-1} \preceq \gamma^{-1} B^{-1} \implies \gamma G \preceq \mathcal{G}_n(A) \preceq \beta G$. Using $\alpha(1 - \eta_\alpha) = (1 - \alpha)\eta_\alpha g_{\max}$ yields $[(1-\eta_\alpha)\beta + \eta_\alpha]((1-\alpha)G + \alpha I_p) - ((1-\alpha)\beta G + \alpha I_p) = (1-\alpha)\eta_\alpha(\beta - 1)(g_{\max}I_p - G) \succeq 0$ and symmetrically for $\gamma$, proving \eqref{eq:loewner_sandwich}. Hence $d_H(\mathcal{T}_\alpha(A), \mathcal{T}_\alpha(B)) \le f(u) + h(v)$ with $f(u) = \log((1-\eta_\alpha)e^u + \eta_\alpha)$ and $h(v) = -\log((1-\eta_\alpha)e^{-v} + \eta_\alpha)$. On $\mathcal{C}(\lambda_{\min}, \lambda_{\max})$, $u, v \in [0, \log(\lambda_{\max}/\lambda_{\min})]$, $g_{\max} \le s_{\max}\lambda_{\max}$, and the Mean Value Theorem with $f'(u) \le f'(\log(\lambda_{\max}/\lambda_{\min})) \le \rho_H$ and $h'(v) \le h'(0) = 1 - \eta_\alpha \le \rho_H$ (including constant derivatives $0$ at $\alpha = 1$) proves \eqref{eq:hilbert_modulus}.
+
+\emph{Part~(c).} Clearing $(1 - \hat{\eta})e^{-v} + \hat{\eta} > 0$ gives $(1 - \hat{\eta})e^u + \hat{\eta}e^{u+v} \le e^\delta(1 - \hat{\eta})e^u + e^\delta\hat{\eta}$; since $e^u \le e^{u+v}$ and $(e^\delta - 1)(1 - \hat{\eta}) \ge 0$ (leaving exact non-negative slack $(e^\delta - 1)(1 - \hat{\eta})e^u(e^v - 1) \ge 0$), replacing $(e^\delta - 1)(1 - \hat{\eta})e^u$ by $(e^\delta - 1)(1 - \hat{\eta})e^{u+v}$ and subtracting $\hat{\eta}$ yields \eqref{eq:resolvent_lemma}.
+\end{proof}
+
+\begin{lemma}[Kantorovich Quadratic-Form Inequality and Harmonic-Mean Attainment]
+\label{lem:kantorovich}
+For $B \in \mathcal{S}_{++}^p$ ($p \ge 2$) with $0 < m := \lambda_{\min}(B) \le M := \lambda_{\max}(B)$, $\kappa := M / m \ge 1$, and every $e \in \mathbb{S}^{p-1}$,
+\begin{equation}
+  \frac{e^\top B^2 e}{\big(e^\top B e\big)^2} - 1
+  \le \frac{(\kappa - 1)^2}{4\kappa},
+  \qquad
+  1 \le (e^\top B e)\big(e^\top B^{-1} e\big) \le \frac{(m + M)^2}{4 m M} = 1 + \frac{(\kappa - 1)^2}{4\kappa},
+  \label{eq:kantorovich_both}
+\end{equation}
+with equality in the first bound if and only if $m = M$ or $e = \sqrt{\frac{M}{m + M}}\,q_{\min} + \sqrt{\frac{m}{m + M}}\,q_{\max}$ for unit eigenvectors $B q_{\min} = m q_{\min}$ and $B q_{\max} = M q_{\max}$.
+\end{lemma}
+
+\begin{proof}
+Since $(B - m I_p)(M I_p - B) \succeq 0$, $B^2 \preceq (m + M)B - m M I_p$ and $B^{-1} \preceq \frac{(m + M)I_p - B}{m M}$. Setting $\mu := e^\top B e \in [m, M]$ gives $\frac{(m+M)^2}{4mM} - \frac{e^\top B^2 e}{\mu^2} \ge \frac{[(m+M)\mu - 2mM]^2}{4mM\mu^2} \ge 0$ and $(e^\top B e)(e^\top B^{-1} e) \le \frac{\mu(m+M-\mu)}{mM} \le \frac{(m+M)^2}{4mM}$ \citep{kantorovich1948}. When $M > m$, equality in the first bound requires $(B - m I_p)(M I_p - B)e = 0$ and $\mu = \frac{2mM}{m+M}$, uniquely fixing weight $w^\star = \frac{M}{m + M}$.
+\end{proof}
+
+\FloatBarrier
+\section{Reproducibility and Symbolic Verification Coverage}
+\label{app:reproducibility}
+
+To maintain complete transparency regarding computer-assisted verification, Table~\ref{tab:wp03_verification_scope} documents the exact scope of \texttt{verify\_proofs\_wp03.py} ($104$ fail-closed runtime checks across Suites~S1--S6, verified under both standard Python and \texttt{python -O}). Symbolic computer algebra (\texttt{SymPy~1.14}) and exact rational arithmetic (\texttt{fractions.Fraction}) verify definite integrals, polynomial/rational identities, low-dimensional symbolic matrix cases, and finite-dimensional counterexamples; general-$p$ measure-theoretic, covering-number, and random-matrix steps are proved analytically in Sections~\ref{sec:breakdown}--\ref{sec:gmv} and Appendix~\ref{app:proofs}. All Monte Carlo and empirical scripts, data provenance hashes (\texttt{data/manifest\_wp03.json}), and unrounded numerical outputs (\texttt{results\_wp03.json}) are archived for deterministic reproduction. This institutional technical report was prepared with AI-assisted mathematical drafting, symbolic verification, and code synthesis. All theorems, proofs, Monte Carlo experiments, and empirical replications were verified through deterministic simulation scripts, computer-algebra and numerical checks, and independent technical review.
+
+\begin{table}[htbp]
+\centering
+\caption{Transparent Coverage Matrix of \texttt{verify\_proofs\_wp03.py} (6 Suites, 104 Fail-Closed Checks)}
+\label{tab:wp03_verification_scope}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.70cm}>{\raggedright\arraybackslash}p{4.30cm}c>{\raggedright\arraybackslash}p{9.15cm}}
+\toprule
+Suite & Theoretical / Algorithmic Target & Checks & Exact Symbolic or Numerical Scope Verified \\
+\midrule
+S1 & Prop.~\ref{prop:breakdown}, Rem.~\ref{rem:lw_oas_failure}, GARCH lags & 16 & Exact $\chi_\nu^2$ inverse moments ($k{=}1,2,4$), $\nu > 8$ variance pole, $\kappa_\nu$, i.i.d.\ \& GARCH risk algebra, exact rational $\gamma_\sigma = 192/71$ at $(0.08, 0.22, 0.70)$, geometric lag sum ($n{=}6$), and $R \to \infty$ single-outlier limits for \texttt{LW} and \texttt{OAS}. \\
+S2 & Thm.~\ref{thm:tyler}, Rems.~\ref{rem:separation}--\ref{rem:adaptive_alpha} & 17 & Variational $(\alpha', \tau')$ reparameterization; $3 \times 2$ symbolic Cauchy--Binet determinant gap \& $(p{=}2, n{=}4)$ counterexample to naive complement inequality; CWH surrogate convexity \& $6p^2$ variance gap; exact $(p{=}2, n{=}1)$ counterexamples proving pilot bias and $\alpha_{\mathrm{RT}}^\star = 21/31 \neq 25/41 = \alpha_{\mathrm{ora}}^\star$. \\
+S3 & Prop.~\ref{prop:contraction}, App.~\ref{app:proofs} Lemma~\ref{lem:birkhoff} & 23 & Loewner sandwich algebra; conditioned-subcone $f', h'$ bounds; global $(1 - \eta_\alpha)$ multiplier inequality; exchangeability numerator \& $c_{\max}/c_{\min} \le \kappa$; resolvent slack identity; relative-whitening constants ($9/28, 72/19, 27648, 65536$) and $\sup_{x>0} x^2 e^{-x} = 4e^{-2} < \log 18$; $3$-coordinate Chebyshev sum. \\
+S4 & App.~\ref{app:proofs} Lemma~\ref{lem:spherical}, \texttt{LW-NL} kernel & 23 & Beta-function Haar moments $\mathbb{E}[u_1^2], \mathbb{E}[u_1^4], \mathbb{E}[u_1^2 u_2^2]$; symbolic $3 \times 3$ $\mathbb{S}^2$ surface integral; sub-$\chi^2$ moment dominance ($k{=}1..6$); MGF ratios ($m{=}1..10$); Epanechnikov mass/variance and Hilbert transform $-(\pi u)^{-1}$ asymptotics. \\
+S5 & Thm.~\ref{thm:gmv}, Cor.~\ref{cor:leverage}, Cholesky Solver & 17 & Symbolic $3 \times 3$ whitened Pythagorean GMV identity; Kantorovich square completion \& harmonic-mean attainment; exact rational + \texttt{float64} $p{=}1000, \kappa{=}4, \|\hat{w}\|_1{=}1.25$ attainment; bitwise $10^{-10}$-rescaling radial invariance; $\alpha_{\min}(n)$ domain checks ($p > 50n$ and $n \to \infty$). \\
+S6 & Rems.~\ref{rem:fold_centering} \& \ref{rem:radial_ambiguity} & 8 & Exact rational + symbolic $R^2(\theta) = 1 \pm a\cos(2\theta)$ radial-ambiguity witness ($(0.3, 0.7)$ vs.\ $(0.7, 0.3)$ at $a{=}0.8$, minimax regret $4/21$); fold-training centering zero validation-perturbation shift vs.\ whole-window pre-centering shift; estimated-origin $c{=}(1,0), x{=}r(0,1)$ reversal ($r{=}1/2$ vs.\ $2$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{abbrvnat}
+\bibliography{references_wp03}
+
+\end{document}
